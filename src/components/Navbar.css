@@ -8,15 +8,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 18px 4%;
-  transition: background 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease;
+  padding: 22px 4%;
+  background: transparent;
+  transition:
+    background 0.35s ease,
+    backdrop-filter 0.35s ease,
+    box-shadow 0.35s ease,
+    padding 0.35s ease;
 }
 
 .navbar--scrolled {
-  background: rgba(32, 39, 34, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25);
+  background: rgba(32, 39, 34, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: none;
   padding: 14px 4%;
 }
 
@@ -30,6 +35,7 @@
   color: var(--white);
   letter-spacing: -0.02em;
   z-index: 2;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
 }
 
 .brand-mark {
@@ -56,7 +62,9 @@
   color: rgba(255, 255, 255, 0.92);
   padding: 6px 10px;
   border-radius: 100px;
-  transition: color 0.2s, background 0.2s;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 
 .navlinks a:hover {
@@ -77,6 +85,7 @@
   padding: 10px 14px;
   color: rgba(255, 255, 255, 0.95);
   transition: opacity 0.2s;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
 }
 
 .login:hover {
@@ -89,7 +98,9 @@
   padding: 11px 20px;
   border-radius: 100px;
   font-weight: 700;
-  transition: transform 0.2s, filter 0.2s;
+  transition:
+    transform 0.2s,
+    filter 0.2s;
 }
 
 .register:hover {
