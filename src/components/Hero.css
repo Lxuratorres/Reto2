@@ -1,0 +1,214 @@
+.hero {
+  position: relative;
+  min-height: 100vh;
+  height: 100vh;
+  color: var(--white);
+  background:
+    linear-gradient(
+      0deg,
+      rgba(32, 39, 34, 0.9) 0%,
+      rgba(32, 50, 44, 0.22) 48%,
+      rgba(32, 39, 34, 0.15) 100%
+    ),
+    url('/playa.png') center 52% / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.hero-word {
+  position: absolute;
+  top: 22%;
+  left: 2%;
+  right: 2%;
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 18vw, 17rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-bottom {
+  position: relative;
+  z-index: 1;
+  padding: 0 4% 48px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.hero-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.stats {
+  display: flex;
+  gap: 48px;
+  margin-bottom: 28px;
+}
+
+.stat strong {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  display: block;
+}
+
+.stat span {
+  display: block;
+  font-size: 0.72rem;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.hero-action {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.button {
+  border: 0;
+  border-radius: 100px;
+  background: var(--yellow);
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 16px 26px;
+  white-space: nowrap;
+  transition: transform 0.2s, filter 0.2s;
+  letter-spacing: -0.01em;
+}
+
+.button:hover,
+.circle:hover {
+  transform: scale(1.04);
+  filter: brightness(0.94);
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--dark);
+  font-size: 1.25rem;
+  transition: transform 0.2s, filter 0.2s;
+  flex-shrink: 0;
+}
+
+.hero-action p {
+  max-width: 300px;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.slide-card {
+  width: 220px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  flex: none;
+}
+
+.slide-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.slide-progress {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.65rem;
+  margin: 10px 4px 2px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.slide-progress i {
+  display: block;
+  height: 2px;
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    var(--green) 20%,
+    rgba(255, 255, 255, 0.4) 20%
+  );
+  border-radius: 2px;
+}
+
+@media (max-width: 850px) {
+  .hero {
+    min-height: 100svh;
+    height: auto;
+    padding-bottom: 24px;
+  }
+
+  .hero-word {
+    top: 18%;
+    font-size: clamp(4rem, 22vw, 8rem);
+  }
+
+  .hero-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 32px;
+  }
+
+  .stats {
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .hero-action {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .slide-card {
+    width: 100%;
+    max-width: 280px;
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats {
+    gap: 20px;
+  }
+
+  .stat strong {
+    font-size: 1.75rem;
+  }
+}
