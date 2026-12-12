@@ -11,6 +11,8 @@ export default function Hero() {
         HEROICA
       </div>
 
+      <div className="hero-people" aria-hidden="true" />
+
       <h1 className="visually-hidden">
         Heroica Verde: reciclaje y economía circular en Cartagena
       </h1>
