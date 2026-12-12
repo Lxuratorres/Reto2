@@ -127,3 +127,36 @@ export function sendFlight({ zoneId, level, files }) {
 
 export const createZone = ({ name, type, base }) =>
   api('/zonas', { method: 'POST', body: { nombre: name, tipo: zoneTypeValue[type], kg_linea_base: base } })
+
+// ---- Admin: códigos QR y precios (parte 3) ------------------------------------
+
+const codeStatus = { sin_asignar: 'Sin asignar', asignado: 'Asignado', danado: 'Dañado' }
+export const codeStatusValue = Object.fromEntries(Object.entries(codeStatus).map(([v, l]) => [l, v]))
+
+// { type, number, status } como los usa la pantalla de Códigos QR
+const toCode = (c) => ({ type: c.tipo, number: Number(c.codigo.match(/(\d+)$/)[1]), status: codeStatus[c.estado] })
+
+export async function loadSupplies() {
+  const [codigos, tabla] = await Promise.all([api('/admin/codigos'), api('/admin/precios')])
+  const prices = Object.fromEntries(
+    tabla.precios.map((p) => [p.material, { a: String(p.grado_a), b: String(p.grado_b) }]),
+  )
+  return { codes: codigos.map(toCode), prices: { ...prices, bonus: String(tabla.bono_zona_kg) } }
+}
+
+export async function createCodes(type, quantity) {
+  return (await api('/admin/codigos', { method: 'POST', body: { tipo: type, cantidad: quantity } })).map(toCode)
+}
+
+export const setCodeStatus = (name, status) =>
+  api(`/admin/codigos/${name}`, { method: 'PATCH', body: { estado: codeStatusValue[status] } })
+
+export function savePrices(prices, materials) {
+  return api('/admin/precios', {
+    method: 'PUT',
+    body: {
+      precios: materials.map((m) => ({ material: m, grado_a: Number(prices[m].a), grado_b: Number(prices[m].b) })),
+      bono_zona_kg: Number(prices.bonus),
+    },
+  })
+}

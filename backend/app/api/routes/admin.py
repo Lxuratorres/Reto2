@@ -14,7 +14,10 @@ from app.schemas.auth import PasswordTemporal, UsuarioInternoCrear, UsuarioPubli
 from app.schemas.precios import PrecioFila, TablaPrecios
 from app.schemas.reportes import Rechazo, ReporteSalida, VueloSalida
 from app.schemas.territorio import OrganizacionActualizar, OrganizacionCrear, OrganizacionSalida
-from app.services import auth_service, reportes_service
+from app.models import CodigoQR
+from app.models.enums import TipoCodigoQR
+from app.schemas.codigos import CambioEstado, CodigoSalida, GenerarCodigos
+from app.services import auth_service, codigos_service, reportes_service
 from app.services.storage import guardar_foto
 
 MAX_FOTOS_VUELO = 10
@@ -133,6 +136,27 @@ def password_temporal(usuario_id: UUID, datos: PasswordTemporal, db: DB, admin: 
     if usuario is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "El usuario no existe.")
     return auth_service.restablecer_password(db, usuario, datos.password_temporal)
+
+
+# ---- Códigos QR -----------------------------------------------------------------
+@router.get("/codigos", response_model=list[CodigoSalida])
+def listar_codigos(db: DB, _: Admin, tipo: TipoCodigoQR | None = None):
+    consulta = select(CodigoQR).order_by(CodigoQR.creado_en.desc(), CodigoQR.codigo.desc())
+    if tipo is not None:
+        consulta = consulta.where(CodigoQR.tipo == tipo)
+    return db.scalars(consulta).all()
+
+
+@router.post("/codigos", response_model=list[CodigoSalida], status_code=status.HTTP_201_CREATED)
+def generar_codigos(datos: GenerarCodigos, db: DB, admin: Admin):
+    """Crea códigos con números seguidos al último que existe (para imprimir la hoja)."""
+    return codigos_service.generar(db, admin, datos.tipo, datos.cantidad)
+
+
+@router.patch("/codigos/{codigo}", response_model=CodigoSalida)
+def cambiar_estado_codigo(codigo: str, datos: CambioEstado, db: DB, _: Admin):
+    """Marcar un carnet o saco como dañado, o volverlo a dejar sin asignar."""
+    return codigos_service.cambiar_estado(db, codigo, datos.estado)
 
 
 # ---- Precios por kg -----------------------------------------------------------

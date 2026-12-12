@@ -4,6 +4,9 @@ import { zoneNames } from '../../data/comunidad'
 import { Kpi, Title } from '../panel/Piezas'
 import ZoneMap from '../panel/ZoneMap'
 import { CleanProgress } from './Piezas'
+import UbicacionMapa from './UbicacionMapa'
+
+const ESPERA_GPS_MS = 12000
 
 const origenTexto = {
   gps: 'Detectada con tu GPS.',
@@ -21,13 +24,30 @@ export default function MiZona({ zone, loading, error, onLoad }) {
       return
     }
     setGps({ loading: true, message: '' })
+    // Si el navegador nunca responde (permiso sin contestar, GPS apagado) no se queda cargando
+    let listo = false
+    const fallar = (texto) => {
+      if (listo) return
+      listo = true
+      setGps({ loading: false, message: texto })
+    }
+    const reloj = setTimeout(
+      () => fallar('El GPS no respondió. Revisa que esté encendido y el permiso, o elige el barrio en la lista.'),
+      ESPERA_GPS_MS,
+    )
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        if (listo) return
+        listo = true
+        clearTimeout(reloj)
         setGps({ loading: false, message: '' })
         onLoad({ lat: coords.latitude, lng: coords.longitude })
       },
-      () => setGps({ loading: false, message: 'No pudimos leer tu ubicación. Revisa el permiso o elige el barrio.' }),
-      { enableHighAccuracy: true, timeout: 10000 },
+      () => {
+        clearTimeout(reloj)
+        fallar('No pudimos leer tu ubicación. Revisa el permiso o elige el barrio en la lista.')
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     )
   }
 
@@ -60,28 +80,39 @@ export default function MiZona({ zone, loading, error, onLoad }) {
           </select>
         </label>
         <p className={message ? 'com-error' : 'com-help'} role="status">
-          {message || (loading ? 'Cargando…' : zone && origenTexto[zone.origen])}
+          {message ||
+            (loading
+              ? 'Cargando…'
+              : zone?.tipo === 'fuera'
+                ? `Aquí todavía no hay zonas registradas. La más cercana es ${zone.cercana}, a ${zone.distancia_km} km.`
+                : zone && origenTexto[zone.origen])}
         </p>
       </div>
 
       {zone && (
         <div className="com-zone">
-          <ZoneMap zone={zone.nombre} center={mapCenters[zone.nombre]} />
-          <div className="com-zone-side">
-            <div className="com-kpis">
-              <Kpi value={zone.activos} name="puntos activos" detail={`${zone.criticos} son críticos`} />
-              <Kpi value={zone.vecinos} name="vecinos reportando" detail="en 30 días" />
-              <Kpi value={zone.nivel_promedio ?? '—'} name="nivel promedio" detail="de 5" />
-              <Kpi
-                value={zone.respuesta_dias == null ? '—' : `${zone.respuesta_dias} días`}
-                name="tiempo de respuesta"
-                detail="del reporte a la revisión"
-              />
+          {zone.origen === 'gps' && zone.latitud != null ? (
+            <UbicacionMapa lat={zone.latitud} lng={zone.longitud} label="Estás aquí" />
+          ) : (
+            <ZoneMap zone={zone.nombre} center={mapCenters[zone.nombre]} />
+          )}
+          {zone.tipo !== 'fuera' && (
+            <div className="com-zone-side">
+              <div className="com-kpis">
+                <Kpi value={zone.activos} name="puntos activos" detail={`${zone.criticos} son críticos`} />
+                <Kpi value={zone.vecinos} name="vecinos reportando" detail="en 30 días" />
+                <Kpi value={zone.nivel_promedio ?? '—'} name="nivel promedio" detail="de 5" />
+                <Kpi
+                  value={zone.respuesta_dias == null ? '—' : `${zone.respuesta_dias} días`}
+                  name="tiempo de respuesta"
+                  detail="del reporte a la revisión"
+                />
+              </div>
+              <section className="com-card com-zone-card">
+                <CleanProgress cleaned={zone.limpios} total={zone.total} />
+              </section>
             </div>
-            <section className="com-card com-zone-card">
-              <CleanProgress cleaned={zone.limpios} total={zone.total} />
-            </section>
-          </div>
+          )}
         </div>
       )}
     </>

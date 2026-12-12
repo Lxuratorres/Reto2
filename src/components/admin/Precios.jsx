@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { materials } from '../../data/admin'
+import { savePrices } from '../../data/territorioApi'
 
 function Price({ label, value, saved, onChange }) {
   const wrong = !(Number(value) > 0)
@@ -20,15 +22,32 @@ function Price({ label, value, saved, onChange }) {
 
 export default function Precios({ data, save, draft = data.prices, setDraft }) {
   const { prices } = data
-  const all = [...materials.flatMap((m) => [[draft[m].a, prices[m].a], [draft[m].b, prices[m].b]]), [draft.bonus, prices.bonus]]
+  const all = [
+    ...materials.flatMap((m) => [
+      [draft[m].a, prices[m].a],
+      [draft[m].b, prices[m].b],
+    ]),
+    [draft.bonus, prices.bonus],
+  ]
   const changes = all.filter(([now, before]) => now !== before).length
   const wrong = all.some(([now]) => !(Number(now) > 0))
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
-    if (!changes || wrong) return
-    save({ ...data, prices: draft }, changes === 1 ? '1 precio actualizado.' : `${changes} precios actualizados.`)
-    setDraft(undefined)
+    if (!changes || wrong || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await savePrices(draft, materials)
+      save({ ...data, prices: draft }, changes === 1 ? '1 precio actualizado.' : `${changes} precios actualizados.`)
+      setDraft(undefined)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -74,20 +93,21 @@ export default function Precios({ data, save, draft = data.prices, setDraft }) {
       </div>
 
       <div className="ges-submit">
-        <p className={wrong ? 'com-error' : 'com-help'} role="status">
-          {wrong
-            ? 'Todos los precios deben ser mayores que cero.'
-            : changes
-              ? `${changes} ${changes === 1 ? 'cambio' : 'cambios'} sin guardar`
-              : 'No hay cambios por guardar'}
+        <p className={wrong || error ? 'com-error' : 'com-help'} role="status">
+          {error ||
+            (wrong
+              ? 'Todos los precios deben ser mayores que cero.'
+              : changes
+                ? `${changes} ${changes === 1 ? 'cambio' : 'cambios'} sin guardar`
+                : 'No hay cambios por guardar')}
         </p>
         {changes > 0 && (
           <button type="button" className="ges-btn ges-btn--line" onClick={() => setDraft(undefined)}>
             Descartar
           </button>
         )}
-        <button type="submit" className="ges-btn" disabled={!changes || wrong}>
-          Guardar cambios
+        <button type="submit" className="ges-btn" disabled={!changes || wrong || busy}>
+          {busy ? 'Guardando…' : 'Guardar cambios'}
         </button>
       </div>
     </form>

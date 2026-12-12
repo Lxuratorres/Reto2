@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { initialData } from '../../data/admin'
-import { loadTerritory } from '../../data/territorioApi'
+import { loadSupplies, loadTerritory } from '../../data/territorioApi'
 import Gestion from '../panel/Gestion'
 import Codigos from './Codigos'
 import Dron from './Dron'
@@ -54,14 +54,13 @@ const screens = {
 }
 
 export default function Admin({ view }) {
-  // Zonas, pendientes, conteos y vuelos vienen del backend.
-  // Códigos QR y precios siguen con datos de ejemplo hasta conectarlos (parte 3).
+  // Todo viene del backend: zonas, pendientes, conteos, vuelos, códigos QR y precios.
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    loadTerritory()
-      .then((territory) => setData({ ...initialData, ...territory }))
+    Promise.all([loadTerritory(), loadSupplies()])
+      .then(([territory, supplies]) => setData({ ...initialData, ...territory, ...supplies }))
       .catch((e) => setError(e.message))
   }, [])
 

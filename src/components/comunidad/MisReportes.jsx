@@ -84,64 +84,65 @@ export default function MisReportes({ reports, justSent }) {
 
       {reports.length > 0 && (
         <>
-      <div className="com-filters" role="group" aria-label="Filtrar por estado">
-        {filters.map((f) => (
-          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            {f === 'todos' ? 'Todos' : statuses[f].filter} ·{' '}
-            {f === 'todos' ? reports.length : reports.filter((r) => r.status === f).length}
-          </button>
-        ))}
-      </div>
-
-      <div className="com-reports">
-        <div className="com-card com-list">
-          <ul>
-            {shown.map((r) => (
-              <li key={r.id}>
-                <button type="button" aria-pressed={selected.id === r.id} onClick={() => choose(r.id)}>
-                  <LevelDot level={r.level} />
-                  <span>
-                    <b>{r.zone}</b>
-                    <small>
-                      Nivel {r.level} · {ago(r.days)}
-                    </small>
-                  </span>
-                  <Status status={r.status} />
-                </button>
-              </li>
+          <div className="com-filters" role="group" aria-label="Filtrar por estado">
+            {filters.map((f) => (
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                {f === 'todos' ? 'Todos' : statuses[f].filter} ·{' '}
+                {f === 'todos' ? reports.length : reports.filter((r) => r.status === f).length}
+              </button>
             ))}
-          </ul>
-          {found.length > shortList && (
-            <button type="button" className="com-link" onClick={() => setAll(!all)}>
-              {all ? 'Ver menos' : `Ver los ${found.length} reportes`}
-            </button>
-          )}
-        </div>
-
-        {selected && (
-        <section className="com-card com-detail" ref={detailRef} aria-label={`Reporte de ${selected.zone}`}>
-          {selected.photo ? (
-            <img src={selected.photo} alt={`Foto del reporte en ${selected.zone}`} />
-          ) : (
-            <ZoneMap zone={selected.zone} />
-          )}
-          <div className="com-detail-head">
-            <LevelDot level={selected.level} />
-            <div>
-              <h2>{selected.zone}</h2>
-              <p>
-                {[`Nivel ${selected.level}, ${levels[selected.level - 1].label.toLowerCase()}`, ...selected.waste].join(
-                  ' · ',
-                )}
-              </p>
-              {selected.reference && <p>Referencia: {selected.reference}</p>}
-            </div>
-            <Status status={selected.status} />
           </div>
-          <Tracking report={selected} />
-        </section>
-        )}
-      </div>
+
+          <div className="com-reports">
+            <div className="com-card com-list">
+              <ul>
+                {shown.map((r) => (
+                  <li key={r.id}>
+                    <button type="button" aria-pressed={selected.id === r.id} onClick={() => choose(r.id)}>
+                      <LevelDot level={r.level} />
+                      <span>
+                        <b>{r.zone}</b>
+                        <small>
+                          Nivel {r.level} · {ago(r.days)}
+                        </small>
+                      </span>
+                      <Status status={r.status} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {found.length > shortList && (
+                <button type="button" className="com-link" onClick={() => setAll(!all)}>
+                  {all ? 'Ver menos' : `Ver los ${found.length} reportes`}
+                </button>
+              )}
+            </div>
+
+            {selected && (
+              <section className="com-card com-detail" ref={detailRef} aria-label={`Reporte de ${selected.zone}`}>
+                {selected.photo ? (
+                  <img src={selected.photo} alt={`Foto del reporte en ${selected.zone}`} />
+                ) : (
+                  <ZoneMap zone={selected.zone} />
+                )}
+                <div className="com-detail-head">
+                  <LevelDot level={selected.level} />
+                  <div>
+                    <h2>{selected.zone}</h2>
+                    <p>
+                      {[
+                        `Nivel ${selected.level}, ${levels[selected.level - 1].label.toLowerCase()}`,
+                        ...selected.waste,
+                      ].join(' · ')}
+                    </p>
+                    {selected.reference && <p>Referencia: {selected.reference}</p>}
+                  </div>
+                  <Status status={selected.status} />
+                </div>
+                <Tracking report={selected} />
+              </section>
+            )}
+          </div>
         </>
       )}
     </>

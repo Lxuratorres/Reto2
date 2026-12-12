@@ -1320,3 +1320,9 @@
   justify-self: start;
   align-self: flex-start;
 }
+
+.com-map--real {
+  min-height: 320px;
+  border-radius: 18px;
+  overflow: hidden;
+}

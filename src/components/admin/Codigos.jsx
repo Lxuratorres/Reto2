@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { codeName, codeStatuses, codeTypes, nextCodes } from '../../data/admin'
+import { createCodes, setCodeStatus } from '../../data/territorioApi'
 import Icon from '../panel/Icon'
 import { qrPath } from './qr'
 
@@ -21,6 +22,8 @@ export default function Codigos({ data, save }) {
   const [quantity, setQuantity] = useState('100')
   const [filter, setFilter] = useState('Todos')
   const [sheet, setSheet] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
   const amount = Number(quantity)
   const valid = amount >= 1 && amount <= maxCodes
@@ -31,23 +34,38 @@ export default function Codigos({ data, save }) {
     if (sheet.length) window.print()
   }, [sheet])
 
-  const onSubmit = (e) => {
+  // Los números los asigna el servidor, así dos personas nunca imprimen el mismo código
+  const onSubmit = async (e) => {
     e.preventDefault()
-    if (!valid) return
-    save(
-      { ...data, codes: [...upcoming.toReversed(), ...data.codes] },
-      `${amount} ${amount === 1 ? 'código creado' : 'códigos creados'}. Si cerraste la impresión, puedes deshacerlo.`,
-      true,
-    )
-    setSheet(upcoming)
+    if (!valid || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const created = await createCodes(type, amount)
+      save(
+        { ...data, codes: [...created.toReversed(), ...data.codes] },
+        `${amount} ${amount === 1 ? 'código creado' : 'códigos creados'}.`,
+      )
+      setSheet(created)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const setStatus = (code, status) =>
-    save(
-      { ...data, codes: data.codes.map((c) => (c === code ? { ...c, status } : c)) },
-      `${codeName(code)}: ${status.toLowerCase()}.`,
-      true,
-    )
+  const setStatus = async (code, status) => {
+    setError('')
+    try {
+      await setCodeStatus(codeName(code), status)
+      save(
+        { ...data, codes: data.codes.map((c) => (c === code ? { ...c, status } : c)) },
+        `${codeName(code)}: ${status.toLowerCase()}.`,
+      )
+    } catch (err) {
+      setError(err.message)
+    }
+  }
 
   const shown = data.codes.filter((c) => filter === 'Todos' || c.status === filter)
 
@@ -92,8 +110,13 @@ export default function Codigos({ data, save }) {
                 ? `Se creará ${codeName(upcoming[0])}.`
                 : `De ${codeName(upcoming[0])} a ${codeName(upcoming.at(-1))}.`}
           </p>
-          <button type="submit" className="ges-btn" disabled={!valid}>
-            <Icon name="print" size={18} /> Crear e imprimir
+          {error && (
+            <p className="com-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="ges-btn" disabled={!valid || busy}>
+            <Icon name="print" size={18} /> {busy ? 'Creando…' : 'Crear e imprimir'}
           </button>
           <p className="com-note">Para guardarlos como PDF, elige “Guardar como PDF” en la ventana de impresión.</p>
         </form>

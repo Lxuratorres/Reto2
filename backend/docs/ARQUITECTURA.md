@@ -133,12 +133,12 @@ Hecho y probado (26 pruebas):
 | Admin · Reportes pendientes | `GET /admin/reportes/pendientes`, `POST /admin/reportes/{id}/validar`, `POST /admin/reportes/{id}/rechazar`, `GET /admin/reportes/conteo` |
 | Admin · Imágenes de dron | `GET` / `POST /admin/vuelos` (multipart con varias fotos; crea un reporte pendiente de fuente dron) |
 | Admin · Zonas | `POST /api/v1/zonas`, `PATCH /api/v1/zonas/{id}` |
+| Admin · Códigos QR | `GET` / `POST /admin/codigos`, `PATCH /admin/codigos/{codigo}` |
 | Admin · Precios por kg | `GET` / `PUT /api/v1/admin/precios` |
 | Admin · Usuarios internos | `GET` / `POST /admin/usuarios`, `PATCH /admin/usuarios/{id}/activo`, `GET` / `POST /admin/organizaciones` |
 
 Siguiente (las tablas ya existen; falta el servicio y la ruta):
 
-1. **Admin**: generar códigos QR en bloque y conectar Precios por kg en el front.
 2. **Acopio**: registrar reciclador, entregar saco, recibir material (cálculo de pago + bono de zona + avance de beneficio y reto), grupos.
 3. **Acopio / Marketplace**: armar lote, publicar, pedidos, reservar, confirmar recepción, historial QR público del lote.
 4. **Empresa aliada**: crear beneficio, publicar material listo, crear reto colectivo, resumen.

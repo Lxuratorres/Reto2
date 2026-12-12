@@ -20,7 +20,9 @@ def test_mi_zona_sin_gps_usa_barrio_y_lejos_avisa(cliente, comunidad_headers):
     z = cliente.get("/api/v1/lugares/mi-zona", headers=comunidad_headers).json()
     assert z["nombre"] == "Bocagrande" and z["origen"] == "registro"   # Bocagrande es zona y barrio
     lejos = cliente.get("/api/v1/lugares/mi-zona?lat=4.71&lng=-74.07", headers=comunidad_headers)
-    assert lejos.status_code == 404 and "km" in lejos.json()["detail"]
+    assert lejos.status_code == 200
+    f = lejos.json()
+    assert f["tipo"] == "fuera" and f["latitud"] == 4.71 and f["cercana"] and f["distancia_km"] > 3
     lista = cliente.get("/api/v1/lugares/mi-zona?lugar=Getsemaní", headers=comunidad_headers).json()
     assert lista["tipo"] == "barrio" and lista["activos"] == 0 and lista["nivel_promedio"] is None
 
