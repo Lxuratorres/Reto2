@@ -137,7 +137,7 @@
 
 .auth-roles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   position: relative;
   min-width: 0;
   margin: 0 0 clamp(10px, 2.2vh, 20px);
@@ -181,7 +181,7 @@
   top: 4px;
   bottom: 4px;
   left: 4px;
-  width: calc((100% - 8px) / 3);
+  width: calc((100% - 8px) / 4);
   border-radius: 100px;
   background: #447a36;
   transition: translate 0.35s cubic-bezier(0.3, 1.2, 0.4, 1);
@@ -193,6 +193,10 @@
 
 .auth-roles:has(label:nth-of-type(3) input:checked)::before {
   translate: 200% 0;
+}
+
+.auth-roles:has(label:nth-of-type(4) input:checked)::before {
+  translate: 300% 0;
 }
 
 .auth-fields {

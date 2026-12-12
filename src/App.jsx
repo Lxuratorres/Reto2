@@ -7,24 +7,43 @@ import StepsSection from './components/StepsSection'
 import NewsSection from './components/NewsSection'
 import Footer from './components/Footer'
 import Landing from './components/Landing'
+import Admin from './components/admin/Admin'
 import AuthPage from './components/AuthPage'
+import Comunidad from './components/comunidad/Comunidad'
+import Empresa from './components/empresa/Empresa'
+import { getSession } from './components/panel/session'
 import { useEffect, useState } from 'react'
 import './App.css'
 
 // Pantallas aparte del recorrido principal: #login y #registro
 const authModes = ['login', 'registro']
-const authFromHash = () => authModes.find((m) => window.location.hash === `#${m}`)
+
+// Vistas que piden haber pasado por el login. Ejemplos: #comunidad/reportar, #admin/pendientes
+const privatePages = ['comunidad', 'empresa', 'admin']
+
+function readHash() {
+  const [page, view] = window.location.hash.slice(1).split('/')
+  if (privatePages.includes(page)) {
+    if (getSession()?.role === page) return { page, view }
+    window.history.replaceState(null, '', '#login')
+    return { page: 'login' }
+  }
+  return { page: authModes.includes(page) ? page : 'inicio' }
+}
 
 export default function App() {
-  const [auth, setAuth] = useState(authFromHash)
+  const [{ page, view }, setRoute] = useState(readHash)
 
   useEffect(() => {
-    const onHash = () => setAuth(authFromHash())
+    const onHash = () => setRoute(readHash())
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  if (auth) return <AuthPage key={auth} mode={auth} />
+  if (page === 'comunidad') return <Comunidad view={view} />
+  if (page === 'empresa') return <Empresa view={view} />
+  if (page === 'admin') return <Admin view={view} />
+  if (page !== 'inicio') return <AuthPage key={page} mode={page} />
 
   return (
     <div className="app">

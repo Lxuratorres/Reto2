@@ -1,0 +1,875 @@
+/* Paneles de gestión: administración y empresa aliada. Parte de Panel.css (clases com-) */
+
+.ges-head {
+  position: relative;
+}
+
+.ges-shift {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 100px;
+  background: var(--white);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--link);
+}
+
+.ges-shift::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.ges-head .com-title {
+  padding-top: 52px;
+}
+
+.ges-notice:empty {
+  display: none;
+}
+
+.ges-notice .com-link {
+  margin-left: auto;
+  padding: 0 4px;
+}
+
+/* Aquí el menú sí se muestra en el celular */
+.com--gestion .com-side {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.com--gestion .com-menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  order: 1;
+  width: 100%;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--white);
+}
+
+.com--gestion .com-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.com--gestion .com-menu svg {
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.com--gestion .com-menu a[aria-current] {
+  background: var(--deep);
+  color: var(--white);
+}
+
+.com--gestion .com-menu-long {
+  display: none;
+}
+
+.com--gestion .com-menu-short {
+  display: inline;
+}
+
+.com--gestion .com-menu .com-count {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 0.68rem;
+}
+
+/* ---------- Piezas ---------- */
+
+.com .ges-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 100px;
+  background: var(--yellow);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+
+.com .ges-btn:hover {
+  background: #eabd32;
+}
+
+.com .ges-btn:disabled {
+  background: var(--line);
+  color: #5b5f56;
+  cursor: not-allowed;
+}
+
+.com .ges-btn--line {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1.5px #bfc7b8;
+}
+
+.com .ges-btn--line:hover {
+  background: var(--hover);
+}
+
+.com-status--rechazado {
+  background: #f6dcd9;
+  color: #8f211c;
+}
+
+.com [aria-invalid='true'] {
+  border-color: #b02a24;
+}
+
+.com-error:empty {
+  display: none;
+}
+
+.ges-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.ges-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ges-pair {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 12px;
+}
+
+.ges-pair--even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.ges-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ges-submit p {
+  flex: 1 1 140px;
+}
+
+/* En el celular cada fila de la tabla es un bloque con sus etiquetas */
+.ges-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.ges-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ges-table tr {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ges-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.ges-table :is(td, tbody th) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+}
+
+.ges-table tbody th {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.ges-table th small {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.ges-table td::before {
+  content: attr(data-label);
+  color: var(--ink-soft);
+}
+
+.ges-table .com-dot {
+  width: 28px;
+  height: 28px;
+}
+
+.ges-table-card > .com-link {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+/* ---------- Resumen ---------- */
+
+.ges-todo ul {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.ges-todo a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--page);
+  line-height: 1.35;
+  transition: background 0.2s;
+}
+
+.ges-todo a:hover {
+  background: var(--hover);
+}
+
+.ges-todo strong {
+  min-width: 28px;
+  font-family: var(--font-poppins);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--green);
+}
+
+.ges-todo a > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.ges-todo :is(b, small) {
+  display: block;
+}
+
+.ges-todo b {
+  font-size: 0.88rem;
+}
+
+.ges-todo small,
+.ges-bars small {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.ges-todo svg {
+  flex-shrink: 0;
+}
+
+.ges-bars {
+  display: grid;
+  gap: 20px;
+}
+
+.com .ges-bars {
+  padding-top: 14px;
+}
+
+.ges-bars p {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+}
+
+.ges-bars p span {
+  font-family: var(--font-poppins);
+  font-weight: 600;
+}
+
+.ges-bars div {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  margin: 6px 0;
+}
+
+.ges-bars i {
+  border-radius: 4px;
+  background: var(--green);
+}
+
+.ges-bars .no {
+  background: #c4564f;
+}
+
+.ges-zones li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 0.85rem;
+}
+
+.com .ges-zones {
+  padding-top: 8px;
+}
+
+.ges-zones .com-dot {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+.ges-zones b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.ges-nolevel {
+  background: var(--line);
+}
+
+/* ---------- Pendientes ---------- */
+
+.ges-reports {
+  display: grid;
+  gap: 12px;
+}
+
+.ges-report {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ges-report > :is(img, .com-map) {
+  width: 100%;
+  height: 170px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.ges-report .com-detail-head {
+  flex-wrap: wrap;
+}
+
+.ges-report .com-detail-head > div {
+  flex-basis: 180px;
+}
+
+.ges-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ges-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.ges-reasons p {
+  width: 100%;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.com .ges-reasons .ges-btn {
+  padding: 0 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ges-reasons .com-link {
+  min-height: 44px;
+}
+
+.ges-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 220px;
+  text-align: center;
+}
+
+.ges-empty svg {
+  color: var(--green);
+}
+
+/* ---------- Dron ---------- */
+
+.ges-form .ges-upload {
+  flex: none;
+  min-height: 150px;
+}
+
+.ges-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ges-thumbs li {
+  position: relative;
+}
+
+.ges-thumbs img {
+  display: block;
+  width: 72px;
+  height: 54px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.ges-thumbs button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--dark);
+  color: var(--white);
+}
+
+.ges-form .com-levels legend {
+  padding: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- Zonas ---------- */
+
+.ges-less {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.ges-less i {
+  width: 64px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.ges-less b {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+/* ---------- Códigos ---------- */
+
+.ges-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--page);
+}
+
+.ges-qr {
+  min-width: 0;
+  margin: 0;
+  padding: 4px 4px 8px;
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ges-qr svg {
+  display: block;
+  width: 100%;
+  max-width: 92px;
+  margin: 0 auto;
+}
+
+.com-main--codigos .com-filters {
+  padding-top: 12px;
+}
+
+.ges-scroll {
+  max-height: 420px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+
+.ges-select {
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #bfc7b8;
+  border-radius: 10px;
+  background: var(--white);
+  font: inherit;
+  color: inherit;
+}
+
+.ges-sheet {
+  display: none;
+}
+
+/* ---------- Precios ---------- */
+
+.ges-price {
+  display: flex;
+  align-items: center;
+  width: 130px;
+  height: 42px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #bfc7b8;
+}
+
+.ges-price:focus-within {
+  box-shadow: inset 0 0 0 2px var(--control);
+}
+
+.ges-price.changed {
+  background: #fdf4d3;
+}
+
+.ges-price:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 2px #b02a24;
+}
+
+.ges-price span {
+  padding-left: 14px;
+  color: var(--ink-soft);
+}
+
+.com .ges-price input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 14px 0 6px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+.ges-bonus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.ges-bonus p {
+  font-size: 0.82rem;
+}
+
+.ges-bonus .ges-price {
+  flex-shrink: 0;
+  background: var(--white);
+}
+
+.ges-bonus .ges-price.changed {
+  background: #fdf4d3;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (min-width: 700px) {
+  .ges-shift {
+    top: 8px;
+    right: 0;
+  }
+
+  .ges-head .com-title {
+    padding: 0 150px 0 0;
+  }
+
+  .com--gestion .com-menu {
+    grid-template-columns: repeat(6, 1fr);
+    border-radius: 100px;
+  }
+
+  .com--gestion .com-menu a {
+    border-radius: 100px;
+    font-size: 0.84rem;
+  }
+
+  .com--gestion .com-kpis {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ges-columns,
+  .ges-reports {
+    gap: 16px;
+  }
+
+  .ges-columns--3,
+  .ges-reports {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ges-columns--3 > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .ges-todo ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ges-preview {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .ges-table thead {
+    position: static;
+    clip-path: none;
+  }
+
+  .ges-table tr {
+    display: table-row;
+  }
+
+  .ges-table :is(td, thead th, tbody th) {
+    display: table-cell;
+    padding: 9px 12px 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+
+  .ges-table tbody tr:last-child :is(td, tbody th) {
+    border-bottom: 0;
+  }
+
+  .ges-table thead tr th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .ges-table th small {
+    display: block;
+  }
+
+  .ges-table td::before {
+    content: none;
+  }
+
+  .ges-scroll thead th {
+    position: sticky;
+    top: 0;
+    background: var(--white);
+  }
+
+  .ges-prices .ges-price {
+    width: 200px;
+  }
+}
+
+/* ---------- Computador ---------- */
+
+@media (min-width: 1200px) {
+  .com--gestion .com-menu {
+    order: 0;
+    grid-template-columns: 1fr;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .com--gestion .com-menu a {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .com--gestion .com-menu a[aria-current] {
+    background: var(--white);
+    font-weight: 700;
+    color: var(--link);
+  }
+
+  .com--gestion .com-menu-long {
+    display: inline;
+  }
+
+  .com--gestion .com-menu-short {
+    display: none;
+  }
+
+  .com--gestion .com-menu .com-count {
+    position: static;
+  }
+
+  .com--gestion .com-side {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  .ges-columns,
+  .ges-reports {
+    flex: 1;
+    min-height: 0;
+    grid-template: minmax(0, 1fr) / 1fr 1fr;
+  }
+
+  .ges-columns--3 {
+    grid-template-columns: 1.1fr 1fr 1fr;
+  }
+
+  .ges-columns--3 > :first-child {
+    grid-column: auto;
+  }
+
+  .ges-todo ul {
+    grid-template-columns: 1fr;
+  }
+
+  .ges-columns--table {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .ges-columns > .com-card {
+    overflow-y: auto;
+  }
+
+  /* Dos reportes a la vez; si hay más, la lista baja por dentro */
+  .ges-reports {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(260px, 100%);
+    overflow-y: auto;
+  }
+
+  .ges-report > :is(img, .com-map) {
+    flex: 1;
+    height: auto;
+    min-height: 90px;
+  }
+
+  .ges-empty {
+    flex: 1;
+  }
+
+  .ges-form .ges-upload {
+    flex: 1;
+    min-height: 120px;
+  }
+
+  .ges-form > .ges-btn,
+  .ges-submit--end {
+    margin-top: auto;
+  }
+
+  .com-main--codigos .ges-table-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .ges-preview {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ges-preview > :nth-child(n + 5) {
+    display: none;
+  }
+
+  .ges-zones li {
+    padding: 11px 0;
+  }
+
+  .ges-scroll {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .ges-scroll .com-help {
+    padding: 12px 0;
+  }
+
+  .com-main--codigos .com-filters button {
+    padding: 7px 11px;
+    font-size: 0.75rem;
+  }
+}
+
+/* ---------- Hoja de códigos al imprimir ---------- */
+
+@media print {
+  .com--gestion .com-side,
+  .com--gestion .com-main > :not(.ges-sheet) {
+    display: none;
+  }
+
+  .com--gestion,
+  .com--gestion .com-main {
+    display: block;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+    background: none;
+  }
+
+  .ges-sheet {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4mm;
+  }
+
+  .ges-sheet .ges-qr {
+    border: 1px dashed #999;
+    break-inside: avoid;
+  }
+
+  .ges-sheet .ges-qr svg {
+    max-width: 28mm;
+  }
+}

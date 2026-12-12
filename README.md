@@ -26,7 +26,29 @@ src/
     NewsSection.jsx     # Cifras y noticias
     Footer.jsx          # Pie de página
     AuthPage.jsx        # Iniciar sesión (#login) y crear cuenta (#registro)
+    panel/              # Lo que comparten las vistas después del login
+      Panel.jsx         # Menú, usuario y marco de la pantalla
+      Piezas.jsx, Icon.jsx, ZoneMap.jsx
+      session.js        # Sesión de demostración, sin seguridad real
+      Gestion.jsx       # Datos, avisos y deshacer de administración y empresa
+    comunidad/          # Vista de comunidad (#comunidad/reportar)
+      Comunidad.jsx     # Reporte en curso y lista de reportes
+      Reportar.jsx      # Foto, lugar y nivel (#comunidad/reportar)
+      MisReportes.jsx   # Lista y seguimiento (#comunidad/reportes)
+      MiZona.jsx        # Mapa y cifras del barrio (#comunidad/zona)
+      Beneficios.jsx    # Aporte y premios (#comunidad/beneficios)
+    admin/              # Panel del equipo (#admin/resumen), se entra con admin@heroicaverde.com
+      Admin.jsx         # Lista de pantallas
+      Resumen.jsx, Pendientes.jsx, Dron.jsx, Zonas.jsx, Codigos.jsx, Precios.jsx
+      qr.js             # Generador de códigos QR
+    empresa/            # Panel de empresa aliada (#empresa/resumen)
+      Empresa.jsx       # Lista de pantallas
+      Resumen.jsx, Beneficios.jsx, Material.jsx, Retos.jsx
   data/
+    admin.js            # Datos de ejemplo y cambios del panel de administración
+    empresa.js          # Datos de ejemplo de empresa aliada
+    cuentas.js          # Cuentas de demostración que pueden iniciar sesión
+    comunidad.js        # Niveles, reportes y cifras de ejemplo de comunidad
     news.js             # Cifras, noticias y sus fuentes
     mapPoints.js        # Puntos y categorías de residuos
     illustratedMap.js   # Dibujo del mapa y ubicación de las zonas

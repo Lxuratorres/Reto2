@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react'
 import { zonePoints } from '../data/mapPoints'
+import { findAccount, startPages } from '../data/cuentas'
+import { startSession } from './panel/session'
 import './AuthPage.css'
 
 const roles = [
+  { id: 'comunidad', label: 'Comunidad' },
   { id: 'reciclador', label: 'Reciclador' },
   { id: 'empresa', label: 'Empresa' },
   { id: 'alcaldia', label: 'Alcaldía' },
@@ -10,6 +13,12 @@ const roles = [
 
 // Textos del registro que cambian según quién se registra
 const signupText = {
+  comunidad: {
+    name: ['Nombre completo', 'Ana María Pérez'],
+    doc: ['Cédula', '1.047.000.000'],
+    email: 'Correo (opcional)',
+    zone: 'Barrio o zona donde vives',
+  },
   reciclador: {
     name: ['Nombre completo', 'Ana María Pérez'],
     doc: ['Cédula', '1.047.000.000'],
@@ -40,7 +49,9 @@ function validate(isLogin, role, data) {
   const e = {}
   if (isLogin) {
     if (!isEmail(data.user) && !isPhone(data.user)) e.user = 'Escribe un correo o celular válido.'
+    else if (!findAccount(data.user)) e.user = 'Este correo o celular no tiene acceso. Revisa que esté bien escrito.'
     if (!data.password) e.password = 'Escribe tu contraseña.'
+    else if (!e.user && findAccount(data.user).password !== data.password) e.password = 'La contraseña no es correcta.'
     return e
   }
   const [min, max] = role === 'empresa' ? [9, 10] : [6, 10]
@@ -48,7 +59,8 @@ function validate(isLogin, role, data) {
   if (data.name.length < 3) e.name = 'Escribe el nombre.'
   if (doc < min || doc > max) e.doc = `Revisa el número: debe tener de ${min} a ${max} dígitos.`
   if (!isPhone(data.phone)) e.phone = 'Escribe un celular de 10 dígitos.'
-  if (data.email ? !isEmail(data.email) : role !== 'reciclador') e.email = 'Escribe un correo válido.'
+  const emailOptional = role === 'reciclador' || role === 'comunidad'
+  if (data.email ? !isEmail(data.email) : !emailOptional) e.email = 'Escribe un correo válido.'
   if (!data.zone) e.zone = 'Selecciona un barrio o zona.'
   if (data.password.length < 8) e.password = 'Usa mínimo 8 caracteres.'
   if (!data.terms) e.terms = 'Debes aceptar para crear la cuenta.'
@@ -79,7 +91,7 @@ function Field({ name, label, error, wide, children, ...input }) {
 export default function AuthPage({ mode }) {
   const isLogin = mode === 'login'
   const formRef = useRef(null)
-  const [role, setRole] = useState('reciclador')
+  const [role, setRole] = useState('comunidad')
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
@@ -98,9 +110,16 @@ export default function AuthPage({ mode }) {
       formRef.current.elements[first].focus()
       return
     }
-    // TODO: enviar `data` y `role` al servidor cuando exista.
-    // Por ahora no se guarda ni se envía nada.
-    setMessage('Los datos están completos. Es una demo: todavía no se crean cuentas ni se inicia sesión.')
+    // TODO: enviar `data` al servidor cuando exista (y `role` en el registro).
+    // Mientras tanto, el login solo acepta las cuentas de data/cuentas.js.
+    const account = isLogin ? findAccount(data.user).role : role
+    if (account in startPages) {
+      // A las personas se les saluda por su primer nombre; a las empresas, por el nombre completo
+      startSession(account, account === 'comunidad' ? data.name?.split(/\s+/)[0] : data.name)
+      window.location.hash = startPages[account]
+      return
+    }
+    setMessage('Los datos están completos, pero la vista para este tipo de cuenta todavía no está lista.')
   }
 
   // Al corregir un campo se quita su error
@@ -192,21 +211,23 @@ export default function AuthPage({ mode }) {
               : 'Es gratis y toma menos de 2 minutos. Empieza a sumar kilos y beneficios desde hoy.'}
           </p>
 
-          <fieldset className="auth-roles">
-            <legend className="visually-hidden">Tipo de cuenta</legend>
-            {roles.map((r) => (
-              <label key={r.id}>
-                <input
-                  type="radio"
-                  name="role"
-                  value={r.id}
-                  checked={role === r.id}
-                  onChange={() => changeRole(r.id)}
-                />
-                <span>{r.label}</span>
-              </label>
-            ))}
-          </fieldset>
+          {!isLogin && (
+            <fieldset className="auth-roles">
+              <legend className="visually-hidden">Tipo de cuenta</legend>
+              {roles.map((r) => (
+                <label key={r.id}>
+                  <input
+                    type="radio"
+                    name="role"
+                    value={r.id}
+                    checked={role === r.id}
+                    onChange={() => changeRole(r.id)}
+                  />
+                  <span>{r.label}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
 
           <div className="auth-fields">
             {isLogin ? (
