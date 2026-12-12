@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { addZone, zoneTypes } from '../../data/admin'
+import { zoneTypes } from '../../data/admin'
+import { createZone, loadTerritory } from '../../data/territorioApi'
 import Icon from '../panel/Icon'
 import ZoneTable from '../panel/ZoneTable'
 
@@ -9,6 +10,7 @@ const same = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
 export default function Zonas({ data, save }) {
   const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState({})
+  const [sending, setSending] = useState(false)
 
   const change = (key) => (e) => {
     const value = key === 'base' ? e.target.value.replace(/\D/g, '') : e.target.value
@@ -16,7 +18,7 @@ export default function Zonas({ data, save }) {
     setErrors({ ...errors, [key]: '' })
   }
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
     const name = form.name.trim()
     const base = Number(form.base)
@@ -29,9 +31,17 @@ export default function Zonas({ data, save }) {
       base: base > 0 ? '' : 'Escribe cuántos kilos hay hoy.',
     }
     setErrors(found)
-    if (found.name || found.base) return
-    save(addZone(data, { name, type: form.type, base }), `${name} agregada.`, true)
-    setForm(empty)
+    if (found.name || found.base || sending) return
+    setSending(true)
+    try {
+      await createZone({ name, type: form.type, base })
+      save({ ...data, ...(await loadTerritory()) }, `${name} agregada.`)
+      setForm(empty)
+    } catch (err) {
+      setErrors({ name: err.message })
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -85,8 +95,8 @@ export default function Zonas({ data, save }) {
         <p className="com-help" id="zone-base-help">
           Es el punto de partida para medir cuánto baja.
         </p>
-        <button type="submit" className="ges-btn">
-          <Icon name="plus" size={18} /> Agregar zona
+        <button type="submit" className="ges-btn" disabled={sending}>
+          <Icon name="plus" size={18} /> {sending ? 'Guardando…' : 'Agregar zona'}
         </button>
       </form>
     </div>

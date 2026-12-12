@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { initialData } from '../../data/admin'
+import { loadTerritory } from '../../data/territorioApi'
 import Gestion from '../panel/Gestion'
 import Codigos from './Codigos'
 import Dron from './Dron'
@@ -52,7 +54,23 @@ const screens = {
 }
 
 export default function Admin({ view }) {
-  return (
-    <Gestion base="admin" role="Administración" screens={screens} initialData={initialData} view={view} />
-  )
+  // Zonas, pendientes, conteos y vuelos vienen del backend.
+  // Códigos QR y precios siguen con datos de ejemplo hasta conectarlos (parte 3).
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    loadTerritory()
+      .then((territory) => setData({ ...initialData, ...territory }))
+      .catch((e) => setError(e.message))
+  }, [])
+
+  if (!data) {
+    return (
+      <p className={error ? 'com-error' : 'com-help'} role="status" style={{ padding: 24 }}>
+        {error ? `No pudimos cargar el panel: ${error}` : 'Cargando el panel…'}
+      </p>
+    )
+  }
+  return <Gestion base="admin" role="Administración" screens={screens} initialData={data} view={view} />
 }

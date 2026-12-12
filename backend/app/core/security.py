@@ -17,12 +17,18 @@ def verificar_password(password: str, password_hash: str) -> bool:
     return bcrypt.checkpw(password.encode(), password_hash.encode())
 
 
-def crear_token(usuario_id: UUID, rol: str, recordarme: bool = False) -> tuple[str, int]:
-    """Devuelve el token y cuántos segundos dura."""
+def version_password(cambiada_en: datetime | None) -> int:
+    """Número que cambia cada vez que se cambia la contraseña (milisegundos del último cambio)."""
+    return int(cambiada_en.timestamp() * 1000) if cambiada_en else 0
+
+
+def crear_token(usuario_id: UUID, rol: str, recordarme: bool = False, version: int = 0) -> tuple[str, int]:
+    """Devuelve el token y cuántos segundos dura. `version` ata el token a la contraseña actual."""
     s = get_settings()
     minutos = s.token_minutos_recordarme if recordarme else s.token_minutos
     ahora = datetime.now(UTC)
-    payload = {"sub": str(usuario_id), "rol": rol, "iat": ahora, "exp": ahora + timedelta(minutes=minutos)}
+    payload = {"sub": str(usuario_id), "rol": rol, "pv": version, "iat": ahora,
+               "exp": ahora + timedelta(minutes=minutos)}
     return jwt.encode(payload, s.secret_key, algorithm=s.jwt_algoritmo), minutos * 60
 
 

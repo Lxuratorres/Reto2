@@ -16,10 +16,14 @@ const sentDate = (days) => {
 
 function Tracking({ report }) {
   // Cuántos pasos ya están cumplidos; el siguiente es el que está en curso
-  const reached = { revision: 1, recoleccion: 2, limpio: 4 }[report.status]
+  const rejected = report.status === 'rechazado'
+  const reached = { revision: 1, recoleccion: 2, limpio: 4, rechazado: 1 }[report.status]
   const steps = [
     ['Enviado', sentDate(report.days)],
-    ['Verificado', reached > 1 ? 'La foto es real' : 'El equipo revisa la foto'],
+    [
+      rejected ? 'No verificado' : 'Verificado',
+      rejected ? `Motivo: ${report.rejectReason}` : reached > 1 ? 'La foto es real' : 'El equipo revisa la foto',
+    ],
     ['En recolección', ['', 'Se programa al verificar', 'Recogida programada', '', 'Recogido'][reached]],
     ['Limpio', reached > 3 ? 'Gracias por tu reporte' : 'Te avisamos cuando esté listo'],
   ]
@@ -41,7 +45,7 @@ function Tracking({ report }) {
 
 export default function MisReportes({ reports, justSent }) {
   const [filter, setFilter] = useState('todos')
-  const [selectedId, setSelectedId] = useState(reports[0].id)
+  const [selectedId, setSelectedId] = useState(reports[0]?.id)
   const [all, setAll] = useState(false)
   const detailRef = useRef(null)
 
@@ -64,10 +68,22 @@ export default function MisReportes({ reports, justSent }) {
       {justSent && (
         <p className="com-sent" role="status">
           <Icon name="check" size={18} />
-          Reporte listo. Es una demo: se ve aquí, pero todavía no le llega a nadie y se borra al recargar.
+          Reporte enviado. El equipo de Heroica Verde lo revisará pronto.
         </p>
       )}
 
+      {reports.length === 0 && (
+        <div className="com-card ges-empty">
+          <Icon name="camera" size={32} />
+          <h2>Todavía no has enviado reportes</h2>
+          <p className="com-help">
+            Cuando veas basura acumulada, <a href="#comunidad/reportar">repórtala aquí</a>.
+          </p>
+        </div>
+      )}
+
+      {reports.length > 0 && (
+        <>
       <div className="com-filters" role="group" aria-label="Filtrar por estado">
         {filters.map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
@@ -102,6 +118,7 @@ export default function MisReportes({ reports, justSent }) {
           )}
         </div>
 
+        {selected && (
         <section className="com-card com-detail" ref={detailRef} aria-label={`Reporte de ${selected.zone}`}>
           {selected.photo ? (
             <img src={selected.photo} alt={`Foto del reporte en ${selected.zone}`} />
@@ -123,7 +140,10 @@ export default function MisReportes({ reports, justSent }) {
           </div>
           <Tracking report={selected} />
         </section>
+        )}
       </div>
+        </>
+      )}
     </>
   )
 }

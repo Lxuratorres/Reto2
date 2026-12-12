@@ -1,8 +1,9 @@
 """Panel de administración: reportes pendientes, usuarios internos, organizaciones y precios."""
 
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -11,9 +12,12 @@ from app.models import Organizacion, Parametro, PrecioMaterial, Usuario
 from app.models.enums import Grado, RolUsuario
 from app.schemas.auth import PasswordTemporal, UsuarioInternoCrear, UsuarioPublico
 from app.schemas.precios import PrecioFila, TablaPrecios
-from app.schemas.reportes import Rechazo, ReporteSalida
+from app.schemas.reportes import Rechazo, ReporteSalida, VueloSalida
 from app.schemas.territorio import OrganizacionActualizar, OrganizacionCrear, OrganizacionSalida
 from app.services import auth_service, reportes_service
+from app.services.storage import guardar_foto
+
+MAX_FOTOS_VUELO = 10
 
 router = APIRouter(prefix="/admin", tags=["Administración"])
 
@@ -37,6 +41,28 @@ def validar_reporte(reporte_id: UUID, db: DB, admin: Admin):
 @router.post("/reportes/{reporte_id}/rechazar", response_model=ReporteSalida)
 def rechazar_reporte(reporte_id: UUID, datos: Rechazo, db: DB, admin: Admin):
     return reportes_service.a_salida(reportes_service.rechazar(db, reporte_id, admin, datos.motivo))
+
+
+# ---- Imágenes de dron -------------------------------------------------------------
+@router.get("/vuelos", response_model=list[VueloSalida])
+def listar_vuelos(db: DB, _: Admin):
+    return reportes_service.listar_vuelos(db)
+
+
+@router.post("/vuelos", response_model=VueloSalida, status_code=status.HTTP_201_CREATED)
+async def crear_vuelo(
+    db: DB,
+    admin: Admin,
+    zona_id: Annotated[UUID, Form()],
+    nivel: Annotated[int, Form(ge=1, le=5)],
+    fotos: Annotated[list[UploadFile], File(description="Una o varias imágenes del vuelo")],
+):
+    """Carga un vuelo. Crea un reporte de fuente dron que queda en Reportes pendientes."""
+    if not 1 <= len(fotos) <= MAX_FOTOS_VUELO:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Carga entre 1 y {MAX_FOTOS_VUELO} imágenes.")
+    rutas = [await guardar_foto(f, "dron") for f in fotos]
+    vuelo = reportes_service.crear_vuelo(db, admin, zona_id=zona_id, nivel=nivel, rutas_fotos=rutas)
+    return next(v for v in reportes_service.listar_vuelos(db) if v["id"] == vuelo.id)
 
 
 # ---- Organizaciones y usuarios internos ---------------------------------------

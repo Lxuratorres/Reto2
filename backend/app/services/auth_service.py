@@ -15,7 +15,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.security import crear_token, hashear_password, verificar_password
+from app.core.security import crear_token, hashear_password, verificar_password, version_password
 from app.models import Barrio, Organizacion, Usuario
 from app.models.enums import RolUsuario, TipoOrganizacion
 from app.schemas.auth import CambioPassword, Login, RegistroComunidad, Sesion, UsuarioInternoCrear, UsuarioPublico
@@ -63,7 +63,9 @@ def _verificar_duplicados(db: Session, documento: str, celular: str, correo: str
 
 
 def _sesion(usuario: Usuario, recordarme: bool) -> Sesion:
-    token, segundos = crear_token(usuario.id, usuario.rol.value, recordarme)
+    token, segundos = crear_token(
+        usuario.id, usuario.rol.value, recordarme, version_password(usuario.password_cambiada_en)
+    )
     return Sesion(
         access_token=token,
         expira_en=segundos,

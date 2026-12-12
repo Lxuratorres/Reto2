@@ -27,6 +27,8 @@ const joinList = (list) => new Intl.ListFormat('es', { type: 'conjunction' }).fo
 export default function Reportar({ draft, setDraft, onSend, reports }) {
   const [photoError, setPhotoError] = useState('')
   const [gps, setGps] = useState({ loading: false, message: '' })
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
   const { photo, zone, fromGps, level, waste, reference } = draft
   const update = (changes) => setDraft((d) => ({ ...d, ...changes }))
 
@@ -42,11 +44,11 @@ export default function Reportar({ draft, setDraft, onSend, reports }) {
     }
     setPhotoError('')
     if (photo) URL.revokeObjectURL(photo)
-    update({ photo: URL.createObjectURL(file) })
+    update({ photo: URL.createObjectURL(file), file })
   }
 
   const onPhotoBroken = () => {
-    update({ photo: '' })
+    update({ photo: '', file: null })
     setPhotoError('No pudimos abrir esa foto. Prueba con una JPG o PNG.')
   }
 
@@ -70,9 +72,17 @@ export default function Reportar({ draft, setDraft, onSend, reports }) {
     )
   }
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
-    if (!missing.length) onSend()
+    if (missing.length || sending) return
+    setSending(true)
+    setSendError('')
+    try {
+      await onSend()
+    } catch (error) {
+      setSendError(error.message)
+      setSending(false)
+    }
   }
 
   return (
@@ -194,10 +204,12 @@ export default function Reportar({ draft, setDraft, onSend, reports }) {
         <div className="com-send">
           <p id="com-send-help" role="status">
             <b>{missing.length ? `Falta ${joinList(missing)}` : 'Todo listo para enviar'}</b>
-            <span>Tu ubicación solo se usa para validar este reporte.</span>
+            <span className={sendError ? 'com-error' : undefined}>
+              {sendError || 'Tu ubicación solo se usa para validar este reporte.'}
+            </span>
           </p>
-          <button type="submit" disabled={missing.length > 0} aria-describedby="com-send-help">
-            Enviar reporte <Icon name="arrow" size={18} />
+          <button type="submit" disabled={missing.length > 0 || sending} aria-describedby="com-send-help">
+            {sending ? 'Enviando…' : 'Enviar reporte'} <Icon name="arrow" size={18} />
           </button>
         </div>
       </form>

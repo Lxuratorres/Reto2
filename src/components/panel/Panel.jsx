@@ -3,10 +3,22 @@ import Icon from './Icon'
 import { endSession, getSession } from './session'
 import './Panel.css'
 
+// Cómo se muestra el rol de la sesión debajo del nombre
+const roleLabels = {
+  admin: 'Administrador',
+  acopio: 'Acopio',
+  empresa: 'Empresa aliada',
+  transformadora: 'Empresa transformadora',
+  alcaldia: 'Alcaldía',
+  comunidad: 'Comunidad',
+}
+
 // Marco de las vistas que van después del login: menú, usuario y contenido.
 // menu: [{ id, label, short, icon, count }]; shortcut reemplaza el menú en el celular.
 export default function Panel({ base, role, menu, current, shortcut, className = '', children }) {
-  const name = getSession()?.name
+  const session = getSession()
+  const name = session?.name
+  const roleLabel = roleLabels[session?.role] ?? role
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -44,7 +56,10 @@ export default function Panel({ base, role, menu, current, shortcut, className =
 
         <div className="com-user">
           <i aria-hidden="true">{(name || role)[0].toUpperCase()}</i>
-          <b>{name ? `Hola, ${name}` : role}</b>
+          <span className="com-user-text">
+            <b>{name ? `Hola, ${name}` : role}</b>
+            <small>Rol: {roleLabel}</small>
+          </span>
           <a className="com-exit" href="#login" onClick={endSession}>
             <Icon name="exit" size={18} />
             <span className="com-exit-long">Cerrar sesión</span>

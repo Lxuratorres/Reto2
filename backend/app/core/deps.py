@@ -10,7 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import leer_token
+from app.core.security import leer_token, version_password
 from app.models import Usuario
 from app.models.enums import RolUsuario
 
@@ -34,7 +34,7 @@ def usuario_actual(
     if usuario is None or not usuario.activo:
         raise no_autorizado
     # Un token emitido antes del último cambio de contraseña ya no sirve
-    if usuario.password_cambiada_en and payload.get("iat", 0) < int(usuario.password_cambiada_en.timestamp()):
+    if payload.get("pv", 0) != version_password(usuario.password_cambiada_en):
         raise no_autorizado
     return usuario
 

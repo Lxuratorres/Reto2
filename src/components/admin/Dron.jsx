@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { addFlight } from '../../data/admin'
 import { levels } from '../../data/comunidad'
+import { loadTerritory, sendFlight } from '../../data/territorioApi'
 import Icon from '../panel/Icon'
 import { LevelDot } from '../panel/Piezas'
 
 const statusClass = { Pendiente: 'recoleccion', Validada: 'limpio', Rechazada: 'rechazado' }
 
 export default function Dron({ data, save }) {
+  // photos: [{ url, file }]: la vista previa y el archivo que se sube
   const [photos, setPhotos] = useState([])
   const [zone, setZone] = useState('')
   const [level, setLevel] = useState(0)
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
 
   const missing = [!photos.length && 'las imágenes', !zone && 'la zona', !level && 'el nivel'].filter(Boolean)
 
@@ -19,23 +21,33 @@ export default function Dron({ data, save }) {
     e.target.value = ''
     const images = files.filter((f) => f.type.startsWith('image/'))
     setError(images.length < files.length ? 'Solo se pueden cargar imágenes.' : '')
-    setPhotos((list) => [...list, ...images.map((f) => URL.createObjectURL(f))])
+    setPhotos((list) => [...list, ...images.map((file) => ({ url: URL.createObjectURL(file), file }))])
   }
 
   const remove = (url, broken) => {
     URL.revokeObjectURL(url)
-    setPhotos((list) => list.filter((p) => p !== url))
+    setPhotos((list) => list.filter((p) => p.url !== url))
     if (broken) setError('No pudimos abrir una de las imágenes. Prueba con JPG o PNG.')
   }
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
-    if (missing.length) return
-    const next = addFlight(data, { zone, level, photos })
-    save(next, `Vuelo ${next.flights[0].id} guardado. Ya está en Reportes pendientes.`)
-    setPhotos([])
-    setZone('')
-    setLevel(0)
+    if (missing.length || sending) return
+    setSending(true)
+    setError('')
+    try {
+      const zoneId = data.zones.find((z) => z.name === zone).id
+      const flight = await sendFlight({ zoneId, level, files: photos.map((p) => p.file) })
+      save({ ...data, ...(await loadTerritory()) }, `Vuelo ${flight.codigo} guardado. Ya está en Reportes pendientes.`)
+      photos.forEach((p) => URL.revokeObjectURL(p.url))
+      setPhotos([])
+      setZone('')
+      setLevel(0)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -57,7 +69,7 @@ export default function Dron({ data, save }) {
         )}
         {photos.length > 0 && (
           <ul className="ges-thumbs">
-            {photos.map((url, i) => (
+            {photos.map(({ url }, i) => (
               <li key={url}>
                 <img src={url} alt={`Imagen ${i + 1}`} onError={() => remove(url, true)} />
                 <button type="button" aria-label={`Quitar la imagen ${i + 1}`} onClick={() => remove(url)}>
@@ -97,8 +109,8 @@ export default function Dron({ data, save }) {
               ? `Falta: ${missing.join(', ')}`
               : `${photos.length} ${photos.length === 1 ? 'imagen lista' : 'imágenes listas'}`}
           </p>
-          <button type="submit" className="ges-btn" disabled={missing.length > 0}>
-            Guardar vuelo
+          <button type="submit" className="ges-btn" disabled={missing.length > 0 || sending}>
+            {sending ? 'Guardando…' : 'Guardar vuelo'}
           </button>
         </div>
       </form>

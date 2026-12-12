@@ -16,7 +16,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Barrio, Parametro, Reporte, ReporteFoto, ReporteResiduo, Usuario, Zona, ZonaNivel
+from app.models import Barrio, Parametro, Reporte, ReporteFoto, ReporteResiduo, Usuario, VueloDron, Zona, ZonaNivel
 from app.models.enums import EstadoReporte, EstadoVuelo, FuenteReporte, TipoResiduo
 from app.schemas.reportes import MisReportes, ReporteSalida, ResumenReportes
 from app.services.storage import url_publica
@@ -44,6 +44,15 @@ def zona_mas_cercana(db: Session, lat: float, lng: float) -> Zona | None:
     return mejor
 
 
+def buscar_lugar(db: Session, nombre: str) -> tuple[Zona | None, Barrio | None]:
+    """Busca primero una zona monitoreada y si no, un barrio, sin importar mayúsculas."""
+    nombre = nombre.strip().lower()
+    zona = db.scalar(select(Zona).where(func.lower(Zona.nombre) == nombre, Zona.activa))
+    if zona is not None:
+        return zona, None
+    return None, db.scalar(select(Barrio).where(func.lower(Barrio.nombre) == nombre))
+
+
 def a_salida(reporte: Reporte) -> ReporteSalida:
     return ReporteSalida(
         id=reporte.id,
@@ -56,6 +65,7 @@ def a_salida(reporte: Reporte) -> ReporteSalida:
         barrio=reporte.barrio.nombre if reporte.barrio else None,
         latitud=reporte.latitud,
         longitud=reporte.longitud,
+        referencia=reporte.referencia,
         residuos=[r.residuo for r in reporte.residuos],
         fotos=[url_publica(f.ruta) for f in reporte.fotos],
         vuelo=reporte.vuelo.codigo if reporte.vuelo else None,
@@ -75,9 +85,17 @@ def crear_reporte_comunidad(
     zona_id: UUID | None,
     barrio_id: int | None,
     residuos: list[TipoResiduo],
+    lugar: str | None = None,
+    referencia: str | None = None,
 ) -> Reporte:
     zona = None
-    if zona_id is not None:
+    if lugar:
+        # El front manda el nombre que eligió en la lista: puede ser una zona o un barrio
+        zona, barrio = buscar_lugar(db, lugar)
+        if zona is None and barrio is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Elige un barrio o zona de la lista.")
+        barrio_id = barrio.id if barrio else None
+    elif zona_id is not None:
         zona = db.get(Zona, zona_id)
         if zona is None or not zona.activa:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "La zona no existe.")
@@ -100,6 +118,7 @@ def crear_reporte_comunidad(
         zona_id=zona.id if zona else None,
         barrio_id=barrio_id,
         nivel=nivel,
+        referencia=(referencia or "").strip() or None,
         latitud=Decimal(str(round(latitud, 6))) if latitud is not None else None,
         longitud=Decimal(str(round(longitud, 6))) if longitud is not None else None,
         fotos=[ReporteFoto(ruta=ruta_foto)],
@@ -194,3 +213,39 @@ def conteo_por_fuente(db: Session) -> list[dict]:
         else:
             tabla[fuente]["validados"] += n
     return list(tabla.values())
+
+
+# ---- Vuelos de dron --------------------------------------------------------------
+def crear_vuelo(db: Session, admin: Usuario, *, zona_id: UUID, nivel: int, rutas_fotos: list[str]) -> VueloDron:
+    """Un vuelo crea un reporte de fuente dron que queda en Reportes pendientes."""
+    zona = db.get(Zona, zona_id)
+    if zona is None or not zona.activa:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "La zona no existe.")
+    vuelo = VueloDron(zona_id=zona.id, nivel=nivel, subido_por=admin.id)
+    db.add(vuelo)
+    db.flush()
+    db.add(Reporte(
+        fuente=FuenteReporte.dron,
+        vuelo_id=vuelo.id,
+        zona_id=zona.id,
+        nivel=nivel,
+        fotos=[ReporteFoto(ruta=r) for r in rutas_fotos],
+    ))
+    db.flush()
+    db.refresh(vuelo)
+    return vuelo
+
+
+def listar_vuelos(db: Session) -> list[dict]:
+    filas = db.execute(
+        select(VueloDron, func.count(ReporteFoto.id))
+        .outerjoin(Reporte, Reporte.vuelo_id == VueloDron.id)
+        .outerjoin(ReporteFoto, ReporteFoto.reporte_id == Reporte.id)
+        .group_by(VueloDron.id)
+        .order_by(VueloDron.creado_en.desc())
+    ).unique().all()
+    return [
+        {"id": v.id, "codigo": v.codigo, "zona_id": v.zona_id, "zona": v.zona.nombre, "nivel": v.nivel,
+         "estado": v.estado.value, "fotos": n, "creado_en": v.creado_en}
+        for v, n in filas
+    ]

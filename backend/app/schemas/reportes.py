@@ -21,6 +21,7 @@ class ReporteSalida(BaseModel):
     barrio: str | None
     latitud: Decimal | None
     longitud: Decimal | None
+    referencia: str | None
     residuos: list[TipoResiduo]
     fotos: list[str]
     vuelo: str | None
@@ -43,6 +44,17 @@ class ResumenReportes(BaseModel):
 class MisReportes(BaseModel):
     resumen: ResumenReportes
     reportes: list[ReporteSalida]
+
+
+class VueloSalida(BaseModel):
+    id: UUID
+    codigo: str
+    zona_id: UUID
+    zona: str
+    nivel: int | None
+    estado: str
+    fotos: int
+    creado_en: datetime
 
 
 class Rechazo(BaseModel):

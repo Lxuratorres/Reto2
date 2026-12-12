@@ -18,6 +18,7 @@ class VueloDron(Base):
     id: Mapped[UUID] = mapped_column(**UUID_PK)
     codigo: Mapped[str] = mapped_column(server_default=FetchedValue())
     zona_id: Mapped[UUID] = mapped_column(ForeignKey("zonas.id"))
+    nivel: Mapped[int | None] = mapped_column(SmallInteger)
     estado: Mapped[EstadoVuelo] = mapped_column(pg_enum(EstadoVuelo, "estado_vuelo"), server_default="pendiente")
     subido_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -38,6 +39,7 @@ class Reporte(Base):
     nivel: Mapped[int] = mapped_column(SmallInteger)
     latitud: Mapped[Decimal | None]
     longitud: Mapped[Decimal | None]
+    referencia: Mapped[str | None]
     estado: Mapped[EstadoReporte] = mapped_column(
         pg_enum(EstadoReporte, "estado_reporte"), server_default="en_revision"
     )

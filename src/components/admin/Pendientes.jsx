@@ -1,17 +1,31 @@
 import { useState } from 'react'
-import { mapCenters, rejectReasons, reviewReport, sources } from '../../data/admin'
+import { mapCenters, rejectReasons, sources } from '../../data/admin'
 import { levels } from '../../data/comunidad'
+import { loadTerritory, reviewPending } from '../../data/territorioApi'
 import Icon from '../panel/Icon'
 import { LevelDot } from '../panel/Piezas'
 import ZoneMap from '../panel/ZoneMap'
 
 function Report({ report, onReview }) {
   const [rejecting, setRejecting] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const review = async (ok, reason) => {
+    setBusy(true)
+    setError('')
+    try {
+      await onReview(ok, reason)
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
   const { id, zone, level, date, source, photos } = report
   return (
     <li className="com-card ges-report">
       {photos?.length ? (
-        <img src={photos[0]} alt={`Imagen de dron de ${zone}`} />
+        <img src={photos[0]} alt={source === 'dron' ? `Imagen de dron de ${zone}` : `Foto del reporte en ${zone}`} />
       ) : (
         <ZoneMap zone={zone} center={mapCenters[zone]} />
       )}
@@ -32,7 +46,13 @@ function Report({ report, onReview }) {
         <div className="ges-reasons" role="group" aria-label={`Motivo para rechazar ${id}`}>
           <p>¿Por qué lo rechazas?</p>
           {rejectReasons.map((reason) => (
-            <button key={reason} type="button" className="ges-btn ges-btn--line" onClick={() => onReview(false, reason)}>
+            <button
+              key={reason}
+              type="button"
+              className="ges-btn ges-btn--line"
+              disabled={busy}
+              onClick={() => review(false, reason)}
+            >
               {reason}
             </button>
           ))}
@@ -42,18 +62,30 @@ function Report({ report, onReview }) {
         </div>
       ) : (
         <div className="ges-actions">
-          <button type="button" className="ges-btn" aria-label={`Validar ${id}`} onClick={() => onReview(true)}>
+          <button
+            type="button"
+            className="ges-btn"
+            aria-label={`Validar ${id}`}
+            disabled={busy}
+            onClick={() => review(true)}
+          >
             <Icon name="check" size={18} /> Validar
           </button>
           <button
             type="button"
             className="ges-btn ges-btn--line"
             aria-label={`Rechazar ${id}`}
+            disabled={busy}
             onClick={() => setRejecting(true)}
           >
             <Icon name="close" size={18} /> Rechazar
           </button>
         </div>
+      )}
+      {error && (
+        <p className="com-error" role="alert">
+          {error}
+        </p>
       )}
     </li>
   )
@@ -62,12 +94,15 @@ function Report({ report, onReview }) {
 export default function Pendientes({ data, save }) {
   const { pending, reviewed } = data
 
-  const review = (report) => (ok, reason) =>
+  // Se guarda en el servidor y se vuelve a traer todo (la zona cambia de nivel al validar).
+  // Sin "Deshacer": una revisión ya guardada no se devuelve desde aquí.
+  const review = (report) => async (ok, reason) => {
+    await reviewPending(report, ok, reason)
     save(
-      reviewReport(data, report.id, ok),
+      { ...data, ...(await loadTerritory()) },
       ok ? `${report.id} validado.` : `${report.id} rechazado: ${reason.toLowerCase()}.`,
-      true,
     )
+  }
 
   return (
     <>

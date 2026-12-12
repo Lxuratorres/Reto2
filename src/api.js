@@ -1,9 +1,9 @@
 // Conexión con el backend de Heroica Verde.
 // La dirección sale de .env.local (VITE_API_URL). Ejemplo:
 //   VITE_API_URL=https://xxxxx-8000.use2.devtunnels.ms
-import { getToken } from './components/panel/session'
+import { endSession, getToken } from './components/panel/session'
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 // Error con el mensaje listo para mostrar en pantalla
 export class ApiError extends Error {
@@ -41,6 +41,14 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
 
   const data = response.status === 204 ? null : await response.json().catch(() => null)
+  // Sesión vencida o cerrada desde otro lado: se limpia y se vuelve al login
+  if (response.status === 401 && token) {
+    endSession()
+    window.location.hash = 'login'
+  }
   if (!response.ok) throw new ApiError(response.status, readMessage(data))
   return data
 }
+
+// Las fotos guardadas en el backend llegan como /archivos/...; aquí se vuelven dirección completa
+export const fileUrl = (path) => (path && path.startsWith('/') ? `${API_URL}${path}` : path)

@@ -17,6 +17,7 @@ export const statuses = {
   revision: { label: 'En revisión', filter: 'En revisión' },
   recoleccion: { label: 'En recolección', filter: 'En recolección' },
   limpio: { label: 'Limpio', filter: 'Limpios' },
+  rechazado: { label: 'Rechazado', filter: 'Rechazados' },
 }
 
 // Zona de la persona que entra en la demo
@@ -66,7 +67,7 @@ export const benefits = [
 export function summary(reports) {
   const count = (status) => reports.filter((r) => r.status === status).length
   const sent = reports.length
-  const verified = sent - count('revision')
+  const verified = count('recoleccion') + count('limpio')
   return {
     sent,
     verified,

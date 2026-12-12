@@ -119,6 +119,17 @@
   color: var(--deep);
 }
 
+.com-user-text {
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.com-user-text small {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
 .com-user b {
   display: none;
   overflow: hidden;
@@ -962,6 +973,10 @@
     display: block;
   }
 
+  .com-user-text {
+    display: flex;
+  }
+
   .com-exit-long {
     display: inline;
   }
@@ -1154,9 +1169,8 @@
     border-top: 1px solid rgb(255 255 255 / 18%);
   }
 
-  .com-user b {
+  .com-user-text {
     flex: 1;
-    min-width: 0;
   }
 
   .com-exit {

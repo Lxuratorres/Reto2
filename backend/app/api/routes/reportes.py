@@ -24,16 +24,19 @@ async def crear(
     longitud: Annotated[float | None, Form(ge=-180, le=180)] = None,
     zona_id: Annotated[UUID | None, Form()] = None,
     barrio_id: Annotated[int | None, Form()] = None,
+    lugar: Annotated[str | None, Form(max_length=120, description="Nombre de la zona o barrio elegido")] = None,
+    referencia: Annotated[str | None, Form(max_length=120)] = None,
     residuos: Annotated[list[TipoResiduo] | None, Form()] = None,
 ):
     """Se envía como multipart/form-data (FormData en el front) porque lleva la foto.
 
-    Si no llega `zona_id`, la zona se detecta con el GPS (la más cercana a menos de 3 km).
+    El lugar se toma, en este orden, de: `lugar` (nombre elegido en la lista), `zona_id`,
+    o el GPS (la zona más cercana a menos de 3 km).
     """
     ruta = await guardar_foto(foto, "reportes")
     reporte = reportes_service.crear_reporte_comunidad(
         db, usuario, nivel=nivel, ruta_foto=ruta, latitud=latitud, longitud=longitud,
-        zona_id=zona_id, barrio_id=barrio_id, residuos=residuos or [],
+        zona_id=zona_id, barrio_id=barrio_id, residuos=residuos or [], lugar=lugar, referencia=referencia,
     )
     return reportes_service.a_salida(reporte)
 

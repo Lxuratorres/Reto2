@@ -10,7 +10,8 @@ La arquitectura, el modelo de datos y lo que falta por hacer están en [`docs/AR
 2. Abre **SQL Editor**, pega el contenido de `database/migrations/001_esquema_inicial.sql` y dale **Run**.
 3. En otra consulta, pega `database/seeds/001_catalogos.sql` y dale **Run**.
 4. En otra consulta, pega `database/migrations/002_acceso.sql` y dale **Run**.
-5. En **Storage**, crea un bucket llamado `heroica-verde` y márcalo como público (solo lectura).
+5. En otra consulta, pega `database/migrations/003_territorio.sql` y dale **Run**.
+6. En **Storage**, crea un bucket llamado `heroica-verde` y márcalo como público (solo lectura).
 
 Los archivos se corren **una sola vez**. Los cambios futuros van en archivos nuevos (`002_...sql`) en vez de editar el 001.
 
