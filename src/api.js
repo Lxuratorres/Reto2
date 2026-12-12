@@ -1,0 +1,46 @@
+// Conexión con el backend de Heroica Verde.
+// La dirección sale de .env.local (VITE_API_URL). Ejemplo:
+//   VITE_API_URL=https://xxxxx-8000.use2.devtunnels.ms
+import { getToken } from './components/panel/session'
+
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
+
+// Error con el mensaje listo para mostrar en pantalla
+export class ApiError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.status = status
+  }
+}
+
+// El backend responde { detail: "mensaje" } o, si faltan campos, { detail: [{ msg }] }
+function readMessage(body) {
+  if (typeof body?.detail === 'string') return body.detail
+  if (Array.isArray(body?.detail) && body.detail[0]?.msg) return body.detail[0].msg.replace(/^Value error, /, '')
+  return 'No pudimos completar la solicitud. Intenta de nuevo.'
+}
+
+// Uso: await api('/auth/login', { method: 'POST', body: { usuario, password } })
+// Si body es FormData (fotos), se envía tal cual.
+export async function api(path, { method = 'GET', body } = {}) {
+  const headers = { 'X-Tunnel-Skip-AntiPhishing-Page': 'true' } // evita la página de aviso del túnel de VS Code
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  const isForm = body instanceof FormData
+  if (body && !isForm) headers['Content-Type'] = 'application/json'
+
+  let response
+  try {
+    response = await fetch(`${API_URL}/api/v1${path}`, {
+      method,
+      headers,
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    })
+  } catch {
+    throw new ApiError(0, 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.')
+  }
+
+  const data = response.status === 204 ? null : await response.json().catch(() => null)
+  if (!response.ok) throw new ApiError(response.status, readMessage(data))
+  return data
+}

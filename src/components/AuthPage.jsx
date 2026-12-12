@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { zonePoints } from '../data/mapPoints'
-import { findAccount, startPages } from '../data/cuentas'
+import { api } from '../api'
 import { startSession } from './panel/session'
 import './AuthPage.css'
 
@@ -49,9 +49,7 @@ function validate(isLogin, role, data) {
   const e = {}
   if (isLogin) {
     if (!isEmail(data.user) && !isPhone(data.user)) e.user = 'Escribe un correo o celular válido.'
-    else if (!findAccount(data.user)) e.user = 'Este correo o celular no tiene acceso. Revisa que esté bien escrito.'
     if (!data.password) e.password = 'Escribe tu contraseña.'
-    else if (!e.user && findAccount(data.user).password !== data.password) e.password = 'La contraseña no es correcta.'
     return e
   }
   const [min, max] = role === 'empresa' ? [9, 10] : [6, 10]
@@ -95,9 +93,10 @@ export default function AuthPage({ mode }) {
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
   const text = signupText[role]
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
     const data = Object.fromEntries(
       [...new FormData(e.currentTarget)].map(([k, v]) => [k, k === 'password' ? v : v.trim()]),
@@ -110,16 +109,47 @@ export default function AuthPage({ mode }) {
       formRef.current.elements[first].focus()
       return
     }
-    // TODO: enviar `data` al servidor cuando exista (y `role` en el registro).
-    // Mientras tanto, el login solo acepta las cuentas de data/cuentas.js.
-    const account = isLogin ? findAccount(data.user).role : role
-    if (account in startPages) {
-      // A las personas se les saluda por su primer nombre; a las empresas, por el nombre completo
-      startSession(account, account === 'empresa' ? data.name : data.name?.split(/\s+/)[0])
-      window.location.hash = startPages[account]
+    // El registro público solo crea cuentas de comunidad; las demás las crea el administrador
+    if (!isLogin && role !== 'comunidad') {
+      setMessage('Las cuentas de reciclador, empresa y alcaldía las crea el administrador de Heroica Verde.')
       return
     }
-    setMessage('Los datos están completos, pero la vista para este tipo de cuenta todavía no está lista.')
+
+    setSending(true)
+    try {
+      const sesion = isLogin
+        ? await api('/auth/login', {
+            method: 'POST',
+            body: { usuario: data.user, password: data.password, recordarme: Boolean(data.remember) },
+          })
+        : await api('/auth/registro', {
+            method: 'POST',
+            body: {
+              nombre: data.name,
+              documento: data.doc,
+              celular: data.phone,
+              correo: data.email || null,
+              barrio: data.zone,
+              password: data.password,
+              acepta_terminos: Boolean(data.terms),
+            },
+          })
+      const { usuario } = sesion
+      startSession({
+        role: usuario.rol,
+        // A las personas se les saluda por su primer nombre; a las empresas, por el nombre completo
+        name: usuario.rol === 'empresa' ? usuario.nombre : usuario.nombre.split(/\s+/)[0],
+        token: sesion.access_token,
+        expiresIn: sesion.expira_en,
+        remember: isLogin && Boolean(data.remember),
+        mustChangePassword: usuario.debe_cambiar_password,
+      })
+      window.location.hash = sesion.pagina_inicio
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSending(false)
+    }
   }
 
   // Al corregir un campo se quita su error
@@ -329,8 +359,8 @@ export default function AuthPage({ mode }) {
             </div>
           )}
 
-          <button type="submit" className="auth-submit">
-            {isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
+          <button type="submit" className="auth-submit" disabled={sending}>
+            {sending ? 'Un momento…' : isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
           </button>
 
           <p className="auth-message" role="status">

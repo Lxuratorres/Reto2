@@ -1,0 +1,41 @@
+"""Punto de entrada: `uvicorn app.main:app --reload`. Documentación interactiva en /docs."""
+
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+
+from app.api.router import api_router
+from app.core.config import get_settings
+from app.core.database import engine
+
+settings = get_settings()
+
+app = FastAPI(
+    title=settings.app_nombre,
+    version="0.1.0",
+    description="Backend de Heroica Verde · CODNOVA · Reto 2 «Reciclo y gano».",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.lista_cors,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router)
+
+if settings.storage_backend == "local":
+    Path(settings.storage_dir_local).mkdir(parents=True, exist_ok=True)
+    app.mount("/archivos", StaticFiles(directory=settings.storage_dir_local), name="archivos")
+
+
+@app.get("/health", tags=["Sistema"])
+def health() -> dict:
+    with engine.connect() as conexion:
+        conexion.execute(text("select 1"))
+    return {"estado": "ok", "base_de_datos": "ok"}
