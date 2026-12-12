@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import Carey from './Carey'
 import Icon from './Icon'
 import { endSession, getSession } from './session'
 import './Panel.css'
@@ -70,7 +69,6 @@ export default function Panel({ base, role, menu, current, shortcut, className =
       </header>
 
       <main className={`com-main com-main--${current}`}>{children}</main>
-      <Carey role={session?.role ?? base} />
     </div>
   )
 }
