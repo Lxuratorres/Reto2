@@ -29,6 +29,8 @@ TIPOS_PERMITIDOS = {
 }
 EXTENSIONES = {"jpg": "jpg", "jpeg": "jpg", "png": "png", "webp": "webp", "heic": "heic", "heif": "heif",
                "avif": "avif", "gif": "gif"}
+MIME_DE = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp", "heic": "image/heic",
+           "heif": "image/heif", "avif": "image/avif", "gif": "image/gif"}
 FIRMAS = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"GIF8": "gif", b"RIFF": "webp"}
 
 
@@ -62,7 +64,7 @@ async def guardar_foto(archivo: UploadFile, carpeta: str) -> str:
 
     ruta = _ruta_nueva(carpeta, extension)
     if s.storage_backend == "supabase":
-        await _subir_supabase(ruta, contenido, archivo.content_type or "application/octet-stream")
+        await _subir_supabase(ruta, contenido, MIME_DE[extension])
     else:
         destino = Path(s.storage_dir_local) / ruta
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -75,7 +77,13 @@ async def _subir_supabase(ruta: str, contenido: bytes, content_type: str) -> Non
     if not s.supabase_url or not s.supabase_service_key:
         raise RuntimeError("Faltan SUPABASE_URL y SUPABASE_SERVICE_KEY para guardar fotos en Supabase.")
     url = f"{s.supabase_url.rstrip('/')}/storage/v1/object/{s.supabase_bucket}/{ruta}"
-    headers = {"Authorization": f"Bearer {s.supabase_service_key}", "Content-Type": content_type}
+    # apikey sirve para las llaves nuevas (sb_secret_...) y Authorization para la service_role clásica
+    headers = {
+        "apikey": s.supabase_service_key,
+        "Authorization": f"Bearer {s.supabase_service_key}",
+        "Content-Type": content_type,
+        "Cache-Control": "max-age=31536000",
+    }
     async with httpx.AsyncClient(timeout=30) as cliente:
         respuesta = await cliente.post(url, content=contenido, headers=headers)
     if respuesta.status_code >= 300:

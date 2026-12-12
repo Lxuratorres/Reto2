@@ -3,7 +3,12 @@
 //   VITE_API_URL=https://xxxxx-8000.use2.devtunnels.ms
 import { endSession, getToken } from './components/panel/session'
 
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
+// En Render llega VITE_API_HOST (solo el dominio del backend); en local, VITE_API_URL
+const { VITE_API_URL, VITE_API_HOST } = import.meta.env
+export const API_URL = (VITE_API_URL || (VITE_API_HOST ? `https://${VITE_API_HOST}` : 'http://localhost:8000')).replace(
+  /\/$/,
+  '',
+)
 
 // Error con el mensaje listo para mostrar en pantalla
 export class ApiError extends Error {

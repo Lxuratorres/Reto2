@@ -1,0 +1,55 @@
+# Despliegue en Render (https://render.com) — backend y front de Heroica Verde.
+# Render lee este archivo con "New → Blueprint" y crea los dos servicios.
+# Las variables marcadas con sync: false las pide Render en pantalla (son secretas, no van en el repo).
+
+services:
+  # ---- Backend (FastAPI) ----------------------------------------------------
+  - type: web
+    name: heroica-verde-api
+    runtime: python
+    region: oregon            # misma región que Supabase (us-west-2): consultas en milisegundos
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true          # cada push a main se despliega solo
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: ENTORNO
+        value: produccion
+      - key: DATABASE_URL     # la misma de tu backend/.env (Session pooler de Supabase)
+        sync: false
+      - key: SECRET_KEY       # Render la genera aleatoria; nadie tiene que verla
+        generateValue: true
+      - key: STORAGE_BACKEND  # el disco de Render se borra al reiniciar: las fotos van a Supabase
+        value: supabase
+      - key: SUPABASE_URL
+        value: https://gtzkobmjbojfzhoeluge.supabase.co
+      - key: SUPABASE_SERVICE_KEY   # Supabase → Project Settings → API Keys → service_role / secret
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: heroica-verde
+      - key: CORS_ORIGENES
+        value: http://localhost:5173
+      - key: CORS_REGEX       # cualquier dirección del front en Render
+        value: ^https://heroica-verde[a-z0-9-]*\.onrender\.com$
+
+  # ---- Front (Vite) ---------------------------------------------------------
+  - type: web
+    name: heroica-verde
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_HOST    # Render pone aquí la dirección del backend
+        fromService:
+          type: web
+          name: heroica-verde-api
+          property: host
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY

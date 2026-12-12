@@ -26,6 +26,8 @@ class Settings(BaseSettings):
 
     # Orígenes del front que pueden llamar a la API (separados por coma)
     cors_origenes: str = "http://localhost:3000,http://localhost:5173"
+    # Expresión regular opcional para aceptar varias direcciones del front (p. ej. las de Render)
+    cors_regex: str | None = None
 
     # Fotos (reportes, báscula, rostro)
     storage_backend: Literal["local", "supabase"] = "local"
