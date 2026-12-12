@@ -9,7 +9,7 @@ const links = [
   { href: '#premios', label: 'Únete como reciclador' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ solid = false }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -22,7 +22,7 @@ export default function Navbar() {
   const closeMenu = () => setOpen(false)
 
   return (
-    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+    <header className={`navbar ${scrolled || solid ? 'navbar--scrolled' : ''}`}>
       <a className="brand" href="#inicio" onClick={closeMenu}>
         <span className="brand-mark" aria-hidden="true">♻</span>
         Heroica Verde
