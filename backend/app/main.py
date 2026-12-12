@@ -10,6 +10,7 @@ from sqlalchemy import text
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.database import engine
+from app.services.storage import usa_supabase
 
 settings = get_settings()
 
@@ -30,7 +31,7 @@ app.add_middleware(
 
 app.include_router(api_router)
 
-if settings.storage_backend == "local":
+if not usa_supabase():
     Path(settings.storage_dir_local).mkdir(parents=True, exist_ok=True)
     app.mount("/archivos", StaticFiles(directory=settings.storage_dir_local), name="archivos")
 

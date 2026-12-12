@@ -46,6 +46,12 @@ def _extension(archivo: UploadFile, contenido: bytes) -> str | None:
     return next((ext for firma, ext in FIRMAS.items() if contenido.startswith(firma)), None)
 
 
+def usa_supabase() -> bool:
+    """Supabase solo si está configurado completo; si falta la llave, las fotos quedan en disco."""
+    s = get_settings()
+    return s.storage_backend == "supabase" and bool(s.supabase_url and s.supabase_service_key)
+
+
 def _ruta_nueva(carpeta: str, extension: str) -> str:
     hoy = datetime.now(UTC)
     return f"{carpeta}/{hoy:%Y/%m}/{uuid4()}.{extension}"
@@ -63,7 +69,7 @@ async def guardar_foto(archivo: UploadFile, carpeta: str) -> str:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "La foto está vacía.")
 
     ruta = _ruta_nueva(carpeta, extension)
-    if s.storage_backend == "supabase":
+    if usa_supabase():
         await _subir_supabase(ruta, contenido, MIME_DE[extension])
     else:
         destino = Path(s.storage_dir_local) / ruta
@@ -95,6 +101,6 @@ def url_publica(ruta: str | None) -> str | None:
     if not ruta:
         return None
     s = get_settings()
-    if s.storage_backend == "supabase" and s.supabase_url:
+    if usa_supabase():
         return f"{s.supabase_url.rstrip('/')}/storage/v1/object/public/{s.supabase_bucket}/{ruta}"
     return f"/archivos/{ruta}"
