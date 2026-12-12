@@ -15,7 +15,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_nombre,
-    version="0.1.0",
+    version="0.3.0",   # 0.3: parte 3 (códigos QR, precios, mi zona)
     description="Backend de Heroica Verde · CODNOVA · Reto 2 «Reciclo y gano».",
 )
 
@@ -38,4 +38,4 @@ if settings.storage_backend == "local":
 def health() -> dict:
     with engine.connect() as conexion:
         conexion.execute(text("select 1"))
-    return {"estado": "ok", "base_de_datos": "ok"}
+    return {"estado": "ok", "base_de_datos": "ok", "version": app.version}

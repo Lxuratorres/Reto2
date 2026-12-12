@@ -16,7 +16,17 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+# Pensado para el pooler de Supabase: pocas conexiones reutilizadas y tiempos máximos cortos,
+# así una conexión caída da error en segundos en vez de dejar la página cargando minutos.
+engine = create_engine(
+    get_settings().database_url,
+    pool_size=5,
+    max_overflow=5,
+    pool_timeout=15,        # segundos esperando una conexión libre
+    pool_recycle=300,       # renueva conexiones de más de 5 min (el pooler cierra las inactivas)
+    pool_pre_ping=True,
+    connect_args={"connect_timeout": 10},
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
