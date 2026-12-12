@@ -1,10 +1,11 @@
-import { allZones, benefitTypes, zoneOptions } from '../../data/empresa'
+import { allZones, benefitTypes } from '../../data/empresa'
+import { createBenefit } from '../../data/empresaApi'
 import { kilos, shortDate, today } from '../../data/formato'
 import { Field, Options } from '../panel/Piezas'
 
 const empty = { type: benefitTypes[0], name: '', kg: '', slots: '', zone: allZones, until: '' }
 
-export default function Beneficios({ data, save, draft: form = empty, setDraft }) {
+export default function Beneficios({ data, run, draft: form = empty, setDraft }) {
   const set = (key) => (value) => setDraft({ ...form, [key]: value })
   const past = form.until && form.until < today()
   const missing = [
@@ -14,19 +15,11 @@ export default function Beneficios({ data, save, draft: form = empty, setDraft }
     !form.until && 'la fecha',
   ].filter(Boolean)
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
     if (missing.length || past) return
-    const benefit = {
-      ...form,
-      id: Date.now(),
-      name: form.name.trim(),
-      kg: Number(form.kg),
-      slots: Number(form.slots),
-      used: 0,
-    }
-    save({ ...data, benefits: [benefit, ...data.benefits] }, `${benefit.name} ya está disponible.`, true)
-    setDraft(undefined)
+    const ok = await run(() => createBenefit(form), `${form.name.trim()} ya está disponible.`)
+    if (ok) setDraft(undefined)
   }
 
   return (
@@ -39,7 +32,7 @@ export default function Beneficios({ data, save, draft: form = empty, setDraft }
             <Options value={form.type} onValue={set('type')} options={benefitTypes} />
           </Field>
           <Field label="Zona">
-            <Options value={form.zone} onValue={set('zone')} options={zoneOptions} />
+            <Options value={form.zone} onValue={set('zone')} options={data.zoneOptions} />
           </Field>
         </div>
         <div className="ges-pair ges-pair--even">
@@ -73,6 +66,11 @@ export default function Beneficios({ data, save, draft: form = empty, setDraft }
             </tr>
           </thead>
           <tbody>
+            {!data.benefits.length && (
+              <tr>
+                <td colSpan={4}>Todavía no has creado beneficios.</td>
+              </tr>
+            )}
             {data.benefits.map((b) => (
               <tr key={b.id}>
                 <th scope="row">

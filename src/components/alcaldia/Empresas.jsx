@@ -39,17 +39,14 @@ export default function Empresas({ data }) {
               ))}
             </tbody>
           </table>
-          <p className="com-help">
-            La lista de ejemplo muestra {companyList.length} de las {data.companies} empresas.
-          </p>
+          {!companyList.length && <p className="com-help">Todavía no hay empresas vinculadas.</p>}
         </section>
 
         <section className="com-card">
           <h2>Beneficios entregados</h2>
-          <BarList items={benefits} />
+          {benefits.length ? <BarList items={benefits} /> : <p className="com-help">Todavía no se ha entregado ninguno.</p>}
         </section>
       </div>
-      <p className="com-note">Cifras de ejemplo</p>
     </>
   )
 }

@@ -1,4 +1,5 @@
-import { allZones, groups, sponsors, zoneOptions } from '../../data/empresa'
+import { allZones } from '../../data/empresa'
+import { createChallenge } from '../../data/empresaApi'
 import { kilos, shortDate, today } from '../../data/formato'
 import Icon from '../panel/Icon'
 import { Chips, Choice, Field, Options, Progress } from '../panel/Piezas'
@@ -30,7 +31,7 @@ export function Groups({ challenge: { groups: list, goal } }) {
           value={g.kg}
           goal={goal}
           label={g.invited ? 'Invitado' : undefined}
-          detail={`${groups[g.name]} participantes`}
+          detail={`${g.members} ${g.members === 1 ? 'participante' : 'participantes'}`}
         />
       ))}
     </ul>
@@ -49,7 +50,7 @@ function Step({ number, title, children }) {
   )
 }
 
-function NewChallenge({ form, setForm, onCancel, onPublish }) {
+function NewChallenge({ data, form, setForm, onCancel, onPublish }) {
   const set = (key) => (value) => setForm({ ...form, [key]: value })
   const wrongDates =
     form.end && form.end < today()
@@ -80,7 +81,7 @@ function NewChallenge({ form, setForm, onCancel, onPublish }) {
             <Field label="Termina" type="date" min={form.start || today()} value={form.end} onValue={set('end')} />
           </div>
           <Field label="Zona">
-            <Options value={form.zone} onValue={set('zone')} options={zoneOptions} />
+            <Options value={form.zone} onValue={set('zone')} options={data.zoneOptions} />
           </Field>
         </Step>
 
@@ -98,7 +99,7 @@ function NewChallenge({ form, setForm, onCancel, onPublish }) {
           {form.open ? (
             <Field label="Máximo de grupos" note="Opcional" digits value={form.max} onValue={set('max')} maxLength={3} placeholder="Sin límite" />
           ) : (
-            <Chips legend="Grupos invitados" options={Object.keys(groups)} value={form.groups} onValue={set('groups')} />
+            <Chips legend="Grupos invitados" options={Object.keys(data.groups)} value={form.groups} onValue={set('groups')} />
           )}
         </Step>
 
@@ -117,7 +118,9 @@ function NewChallenge({ form, setForm, onCancel, onPublish }) {
             <Field label="¿Cuál es?" value={form.prize} onValue={set('prize')} maxLength={60} placeholder="Mercado básico" />
             <Field label="Cupos" digits value={form.slots} onValue={set('slots')} maxLength={4} placeholder="30" />
           </div>
-          <Chips legend="Empresas que aportan contigo" note="Opcional" options={sponsors} value={form.sponsors} onValue={set('sponsors')} />
+          {data.sponsors.length > 0 && (
+            <Chips legend="Empresas que aportan contigo" note="Opcional" options={data.sponsors} value={form.sponsors} onValue={set('sponsors')} />
+          )}
         </Step>
       </div>
 
@@ -136,23 +139,15 @@ function NewChallenge({ form, setForm, onCancel, onPublish }) {
   )
 }
 
-export default function Retos({ data, save, draft, setDraft }) {
+export default function Retos({ data, run, draft, setDraft }) {
   if (draft) {
-    const publish = () => {
-      const challenge = {
-        ...draft,
-        id: Date.now(),
-        name: draft.name.trim(),
-        prize: draft.prize.trim(),
-        goal: Number(draft.goal),
-        slots: Number(draft.slots),
-        max: Number(draft.max) || null,
-        groups: draft.open ? [] : draft.groups.map((name) => ({ name, kg: 0, invited: true })),
-      }
-      save({ ...data, challenges: [challenge, ...data.challenges] }, `Reto ${challenge.name} publicado.`, true)
-      setDraft(undefined)
+    const publish = async () => {
+      const ok = await run(() => createChallenge(draft), `Reto ${draft.name.trim()} publicado.`)
+      if (ok) setDraft(undefined)
     }
-    return <NewChallenge form={draft} setForm={setDraft} onCancel={() => setDraft(undefined)} onPublish={publish} />
+    return (
+      <NewChallenge data={data} form={draft} setForm={setDraft} onCancel={() => setDraft(undefined)} onPublish={publish} />
+    )
   }
 
   return (

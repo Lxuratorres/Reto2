@@ -1,11 +1,12 @@
 import { materials } from '../../data/admin'
 import { kilos, shortDate, today } from '../../data/formato'
-import { askFor, gradeNotes, gradeUses, reserveLot } from '../../data/transformadora'
+import { gradeNotes, gradeUses } from '../../data/transformadora'
+import { askOrder, reserveLot } from '../../data/transformadoraApi'
 import { Choice, Field, Options } from '../panel/Piezas'
 
 const empty = { type: materials[0], grade: 'A', kg: '', date: '' }
 
-export default function Pedir({ data, save, draft: form = empty, setDraft }) {
+export default function Pedir({ data, run, draft: form = empty, setDraft }) {
   const set = (key) => (value) => setDraft({ ...form, [key]: value })
   const kg = Number(form.kg)
   const past = form.date && form.date < today()
@@ -13,18 +14,22 @@ export default function Pedir({ data, save, draft: form = empty, setDraft }) {
   const ready = !missing.length && !past
   const matches = data.lots.filter((l) => l.type === form.type && l.grade === form.grade)
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
     if (!ready) return
-    const next = askFor(data, { ...form, kg })
-    save(next, `Pedido PED-${next.orders[0].id} enviado al acopio.`, true)
-    setDraft(undefined)
+    const ok = await run(
+      () => askOrder({ ...form, kg }),
+      (order) => `Pedido ${order.codigo} enviado al acopio.`,
+    )
+    if (ok) setDraft(undefined)
   }
 
-  const reserve = (lot) => {
-    const next = reserveLot(data, lot)
-    save(next, `Lote HV-${lot.id} reservado. Es tu pedido PED-${next.orders[0].id}.`, true)
-    setDraft(undefined)
+  const reserve = async (lot) => {
+    const ok = await run(
+      () => reserveLot(lot),
+      (order) => `Lote HV-${lot.id} reservado. Es tu pedido ${order.codigo}.`,
+    )
+    if (ok) setDraft(undefined)
   }
 
   return (

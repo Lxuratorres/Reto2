@@ -69,3 +69,10 @@ export async function api(path, { method = 'GET', body } = {}) {
 
 // Las fotos guardadas en el backend llegan como /archivos/...; aquí se vuelven dirección completa
 export const fileUrl = (path) => (path && path.startsWith('/') ? `${API_URL}${path}` : path)
+
+// Las pantallas guardan la vista previa de una foto (blob:...); aquí se vuelve el archivo para subirlo
+export async function photoFile(url, name = 'foto.jpg') {
+  if (!url) return null
+  const blob = await (await fetch(url)).blob()
+  return new File([blob], name, { type: blob.type || 'image/jpeg' })
+}

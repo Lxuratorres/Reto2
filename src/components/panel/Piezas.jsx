@@ -97,7 +97,7 @@ export function Choice({ legend, name, value, onValue, options }) {
 
 // Barras horizontales. items: [[nombre, valor]]. max: valor que llena la barra
 export function BarList({ items, max, format = (n) => n.toLocaleString('es-CO') }) {
-  const largest = max ?? Math.max(...items.map(([, value]) => value))
+  const largest = max ?? Math.max(1, ...items.map(([, value]) => value))
   return (
     <ul className="ges-bars ges-bars--list">
       {items.map(([name, value]) => (
@@ -163,7 +163,7 @@ export function PhotoField({ label, value, onValue, onError }) {
 
 // Barras verticales. items: [[nombre, valor]]. Va dentro de una tarjeta con className="ges-chart"
 export function Columns({ items }) {
-  const largest = Math.max(...items.map(([, value]) => value))
+  const largest = Math.max(1, ...items.map(([, value]) => value))
   return (
     <ol>
       {items.map(([name, value]) => (

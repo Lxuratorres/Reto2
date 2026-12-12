@@ -1,5 +1,5 @@
-import { initialData } from '../../data/empresa'
-import Gestion from '../panel/Gestion'
+import { loadEmpresa } from '../../data/empresaApi'
+import Gestion, { Remoto } from '../panel/Gestion'
 import Beneficios from './Beneficios'
 import Material from './Material'
 import Resumen from './Resumen'
@@ -37,6 +37,10 @@ const screens = {
 
 export default function Empresa({ view }) {
   return (
-    <Gestion base="empresa" role="Empresa aliada" screens={screens} initialData={initialData} view={view} />
+    <Remoto load={loadEmpresa}>
+      {(data) => (
+        <Gestion base="empresa" role="Empresa aliada" screens={screens} initialData={data} view={view} reload={loadEmpresa} />
+      )}
+    </Remoto>
   )
 }

@@ -9,15 +9,23 @@ export default function Reportes({ data }) {
     <>
       <div className="com-kpis">
         <Kpi value={received} name="reportes recibidos" detail="de la comunidad" />
-        <Kpi value={valid} name="validados" detail={`${Math.round((valid / received) * 100)} % de los recibidos`} />
-        <Kpi value={invalid} name="sin validar" detail="no se han podido confirmar" />
-        <Kpi value={`${data.daysToImprove} días`} name="para bajar de nivel" detail="una zona crítica, en promedio" />
+        <Kpi value={valid} name="validados" detail={`${received ? Math.round((valid / received) * 100) : 0} % de los recibidos`} />
+        <Kpi value={invalid} name="rechazados" detail={`${data.reports.pending} por revisar`} />
+        <Kpi
+          value={data.daysToImprove ? `${data.daysToImprove} días` : 'Sin datos'}
+          name="para bajar de nivel"
+          detail="una zona crítica, en promedio"
+        />
       </div>
 
       <div className="ges-columns">
         <section className="com-card">
           <h2>Reportes validados en los últimos 7 días</h2>
-          <BarList items={active.map((z) => [z.name, z.week])} />
+          {active.length ? (
+            <BarList items={active.map((z) => [z.name, z.week])} />
+          ) : (
+            <p className="com-help">No hay reportes validados esta semana.</p>
+          )}
         </section>
 
         <section className="com-card">
@@ -27,9 +35,9 @@ export default function Reportes({ data }) {
               <ul className="ges-zones">
                 {silent.map((z) => (
                   <li key={z.name}>
-                    <LevelDot level={z.level} />
+                    {z.level ? <LevelDot level={z.level} /> : <span className="com-dot ges-nolevel">–</span>}
                     <b>{z.name}</b>
-                    <span>Nivel {z.level}</span>
+                    <span>{z.level ? `Nivel ${z.level}` : 'Sin nivel'}</span>
                   </li>
                 ))}
               </ul>
@@ -40,7 +48,6 @@ export default function Reportes({ data }) {
           )}
         </section>
       </div>
-      <p className="com-note">Cifras de ejemplo</p>
     </>
   )
 }

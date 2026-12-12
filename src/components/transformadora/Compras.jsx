@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { kilos, percent, shortDate } from '../../data/formato'
-import { confirmArrival, stateIndex, states } from '../../data/transformadora'
+import { stateIndex, states } from '../../data/transformadora'
+import { confirmArrival } from '../../data/transformadoraApi'
 import Icon from '../panel/Icon'
 import { Facts, Field } from '../panel/Piezas'
 
@@ -51,7 +52,7 @@ function Reception({ order, form, setForm, onConfirm }) {
   )
 }
 
-export default function Compras({ data, save, draft, setDraft }) {
+export default function Compras({ data, run, draft, setDraft }) {
   const [filter, setFilter] = useState('En curso')
   const [selected, setSelected] = useState(draft?.order)
   const detail = useRef(null)
@@ -69,9 +70,9 @@ export default function Compras({ data, save, draft, setDraft }) {
     if (window.matchMedia('(max-width: 1199px)').matches) detail.current.scrollIntoView()
   }
 
-  const confirm = (received, accepted) => {
-    save(confirmArrival(data, order, received, accepted), `Recibiste el pedido PED-${order.id}.`, true)
-    setDraft(undefined)
+  const confirm = async (received, accepted) => {
+    const ok = await run(() => confirmArrival(order, received, accepted), `Recibiste el pedido PED-${order.id}.`)
+    if (ok) setDraft(undefined)
   }
 
   return (

@@ -1,11 +1,14 @@
 import { kilos } from '../../data/formato'
-import { gradeUses, reserveLot } from '../../data/transformadora'
+import { gradeUses } from '../../data/transformadora'
+import { reserveLot } from '../../data/transformadoraApi'
 import { Facts } from '../panel/Piezas'
 
-export default function Lotes({ data, save }) {
+export default function Lotes({ data, run }) {
   const reserve = (lot) => {
-    const next = reserveLot(data, lot)
-    save(next, `Lote HV-${lot.id} reservado. Es tu pedido PED-${next.orders[0].id}.`, true)
+    run(
+      () => reserveLot(lot),
+      (order) => `Lote HV-${lot.id} reservado. Es tu pedido ${order.codigo}.`,
+    )
   }
 
   return (

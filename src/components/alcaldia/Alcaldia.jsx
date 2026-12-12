@@ -1,5 +1,5 @@
-import { initialData } from '../../data/alcaldia'
-import Gestion from '../panel/Gestion'
+import { loadAlcaldia } from '../../data/alcaldiaApi'
+import Gestion, { Remoto } from '../panel/Gestion'
 import Empresas from './Empresas'
 import Reportes from './Reportes'
 import Resumen from './Resumen'
@@ -36,5 +36,9 @@ const screens = {
 }
 
 export default function Alcaldia({ view }) {
-  return <Gestion base="alcaldia" role="Alcaldía" screens={screens} initialData={initialData} view={view} />
+  return (
+    <Remoto load={loadAlcaldia}>
+      {(data) => <Gestion base="alcaldia" role="Alcaldía" screens={screens} initialData={data} view={view} />}
+    </Remoto>
+  )
 }

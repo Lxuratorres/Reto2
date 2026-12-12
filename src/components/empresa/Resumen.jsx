@@ -17,7 +17,7 @@ export default function Resumen({ data }) {
     <>
       <div className="com-kpis">
         <Kpi value={kilos(total)} name="recuperados esta semana" detail={`${kilos(gradeA)} de Grado A`} />
-        <Kpi value={used} name="recicladores beneficiados" detail={`${Math.round((used / slots) * 100)} % de los cupos usados`} />
+        <Kpi value={used} name="recicladores beneficiados" detail={`${slots ? Math.round((used / slots) * 100) : 0} % de los cupos usados`} />
         <Kpi value={`${reduction} %`} name="menos basura" detail="en las zonas que apoyas" />
         <Kpi value={joined} name="grupos en tus retos" detail={`${goals} metas cumplidas`} />
       </div>
@@ -30,18 +30,17 @@ export default function Resumen({ data }) {
 
         <section className="com-card">
           <h2>Kilos por zona que apoyas</h2>
-          <BarList items={zones} />
+          {zones.length ? <BarList items={zones} /> : <p className="com-help">Aún no llega material de tus zonas esta semana.</p>}
         </section>
 
         <section className="com-card emp-next">
-          <h2>Reto {next.name}</h2>
-          <Groups challenge={next} />
+          <h2>{next ? `Reto ${next.name}` : 'Tus retos'}</h2>
+          {next ? <Groups challenge={next} /> : <p className="com-help">Todavía no hay grupos inscritos en tus retos.</p>}
           <a className="com-link" href="#empresa/retos">
-            Ver todos los retos
+            {challenges.length ? 'Ver todos los retos' : 'Crear un reto'}
           </a>
         </section>
       </div>
-      <p className="com-note">Cifras de ejemplo</p>
     </>
   )
 }

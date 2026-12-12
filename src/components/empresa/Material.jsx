@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { materials } from '../../data/admin'
-import { ownAddress } from '../../data/empresa'
+import { publishMaterial, removeMaterial } from '../../data/empresaApi'
 import { kilos } from '../../data/formato'
 import { Chips, Field, PhotoField } from '../panel/Piezas'
-import { getSession } from '../panel/session'
 
 const statusClass = { Publicado: '', Asignado: 'recoleccion', Recogido: 'limpio' }
 
@@ -12,9 +11,9 @@ function amount({ kg, bags, status }) {
   return [kg && `${kilos(kg)} aprox.`, bags && `${bags} ${bags === 1 ? 'bolsa' : 'bolsas'}`].filter(Boolean).join(', ')
 }
 
-export default function Material({ data, save, draft, setDraft }) {
-  // La empresa de ejemplo ya tiene su dirección; una recién registrada la escribe
-  const form = draft ?? { types: [], kg: '', bags: '', place: getSession()?.name ? '' : ownAddress, hours: '', photo: '' }
+export default function Material({ data, run, draft, setDraft }) {
+  // Arranca con la dirección registrada de la empresa; se puede cambiar
+  const form = draft ?? { types: [], kg: '', bags: '', place: data.address, hours: '', photo: '' }
   const [error, setError] = useState('')
   const set = (key) => (value) => setDraft({ ...form, [key]: value })
 
@@ -25,24 +24,14 @@ export default function Material({ data, save, draft, setDraft }) {
     !form.hours.trim() && 'el horario',
   ].filter(Boolean)
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
     if (missing.length) return
-    const pickup = {
-      ...form,
-      id: Date.now(),
-      place: form.place.trim(),
-      hours: form.hours.trim(),
-      kg: Number(form.kg) || null,
-      bags: Number(form.bags) || null,
-      status: 'Publicado',
-    }
-    save({ ...data, pickups: [pickup, ...data.pickups] }, 'Material publicado. Los recicladores ya pueden verlo.', true)
-    setDraft(undefined)
+    const ok = await run(() => publishMaterial(form), 'Material publicado. Los recicladores ya pueden verlo.')
+    if (ok) setDraft(undefined)
   }
 
-  const remove = (pickup) =>
-    save({ ...data, pickups: data.pickups.filter((p) => p !== pickup) }, 'Publicación retirada.', true)
+  const remove = (pickup) => run(() => removeMaterial(pickup), 'Publicación retirada.')
 
   return (
     <div className="ges-columns emp-form-first">
@@ -68,6 +57,7 @@ export default function Material({ data, save, draft, setDraft }) {
 
       <section className="com-card ges-table-card">
         <h2>Tus publicaciones</h2>
+        {!data.pickups.length && <p className="com-help">Todavía no has publicado material.</p>}
         <ul className="emp-pickups">
           {data.pickups.map((p) => (
             <li key={p.id}>

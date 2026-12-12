@@ -1,5 +1,5 @@
-import { initialData } from '../../data/transformadora'
-import Gestion from '../panel/Gestion'
+import { loadTransformadora } from '../../data/transformadoraApi'
+import Gestion, { Remoto } from '../panel/Gestion'
 import Compras from './Compras'
 import Lotes from './Lotes'
 import Pedir from './Pedir'
@@ -39,6 +39,17 @@ const screens = {
 
 export default function Transformadora({ view }) {
   return (
-    <Gestion base="transformadora" role="Transformadora" screens={screens} initialData={initialData} view={view} />
+    <Remoto load={loadTransformadora}>
+      {(data) => (
+        <Gestion
+          base="transformadora"
+          role="Transformadora"
+          screens={screens}
+          initialData={data}
+          view={view}
+          reload={loadTransformadora}
+        />
+      )}
+    </Remoto>
   )
 }

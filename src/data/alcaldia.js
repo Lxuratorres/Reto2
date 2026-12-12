@@ -3,7 +3,11 @@ import { initialData as admin, mapCenters } from './admin'
 // Datos de ejemplo del panel de la Alcaldía. No son cifras reales.
 // Las zonas y los reportes son los mismos del panel de administración.
 
-export const reduction = (zone) => Math.round((1 - zone.now / zone.base) * 100)
+export const reduction = (zone) => (zone.base ? Math.round((1 - zone.now / zone.base) * 100) : 0)
+
+// Puntos del mapa para las zonas que tienen lugar en el dibujo: [x, y, nivel]
+export const pointsOf = (zones) =>
+  zones.filter((z) => mapCenters[z.name] && z.level).map((z) => [...mapCenters[z.name], z.level])
 
 // Puntos del mapa: [x, y, nivel]
 export const zonePoints = admin.zones.map((z) => [...mapCenters[z.name], z.level])

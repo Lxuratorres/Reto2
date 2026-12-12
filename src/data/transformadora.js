@@ -74,23 +74,23 @@ export const initialData = {
 
 const sum = (list, key) => list.reduce((total, item) => total + item[key], 0)
 
-export function summary({ orders, months, deliveries }) {
+// Cifras del resumen. months, origins y coastKg llegan calculados del servidor; el último mes es el actual
+export function summary({ orders, months, deliveries, origins, coastKg }) {
   const delivered = orders.filter((o) => o.state === 'entregado')
-  const kg = sum(delivered, 'kg')
+  const kg = months.at(-1)?.[1] ?? 0
+  const ordered = sum(delivered, 'kg')
   const received = sum(delivered, 'received')
-  const origins = {}
-  for (const o of delivered) origins[placeTypes[o.place]] = (origins[placeTypes[o.place]] ?? 0) + o.kg
   return {
     kg,
     active: orders.length - delivered.length,
     waiting: orders.filter((o) => o.state === 'vendido').length,
-    accepted: (sum(delivered, 'accepted') / received) * 100,
-    difference: (Math.abs(kg - received) / kg) * 100,
-    coast: (coast.reduce((total, type) => total + (origins[type] ?? 0), 0) / kg) * 100,
-    origins: Object.entries(origins).sort((a, b) => b[1] - a[1]),
+    accepted: received ? (sum(delivered, 'accepted') / received) * 100 : 0,
+    difference: ordered ? (Math.abs(ordered - received) / ordered) * 100 : 0,
+    coast: kg ? (coastKg / kg) * 100 : 0,
+    origins,
     states: states.map((s) => [s.name, orders.filter((o) => o.state === s.id).length]),
-    months: [...months, ['Dic', kg]],
-    onTime: (deliveries.onTime / deliveries.total) * 100,
+    months,
+    onTime: deliveries.total ? (deliveries.onTime / deliveries.total) * 100 : 0,
   }
 }
 

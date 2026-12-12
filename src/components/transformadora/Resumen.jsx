@@ -13,7 +13,7 @@ export default function Resumen({ data }) {
           detail={s.waiting ? `${s.waiting} por recibir en tu planta` : 'ninguno por recibir'}
         />
         <Kpi value={kilos(s.kg)} name="comprados este mes" detail={`${Math.round(s.coast)} % viene de playas y caños`} />
-        <Kpi value={percent(s.onTime)} name="entregado a tiempo" detail={`${data.deliveries.days} días en promedio`} />
+        <Kpi value={percent(s.onTime)} name="entregado a tiempo" detail={data.deliveries.days == null ? 'aún sin entregas' : `${data.deliveries.days} días en promedio`} />
         <Kpi value={percent(s.accepted)} name="aceptado en planta" detail={`${percent(s.difference)} de diferencia de peso`} />
       </div>
 
@@ -33,11 +33,10 @@ export default function Resumen({ data }) {
 
         <section className="com-card">
           <h2>Kilos por origen</h2>
-          <BarList items={s.origins} />
-          <p className="com-help">Compras de este mes. Todo el material tiene origen conocido.</p>
+          {s.origins.length > 0 && <BarList items={s.origins} />}
+          <p className="com-help">{s.origins.length ? 'Compras de este mes. Todo el material tiene origen conocido.' : 'Aparece cuando recibas tu primer pedido del mes.'}</p>
         </section>
       </div>
-      <p className="com-note">Cifras de ejemplo</p>
     </>
   )
 }
