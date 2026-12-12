@@ -37,6 +37,11 @@ class Settings(BaseSettings):
     supabase_bucket: str = "heroica-verde"
     foto_max_mb: int = 10
 
+    # Carey, la asistente (Gemini). Sin llave responde con un resumen armado con los datos reales.
+    gemini_api_key: str | None = None
+    gemini_modelo: str = "gemini-3.5-flash-lite"
+    gemini_espera_ms: int = 20000
+
     @property
     def lista_cors(self) -> list[str]:
         return [o.strip() for o in self.cors_origenes.split(",") if o.strip()]

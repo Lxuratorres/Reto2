@@ -10,13 +10,14 @@ from sqlalchemy import text
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.database import engine
+from app.core.migraciones import aplicar_pendientes
 from app.services.storage import usa_supabase
 
 settings = get_settings()
 
 app = FastAPI(
     title=settings.app_nombre,
-    version="0.3.0",   # 0.3: parte 3 (códigos QR, precios, mi zona)
+    version="0.4.0",   # 0.4: acopio, empresa aliada, lotes, transformadora, alcaldía, beneficios y Carey
     description="Backend de Heroica Verde · CODNOVA · Reto 2 «Reciclo y gano».",
 )
 
@@ -30,6 +31,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
+aplicar_pendientes()
 
 if not usa_supabase():
     Path(settings.storage_dir_local).mkdir(parents=True, exist_ok=True)

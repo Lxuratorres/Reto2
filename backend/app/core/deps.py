@@ -66,3 +66,8 @@ def requiere_rol(*roles: RolUsuario) -> Callable[[Usuario], Usuario]:
 
 Admin = Annotated[Usuario, Depends(requiere_rol(RolUsuario.admin))]
 Comunidad = Annotated[Usuario, Depends(requiere_rol(RolUsuario.comunidad))]
+Acopio = Annotated[Usuario, Depends(requiere_rol(RolUsuario.acopio))]
+Empresa = Annotated[Usuario, Depends(requiere_rol(RolUsuario.empresa))]
+Transformadora = Annotated[Usuario, Depends(requiere_rol(RolUsuario.transformadora))]
+Alcaldia = Annotated[Usuario, Depends(requiere_rol(RolUsuario.alcaldia))]
+Habilitado = Annotated[Usuario, Depends(usuario_habilitado)]

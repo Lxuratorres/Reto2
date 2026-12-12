@@ -30,6 +30,7 @@ ARCHIVOS_SQL = [
     "database/seeds/001_catalogos.sql",
     "database/migrations/002_acceso.sql",
     "database/migrations/003_territorio.sql",
+    "database/migrations/004_beneficios_comunidad.sql",
 ]
 
 maestro = create_engine(PG_URL, isolation_level="AUTOCOMMIT")

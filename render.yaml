@@ -31,6 +31,8 @@ services:
         sync: false
       - key: SUPABASE_BUCKET
         value: heroica-verde
+      - key: GEMINI_API_KEY   # llave de Gemini para Carey (opcional: sin ella responde con un resumen)
+        sync: false
       - key: CORS_ORIGENES
         value: http://localhost:5173
       - key: CORS_REGEX       # cualquier dirección del front en Render

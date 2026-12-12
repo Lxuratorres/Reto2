@@ -118,7 +118,7 @@ Vistas para los paneles: `v_zonas_publicas`, `v_inventario_disponible`, `v_saldo
 
 ## Estado de la API
 
-Hecho y probado (26 pruebas):
+Hecho y probado (45 pruebas):
 
 | Pantalla del front | Endpoint |
 |---|---|
@@ -137,9 +137,26 @@ Hecho y probado (26 pruebas):
 | Admin · Precios por kg | `GET` / `PUT /api/v1/admin/precios` |
 | Admin · Usuarios internos | `GET` / `POST /admin/usuarios`, `PATCH /admin/usuarios/{id}/activo`, `GET` / `POST /admin/organizaciones` |
 
-Siguiente (las tablas ya existen; falta el servicio y la ruta):
+Operación (versión 0.4, probada de punta a punta en `tests/test_operacion.py`):
 
-2. **Acopio**: registrar reciclador, entregar saco, recibir material (cálculo de pago + bono de zona + avance de beneficio y reto), grupos.
-3. **Acopio / Marketplace**: armar lote, publicar, pedidos, reservar, confirmar recepción, historial QR público del lote.
-4. **Empresa aliada**: crear beneficio, publicar material listo, crear reto colectivo, resumen.
-5. **Alcaldía**: indicadores de solo lectura (salen de las vistas).
+| Módulo | Endpoints |
+|---|---|
+| Acopio | `GET /acopio/panel`, `GET /acopio/cartelera`, `POST /acopio/recicladores` (multipart), `PUT /acopio/recicladores/{carnet}/grupo`, `POST /acopio/recicladores/{carnet}/beneficios/{id}`, `POST /acopio/grupos`, `POST /acopio/grupos/{id}/retos/{reto_id}`, `POST /acopio/sacos/entregar`, `POST /acopio/entregas` (multipart: pago + bono de zona + beneficios + retos) |
+| Lotes (acopio) | `POST /acopio/lotes`, `POST /acopio/pedidos/{id}/preparar`, `POST /acopio/lotes/{id}/despachar` |
+| Empresa aliada | `GET /empresa/panel`, `POST /empresa/beneficios`, `POST /empresa/material` (multipart), `DELETE /empresa/material/{id}`, `POST /empresa/retos` |
+| Transformadora | `GET /transformadora/panel`, `POST /transformadora/pedidos`, `POST /transformadora/lotes/{id}/reservar`, `POST /transformadora/pedidos/{id}/recibir` |
+| Historial QR del lote | `GET /lotes/{codigo}` (público, sin sesión) |
+| Alcaldía | `GET /alcaldia/panel` (solo lectura) |
+| Comunidad · Beneficios | `GET /comunidad/beneficios`, `POST /comunidad/beneficios/{id}/canjear` |
+| Carey (IA) | `POST /carey` (`{"consulta": "..."}`; vacío = mensaje proactivo) |
+
+Cómo se conecta todo:
+
+- Recibir material calcula el pago (precio por kg congelado + bono de zona nivel 4 y 5), devuelve el saco a la reserva, baja los kg estimados de la zona, deja el material en inventario y hace avanzar los beneficios de la persona y el reto de su grupo.
+- El material que publica una empresa aparece en el acopio como punto limpio (Grado A); al recibirlo queda `recogido` con los kg verificados.
+- Un lote sale del inventario (nunca mezcla material ni grado). Cada cambio de estado deja un evento: recolectado → verificado → publicado → reservado → vendido → entregado.
+- Comunidad: cada reporte verificado es un punto; canjear un premio descuenta los reportes que pide.
+- Carey usa Gemini con `GEMINI_API_KEY`. Sin llave, o si Gemini falla, responde con un resumen de los mismos datos reales.
+- Los archivos SQL desde el 004 los aplica la API al arrancar (`app/core/migraciones.py`); deben poder correrse varias veces.
+
+Pendiente: conectar en el front las pantallas de acopio, empresa, transformadora, alcaldía y Comunidad · Beneficios (hoy usan datos de ejemplo) y el widget de Carey.
