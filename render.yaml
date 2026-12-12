@@ -44,11 +44,10 @@ services:
     staticPublishPath: dist
     autoDeploy: true
     envVars:
-      - key: VITE_API_HOST    # Render pone aquí la dirección del backend
-        fromService:
-          type: web
-          name: heroica-verde-api
-          property: host
+      # Dirección pública del backend. (fromService/host da la dirección interna de Render,
+      # que el navegador no puede abrir.) Si el backend cambia de nombre, se cambia aquí.
+      - key: VITE_API_URL
+        value: https://heroica-verde-api-grlt.onrender.com
     headers:
       - path: /*
         name: X-Frame-Options
