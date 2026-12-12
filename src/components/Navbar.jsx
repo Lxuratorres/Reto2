@@ -3,18 +3,19 @@ import './Navbar.css'
 
 const links = [
   { href: '#mapa', label: 'Mapa de zonas' },
-  { href: '#como-funciona', label: 'Beneficios' },
+  { href: '#premios', label: 'Beneficios' },
   { href: '#como-funciona', label: 'Empresas' },
-  { href: '#impacto', label: 'Nosotros' },
-  { href: '#premios', label: 'Únete como reciclador' },
+  { href: '#como-funciona', label: 'Nosotros' },
+  { href: '#participa', label: 'Únete como reciclador' },
 ]
 
-export default function Navbar({ solid = false }) {
+export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -22,10 +23,9 @@ export default function Navbar({ solid = false }) {
   const closeMenu = () => setOpen(false)
 
   return (
-    <header className={`navbar ${scrolled || solid ? 'navbar--scrolled' : ''}`}>
-      <a className="brand" href="#inicio" onClick={closeMenu}>
-        <span className="brand-mark" aria-hidden="true">♻</span>
-        Heroica Verde
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+      <a className="brand logo" href="#inicio" onClick={closeMenu}>
+        <img src="/logo.webp" alt="Heroica Verde" width="510" height="160" />
       </a>
 
       <nav className="navlinks" aria-label="Navegación principal">
@@ -37,10 +37,10 @@ export default function Navbar({ solid = false }) {
       </nav>
 
       <div className="auth">
-        <a className="login" href="#como-funciona">
+        <a className="login" href="#login">
           Iniciar sesión
         </a>
-        <a className="register" href="#como-funciona">
+        <a className="register" href="#registro">
           Registrarse
         </a>
       </div>
@@ -65,10 +65,10 @@ export default function Navbar({ solid = false }) {
             {link.label}
           </a>
         ))}
-        <a href="#como-funciona" className="mobile-auth" onClick={closeMenu}>
+        <a href="#login" className="mobile-auth" onClick={closeMenu}>
           Iniciar sesión
         </a>
-        <a href="#como-funciona" className="mobile-register" onClick={closeMenu}>
+        <a href="#registro" className="mobile-register" onClick={closeMenu}>
           Registrarse
         </a>
       </nav>

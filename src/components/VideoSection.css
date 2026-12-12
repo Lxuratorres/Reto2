@@ -12,7 +12,7 @@
       rgba(54, 79, 57, 0.72) 50%,
       rgba(35, 55, 45, 0.35)
     ),
-    url('/botellas.png') center / cover;
+    url('/botellas.webp') center / cover;
 }
 
 .video-content {
@@ -90,8 +90,7 @@
   position: absolute;
   right: 24px;
   bottom: 24px;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.6);
   padding: 10px 16px;
   border-radius: 100px;
   font-size: 0.7rem;
@@ -131,26 +130,4 @@
 .video-content {
   position: relative;
   z-index: 1;
-}
-
-/* El contenido aparece subiendo mientras haces scroll */
-@keyframes video-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(60px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.video-content {
-  animation: video-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .video-content {
-    animation: none;
-  }
 }

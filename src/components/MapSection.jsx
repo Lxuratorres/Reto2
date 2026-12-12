@@ -1,17 +1,23 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { mapBounds } from '../data/zones'
 import { zoneCategories, zonePoints } from '../data/mapPoints'
+import {
+  canvasBox,
+  designView,
+  illustratedPoints,
+  illustratedSvg,
+  mapLabels,
+  narrowView,
+} from '../data/illustratedMap'
 import './MapSection.css'
 
-// Zona urbana de Cartagena que se muestra al abrir el mapa
-const cityView = [
-  [10.319, -75.571],
-  [10.49, -75.439],
-]
+// El dibujo mide "y" hacia abajo y Leaflet hacia arriba
+const toLatLng = (x, y) => [-y, x]
+const toBounds = ([x, y, w, h]) => [toLatLng(x, y + h), toLatLng(x + w, y)]
 
 export default function MapSection() {
   const [active, setActive] = useState(() => new Set(zoneCategories.map((c) => c.id)))
   const containerRef = useRef(null)
+  const cardRef = useRef(null)
   const mapRef = useRef(null)
   const layerRef = useRef(null)
   const LRef = useRef(null)
@@ -40,29 +46,52 @@ export default function MapSection() {
 
         // Mapa interactivo: se puede arrastrar y hacer zoom
         const map = L.map(containerRef.current, {
-          zoomControl: true,
-          dragging: true,
-          scrollWheelZoom: true,
-          doubleClickZoom: true,
-          touchZoom: true,
-          zoomSnap: 0.25,
-          maxZoom: 18,
-          maxBounds: mapBounds,
+          crs: L.CRS.Simple,
+          minZoom: -2,
+          maxZoom: 4,
+          zoomSnap: 0,
+          zoomDelta: 0.5,
+          maxBounds: toBounds(canvasBox),
           maxBoundsViscosity: 1,
           preferCanvas: true,
+          // La rueda y el dedo bajan la página; el zoom va con los botones + y -
+          scrollWheelZoom: false,
+          dragging: !L.Browser.mobile,
         })
+        map.attributionControl.setPrefix(false)
+        map.attributionControl.addAttribution('Mapa ilustrativo · Heroica Verde')
 
-        // Mapa de teselas: carga más detalle en cada nivel de zoom (no se ve borroso)
-        L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-          {
-            attribution: 'Tiles &copy; Esri, HERE, Garmin, USGS, &copy; OpenStreetMap contributors',
-            maxZoom: 19,
-          },
-        ).addTo(map)
+        // Encuadre del diseño; se recalcula si cambia el tamaño de la ventana
+        const fit = () => {
+          map.setMinZoom(-2)
+          const view = map.getSize().x < 500 ? narrowView : designView
+          map.fitBounds(toBounds(view), { animate: false })
+          map.setMinZoom(map.getZoom() - 0.5)
+        }
+        fit()
+        map.on('resize', fit)
 
-        map.fitBounds(cityView)
-        map.setMinZoom(map.getZoom() - 1)
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        svg.setAttribute('viewBox', canvasBox.join(' '))
+        svg.innerHTML = illustratedSvg
+        L.svgOverlay(svg, toBounds(canvasBox)).addTo(map)
+
+        // Nombres: encima del dibujo y debajo de los puntos
+        map.createPane('labels').style.zIndex = 450
+        map.getPane('labels').style.pointerEvents = 'none'
+        map.createPane('points').style.zIndex = 460
+        mapLabels.forEach(({ text, at, water }) => {
+          L.marker(toLatLng(...at), {
+            pane: 'labels',
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({
+              className: `map-label${water ? ' map-label--water' : ''}`,
+              html: `<span>${text}</span>`,
+              iconSize: [0, 0],
+            }),
+          }).addTo(map)
+        })
 
         layerRef.current = L.layerGroup().addTo(map)
         mapRef.current = map
@@ -90,10 +119,11 @@ export default function MapSection() {
 
     const colors = Object.fromEntries(zoneCategories.map((c) => [c.id, c]))
     layer.clearLayers()
-    zonePoints
-      .filter((p) => active.has(p[2]))
-      .forEach(([lat, lng, type, zone]) => {
-        L.circleMarker([lat, lng], {
+    illustratedPoints
+      .filter((p) => active.has(p.type))
+      .forEach(({ x, y, type, zone }) => {
+        L.circleMarker(toLatLng(x, y), {
+          pane: 'points',
           radius: 5,
           color: '#ffffff',
           weight: 1.5,
@@ -104,6 +134,25 @@ export default function MapSection() {
           .addTo(layer)
       })
   }, [active, ready])
+
+  // Abre la tarjeta del mapa en pantalla completa (Esc o el mismo botón para salir)
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else cardRef.current?.requestFullscreen?.()
+  }
+
+  // En pantalla completa no hay página que bajar: rueda y dedo mueven el mapa
+  useEffect(() => {
+    const onChange = () => {
+      const map = mapRef.current
+      if (!map) return
+      const full = document.fullscreenElement === cardRef.current
+      map.scrollWheelZoom[full ? 'enable' : 'disable']()
+      if (LRef.current.Browser.mobile) map.dragging[full ? 'enable' : 'disable']()
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
 
   const toggle = (id) => {
     setActive((prev) => {
@@ -149,7 +198,7 @@ export default function MapSection() {
         </ol>
 
         <div className="map-total">
-          <strong>392</strong>
+          <strong>{zonePoints.length}</strong>
           <span>
             puntos mapeados
             <br />
@@ -165,7 +214,7 @@ export default function MapSection() {
 
       {/* Mapa */}
       <div className="map-stage">
-        <div className="map-card">
+        <div className="map-card" ref={cardRef}>
           <div className="map-card-head">
             <i aria-hidden="true" />
             Cartagena · {zonePoints.length} puntos geolocalizados y verificados
@@ -207,8 +256,10 @@ export default function MapSection() {
 
           <div className="map-card-foot">
             <div>
-              <small>Mapa ilustrativo</small>
-              <a href="#residuos">Ver mapa completo →</a>
+              <small>Mapa ilustrativo · Datos de ejemplo</small>
+              <button type="button" onClick={toggleFullscreen}>
+                Ver mapa completo ↗
+              </button>
             </div>
             <div className="map-card-count">
               <strong>{visible.length}</strong>

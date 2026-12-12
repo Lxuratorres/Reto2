@@ -8,7 +8,7 @@ Landing page de Heroica Verde convertida a React con Vite.
 - **Tipografía mejorada**: Outfit (UI) + Fraunces (titulares)
 - **Pantalla completa**: hero a 100vh, sin padding del body
 - **Navbar fija** en la parte superior que se solidifica al hacer scroll
-- Mapas interactivos con Leaflet (actividad por zona y puntos de residuos)
+- Mapa interactivo con Leaflet (puntos por tipo de residuo)
 - Estructura limpia y mantenible
 
 ## Estructura
@@ -16,16 +16,20 @@ Landing page de Heroica Verde convertida a React con Vite.
 ```
 src/
   components/
+    Landing.jsx         # Scroll de la página y aparición de las secciones
     Navbar.jsx          # Barra fija superior
     Hero.jsx            # Sección principal a pantalla completa
     VideoSection.jsx    # Cómo funciona
     MapSection.jsx      # Mapa de zonas
-    InsightsSection.jsx # Impacto / actividad por zona
-    WasteSection.jsx    # Filtros de residuos + mapa
     RewardsSection.jsx  # Premios
-    FooterNote.jsx
+    StepsSection.jsx    # Cómo participar en 4 pasos
+    NewsSection.jsx     # Cifras y noticias
+    Footer.jsx          # Pie de página
+    AuthPage.jsx        # Iniciar sesión (#login) y crear cuenta (#registro)
   data/
-    zones.js            # Datos de zonas y puntos
+    news.js             # Cifras, noticias y sus fuentes
+    mapPoints.js        # Puntos y categorías de residuos
+    illustratedMap.js   # Dibujo del mapa y ubicación de las zonas
   App.jsx
   index.css             # Variables y tipografía global
 public/                 # Imágenes (playa, botellas, mapa, premios)
@@ -48,4 +52,4 @@ npm run preview # previsualizar build
 ## Notas
 
 - Las cifras y puntos del mapa son ilustrativos.
-- Los mapas usan `mapa-base.png` como overlay de imagen con Leaflet.
+- El mapa es una ilustración SVG mostrada con Leaflet.

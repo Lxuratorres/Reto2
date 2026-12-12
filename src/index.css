@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,550;9..144,600&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,500;9..144,550;9..144,600&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;800&display=swap');
 
 :root {
   --green: #528844;
@@ -10,6 +10,8 @@
   --cream: #fef7e6;
   --font-sans: 'Outfit', system-ui, sans-serif;
   --font-display: 'Fraunces', Georgia, serif;
+  --font-dm: 'DM Sans', system-ui, sans-serif;
+  --font-poppins: 'Poppins', system-ui, sans-serif;
   --font-hero: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
@@ -21,7 +23,6 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
 }
 
 body {
@@ -51,6 +52,21 @@ img {
 
 h1, h2, h3, p {
   margin-top: 0;
+}
+
+/* Logo sobre una pastilla blanca para que se lea en cualquier fondo */
+.logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 6px 16px 6px 8px;
+  border-radius: 100px;
+  background: var(--white);
+}
+
+.logo img {
+  display: block;
+  width: auto;
+  height: 38px;
 }
 
 .visually-hidden {

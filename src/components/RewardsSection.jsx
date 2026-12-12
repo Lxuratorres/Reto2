@@ -2,21 +2,21 @@ import './RewardsSection.css'
 
 const rewards = [
   {
-    img: '/premio-bici.png',
+    img: '/premio-bici.webp',
     alt: 'Bicicleta urbana verde',
     tag: 'Para moverte',
     title: 'Una nueva ruta',
     desc: 'Una bicicleta para recorrer tu ciudad de una manera más sostenible.',
   },
   {
-    img: '/premio-mercado.png',
+    img: '/premio-mercado.webp',
     alt: 'Canasta de mercado con frutas y verduras',
     tag: 'Para compartir',
     title: 'Un mercado para casa',
     desc: 'Productos frescos para disfrutar en familia y apoyar lo local.',
   },
   {
-    img: '/premio-huerto.png',
+    img: '/premio-huerto.webp',
     alt: 'Huerto pequeño de hierbas en una jardinera',
     tag: 'Para cultivar',
     title: 'Un huerto en casa',

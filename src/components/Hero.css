@@ -4,18 +4,44 @@
   height: 100vh;
   color: var(--white);
   font-family: var(--font-hero);
-  background:
-    linear-gradient(
-      0deg,
-      rgba(32, 39, 34, 0.9) 0%,
-      rgba(32, 50, 44, 0.22) 48%,
-      rgba(32, 39, 34, 0.15) 100%
-    ),
-    url('/playa-nueva.png') center 52% / cover no-repeat;
+  background: #202722;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
+}
+
+/* Fotos del carrusel: se funden una con otra bajo un degradado oscuro */
+.hero-slides,
+.hero-slides img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slides img {
+  object-fit: cover;
+  object-position: center 52%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.hero-slides img.is-active,
+.hero-people.is-active {
+  opacity: 1;
+}
+
+.hero-slides::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(32, 39, 34, 0.9) 0%,
+    rgba(32, 50, 44, 0.22) 48%,
+    rgba(32, 39, 34, 0.15) 100%
+  );
 }
 
 .hero-word {
@@ -43,6 +69,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
   background:
     linear-gradient(
       0deg,
@@ -50,9 +78,9 @@
       rgba(32, 50, 44, 0.22) 48%,
       rgba(32, 39, 34, 0.15) 100%
     ),
-    url('/recicladores.png') center 52% / cover no-repeat;
-  -webkit-mask: url('/recicladores.png') center 52% / cover no-repeat;
-  mask: url('/recicladores.png') center 52% / cover no-repeat;
+    url('/portada/1-recicladores.webp') center 52% / cover no-repeat;
+  -webkit-mask: url('/portada/1-recicladores.webp') center 52% / cover no-repeat;
+  mask: url('/portada/1-recicladores.webp') center 52% / cover no-repeat;
 }
 
 .hero-bottom {
@@ -152,8 +180,10 @@
   padding: 8px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
+  background: rgba(70, 76, 72, 0.6);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
   flex: none;
 }
 
@@ -163,6 +193,18 @@
   object-fit: cover;
   border-radius: 10px;
   display: block;
+  animation: slide-in 0.6s ease;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.slide-card:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
 }
 
 .slide-progress {
@@ -182,8 +224,8 @@
   flex: 1;
   background: linear-gradient(
     90deg,
-    var(--green) 20%,
-    rgba(255, 255, 255, 0.4) 20%
+    var(--yellow) var(--progress),
+    rgba(255, 255, 255, 0.4) var(--progress)
   );
   border-radius: 2px;
 }

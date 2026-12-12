@@ -1,6 +1,20 @@
 .rewards {
-  padding: 80px 5%;
-  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 96px 6% clamp(16px, 3vh, 32px);
+  background: #edf2e9;
+  font-family: var(--font-dm);
+}
+
+.rewards-head,
+.reward-list,
+.reward-footer {
+  width: 100%;
+}
+
+.rewards .eyebrow::before {
+  height: 1px;
 }
 
 .rewards-head {
@@ -8,31 +22,30 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 40px;
-  margin-bottom: 56px;
+  margin-bottom: clamp(20px, 4.4vh, 48px);
   max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
 }
 
 .rewards-head h2 {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  margin: 14px 0 0;
-  font-weight: 550;
+  font-family: var(--font-dm);
+  font-size: clamp(2.1rem, min(4.8vw, 7.6vh), 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  margin: 12px 0 0;
+  font-weight: 600;
   color: var(--dark);
 }
 
 .rewards-head h2 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--green);
-  font-weight: 500;
 }
 
 .rewards-intro {
-  max-width: 340px;
-  font-size: 0.95rem;
+  max-width: 290px;
+  font-size: 0.92rem;
   line-height: 1.6;
   color: rgba(51, 51, 49, 0.7);
   margin: 0;
@@ -43,7 +56,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 28px;
   max-width: 1200px;
-  margin: 0 auto 48px;
+  margin: 0 auto clamp(18px, 4vh, 44px);
 }
 
 .reward {
@@ -54,28 +67,27 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  max-width: 280px;
-  margin: 0 auto 24px;
+  max-width: clamp(150px, 30vh, 280px);
+  margin: 0 auto clamp(10px, 2.2vh, 24px);
   border-radius: 50%;
-  overflow: hidden;
-  background: var(--cream);
-  border: 3px solid rgba(82, 136, 68, 0.15);
+  background: #f6f8f3;
+  border: 1px solid #8cb37f;
 }
 
 .reward-bubble img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 50%;
   display: block;
 }
 
 .reward-tag {
   position: absolute;
-  bottom: 16px;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
+  background: var(--yellow);
   padding: 8px 16px;
   border-radius: 100px;
   font-size: 0.72rem;
@@ -83,20 +95,20 @@
   letter-spacing: 0.02em;
   color: var(--dark);
   white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
 .reward h3 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  margin: 0 0 8px;
+  line-height: 1.3;
+  margin: 0 0 6px;
   color: var(--dark);
   letter-spacing: -0.02em;
 }
 
 .reward p {
   font-size: 0.9rem;
-  line-height: 1.55;
+  line-height: 1.45;
   color: rgba(51, 51, 49, 0.7);
   margin: 0;
   max-width: 260px;
@@ -111,15 +123,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-top: 32px;
-  border-top: 1px solid rgba(82, 136, 68, 0.15);
+  padding-top: clamp(14px, 2.8vh, 28px);
+  border-top: 1px solid rgba(82, 136, 68, 0.3);
 }
 
 .reward-footer p {
   font-size: 0.8rem;
-  color: rgba(51, 51, 49, 0.55);
+  color: rgba(51, 51, 49, 0.75);
   margin: 0;
-  max-width: 480px;
+  max-width: 620px;
 }
 
 .reward-footer a {
@@ -136,7 +148,7 @@
 
 @media (max-width: 900px) {
   .rewards {
-    padding: 56px 4%;
+    padding: 100px 5% 40px;
   }
 
   .rewards-head {
