@@ -122,17 +122,44 @@
 .com-user b {
   display: none;
   overflow: hidden;
-  max-width: 130px;
+  max-width: 220px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.com-user a {
-  display: inline-block;
-  padding: 8px 4px;
+.com-exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background: var(--white);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  white-space: nowrap;
+  color: var(--link);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.com-exit:hover {
+  border-color: var(--deep);
+  background: var(--deep);
+  color: var(--white);
+}
+
+.com-exit svg {
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.com-exit:hover svg {
+  transform: translateX(2px);
+}
+
+.com-exit-long {
+  display: none;
 }
 
 /* ---------- Piezas ---------- */
@@ -885,8 +912,17 @@
     height: 28px;
   }
 
+  .com-side {
+    gap: 6px;
+  }
+
   .com-shortcut {
-    padding: 11px 12px;
+    padding: 11px 10px;
+  }
+
+  .com-exit {
+    gap: 6px;
+    padding: 0 10px;
   }
 
   .com-step {
@@ -926,8 +962,12 @@
     display: block;
   }
 
-  .com-user a {
-    padding: 2px 0;
+  .com-exit-long {
+    display: inline;
+  }
+
+  .com-exit-short {
+    display: none;
   }
 
   .com-menu {
@@ -1107,7 +1147,29 @@
   }
 
   .com-user {
+    flex-wrap: wrap;
+    gap: 12px 10px;
     margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgb(255 255 255 / 18%);
+  }
+
+  .com-user b {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .com-exit {
+    width: 100%;
+    border-color: rgb(255 255 255 / 35%);
+    background: rgb(255 255 255 / 10%);
+    color: var(--white);
+  }
+
+  .com-exit:hover {
+    border-color: var(--white);
+    background: var(--white);
+    color: var(--deep);
   }
 
   .com-side a:focus-visible {

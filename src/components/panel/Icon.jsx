@@ -22,6 +22,7 @@ const paths = {
   screen: 'M3 4h18v12H3zM8 21h8M12 16v5',
   search: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0M21 21l-5.7-5.7',
   minus: 'M5 12h14',
+  exit: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
   close: 'M18 6 6 18M6 6l12 12',
   plus: 'M12 5v14M5 12h14',
   print: 'M6 9V3h12v6M6 18H3v-8h18v8h-3M6 14h12v7H6z',

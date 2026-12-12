@@ -44,12 +44,12 @@ export default function Panel({ base, role, menu, current, shortcut, className =
 
         <div className="com-user">
           <i aria-hidden="true">{(name || role)[0].toUpperCase()}</i>
-          <span>
-            <b>{name ? `Hola, ${name}` : role}</b>
-            <a href="#inicio" onClick={endSession}>
-              Salir
-            </a>
-          </span>
+          <b>{name ? `Hola, ${name}` : role}</b>
+          <a className="com-exit" href="#login" onClick={endSession}>
+            <Icon name="exit" size={18} />
+            <span className="com-exit-long">Cerrar sesión</span>
+            <span className="com-exit-short">Salir</span>
+          </a>
         </div>
       </header>
 
