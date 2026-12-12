@@ -1,0 +1,126 @@
+import { destinations, giveBag } from '../../data/acopio'
+import Icon from '../panel/Icon'
+import { Choice, Facts, LevelDot } from '../panel/Piezas'
+import { Person, Scanner, Steps } from './Piezas'
+
+const empty = { step: 0, person: '', zone: '', bag: '' }
+
+export default function Entregar({ data, save, draft: form = empty, setDraft, openScreen }) {
+  const { step, zone, bag } = form
+  const person = data.people.find((p) => p.code === form.person)
+  const set = (change) => setDraft({ ...form, ...change })
+
+  const readCard = (code) => {
+    if (!data.people.some((p) => p.code === code)) return 'Ese carnet no está registrado.'
+    set({ person: code })
+  }
+
+  const readBag = (code) => {
+    if (!data.freeBags.includes(code)) return 'Ese saco no está disponible.'
+    set({ bag: code })
+  }
+
+  const finish = () => {
+    save(giveBag(data, person, bag, zone), `Saco ${bag} entregado a ${person.name}.`, true)
+    setDraft(undefined)
+  }
+
+  const ready = [person && !person.bag, zone, bag][step]
+
+  return (
+    <>
+      <Steps names={['Carnet', 'Destino', 'Saco']} step={step} onStep={(s) => set({ step: s })} />
+      <div className="ges-columns aco-flow">
+        <section className="com-card ges-form">
+          {step === 0 && (
+            <>
+              <h2>¿Quién se lleva el saco?</h2>
+              <Scanner
+                key="card"
+                label="Código del carnet"
+                placeholder="ID-REC-102"
+                listLabel="¿No trae el carnet?"
+                options={data.people.map((p) => ({ code: p.code, text: p.name }))}
+                onCode={readCard}
+              />
+              {person?.bag && (
+                <div className="aco-alert" role="alert">
+                  <p>
+                    <b>{person.name} ya tiene el saco {person.bag.code}</b> desde las {person.bag.since} Debe
+                    devolverlo antes de llevarse otro.
+                  </p>
+                  <button
+                    type="button"
+                    className="ges-btn ges-btn--line"
+                    onClick={() => openScreen('recibir', { bag: person.bag.code })}
+                  >
+                    Recibir ese saco
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <h2>¿A dónde va?</h2>
+              <div className="aco-two">
+                <Choice
+                  legend="Destino"
+                  name="zone"
+                  value={zone}
+                  onValue={(value) => set({ zone: value })}
+                  options={destinations.map((d) => [
+                    d.name,
+                    d.name,
+                    d.detail,
+                    d.level ? <LevelDot level={d.level} /> : <Icon name="pin" />,
+                  ])}
+                />
+              </div>
+              <p className="com-help">En zonas de nivel 4 y 5 se paga un bono por cada kilo.</p>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <h2>¿Qué saco le entregas?</h2>
+              <Scanner
+                key="bag"
+                label="Código del saco vacío"
+                placeholder={data.freeBags[0] ?? 'CTG-SAC-015'}
+                listLabel="Sacos en reserva"
+                options={data.freeBags.map((code) => ({ code }))}
+                onCode={readBag}
+              />
+            </>
+          )}
+          <div className="aco-actions">
+            {step > 0 && (
+              <button type="button" className="ges-btn ges-btn--line" onClick={() => set({ step: step - 1 })}>
+                Atrás
+              </button>
+            )}
+            <button
+              type="button"
+              className="ges-btn"
+              disabled={!ready}
+              onClick={step === 2 ? finish : () => set({ step: step + 1 })}
+            >
+              {step === 2 ? 'Entregar saco' : 'Continuar'}
+            </button>
+          </div>
+        </section>
+
+        <section className="com-card aco-side">
+          <h2>Esta entrega</h2>
+          {person ? <Person person={person} /> : <p className="com-help">Lee el carnet para empezar.</p>}
+          <Facts
+            items={[
+              ['Destino', zone || 'Por elegir'],
+              ['Saco', bag || 'Por leer'],
+            ]}
+          />
+        </section>
+      </div>
+    </>
+  )
+}

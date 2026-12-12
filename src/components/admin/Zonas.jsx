@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { addZone, zoneTypes } from '../../data/admin'
 import Icon from '../panel/Icon'
-import { LevelDot } from '../panel/Piezas'
+import ZoneTable from '../panel/ZoneTable'
 
 const empty = { name: '', type: zoneTypes[0], base: '' }
 const same = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
@@ -38,54 +38,7 @@ export default function Zonas({ data, save }) {
     <div className="ges-columns ges-columns--table">
       <section className="com-card ges-table-card">
         <h2>Zonas de Cartagena</h2>
-        <table className="ges-table">
-          <thead>
-            <tr>
-              <th scope="col">Zona</th>
-              <th scope="col">Nivel</th>
-              <th scope="col">Antes</th>
-              <th scope="col">Ahora</th>
-              <th scope="col">Reducción</th>
-              <th scope="col">Reportes, 7 días</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.zones.map((z) => {
-              const less = Math.round((1 - z.now / z.base) * 100)
-              return (
-                <tr key={z.name}>
-                  <th scope="row">
-                    {z.name}
-                    <small>{z.type}</small>
-                  </th>
-                  <td data-label="Nivel">
-                    {z.level ? (
-                      <>
-                        <LevelDot level={z.level} />
-                        <span className="visually-hidden">Nivel {z.level}</span>
-                      </>
-                    ) : (
-                      'Sin nivel'
-                    )}
-                  </td>
-                  <td data-label="Antes">{z.base} kg</td>
-                  <td data-label="Ahora">{z.now} kg</td>
-                  <td data-label="Reducción">
-                    <span className="ges-less">
-                      <i aria-hidden="true">
-                        <b style={{ width: `${less}%` }} />
-                      </i>
-                      {less} %
-                    </span>
-                  </td>
-                  <td data-label="Reportes, 7 días">
-                    {z.week || <span className="com-status com-status--recoleccion">Ninguno</span>}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        <ZoneTable zones={data.zones} reports />
       </section>
 
       <form className="com-card ges-form" onSubmit={onSubmit} noValidate>

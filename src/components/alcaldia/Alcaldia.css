@@ -1,0 +1,97 @@
+/* Panel de la Alcaldía. Parte de panel/Panel.css (com-) y panel/Gestion.css (ges-) */
+
+.com--alcaldia :is(.ges-table, .ges-zones) + .com-help {
+  padding-top: 12px;
+}
+
+/* ---------- Zonas ---------- */
+
+.com .alc-total {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.alc-total strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.alc-map {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alc-map .com-map {
+  height: 300px;
+}
+
+/* Aquí el mapa es más angosto, así que sus textos van más grandes */
+.com .alc-map .com-map text {
+  font-size: 11px;
+}
+
+.com .alc-map .com-map circle[stroke] {
+  r: 12px;
+}
+
+.alc-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.alc-levels li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.alc-levels .com-dot {
+  width: 22px;
+  height: 22px;
+  font-size: 0.7rem;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (min-width: 700px) {
+  .com--gestion .alc-kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .com--alcaldia .alc-kpis .com-kpi:last-child {
+    grid-column: auto;
+  }
+
+  .alc-map .com-map {
+    height: 420px;
+  }
+
+  .com .alc-map .com-map text {
+    font-size: 11px;
+  }
+
+  .com .alc-map .com-map circle[stroke] {
+    r: 10px;
+  }
+}
+
+/* ---------- Computador ---------- */
+
+@media (min-width: 1200px) {
+  .alc-zones {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .alc-map .com-map {
+    flex: 1;
+    height: auto;
+  }
+}

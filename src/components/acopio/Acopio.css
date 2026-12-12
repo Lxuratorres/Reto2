@@ -1,0 +1,689 @@
+/* Panel del centro de acopio. Parte de panel/Panel.css (com-) y panel/Gestion.css (ges-) */
+
+/* Siete pantallas: en el celular el icono va encima del nombre */
+.com--acopio .com-menu {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.com--acopio .com-menu a {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 52px;
+  padding: 7px 2px;
+  font-size: 0.7rem;
+}
+
+/* ---------- Piezas ---------- */
+
+.com .ges-form h2 + .com-field {
+  margin-top: 0;
+}
+
+.com--acopio h3 {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.aco-person {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: left;
+}
+
+:is(.aco-side, .aco-profile) > .aco-person {
+  flex: none;
+}
+
+.aco-person > :is(i, img) {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--deep);
+  object-fit: cover;
+}
+
+.aco-person > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aco-person b,
+.aco-person small {
+  display: block;
+}
+
+.aco-person b {
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.aco-person small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.aco-steps {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--white);
+}
+
+.com .aco-steps {
+  padding: 6px;
+}
+
+.aco-steps li {
+  flex: 1;
+  min-width: 0;
+}
+
+.aco-steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 15px;
+  background: none;
+  font-size: 0.8rem;
+}
+
+.aco-steps button:disabled {
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.aco-steps button.done:hover {
+  background: var(--page);
+}
+
+.aco-steps [aria-current] {
+  background: var(--soft);
+}
+
+.aco-steps .com-num {
+  width: 24px;
+  height: 24px;
+  font-size: 0.78rem;
+}
+
+.aco-steps :disabled .com-num {
+  background: var(--line);
+}
+
+.aco-scanner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aco-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.aco-code .com-field {
+  flex: 1 1 180px;
+}
+
+.aco-video {
+  width: 100%;
+  height: 220px;
+  border-radius: 16px;
+  background: var(--deep);
+  object-fit: cover;
+}
+
+.aco-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fdf4d3;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.aco-alert p {
+  flex: 1 1 220px;
+}
+
+.aco-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.com .aco-actions .ges-btn:last-child {
+  min-width: 150px;
+}
+
+.aco-side,
+.aco-profile,
+.aco-people {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.com .aco-side .ges-progress,
+.com .aco-profile .ges-progress {
+  padding: 0;
+}
+
+.aco-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.aco-bar .ges-btn {
+  flex-shrink: 0;
+}
+
+.aco-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: #fdf4d3;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.aco-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--control);
+}
+
+.aco-check b {
+  display: block;
+  font-size: 0.9rem;
+}
+
+/* Filas con un dato a la izquierda y una acción a la derecha */
+.aco-offers li,
+.aco-members li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.aco-offers li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.aco-offers b {
+  display: block;
+}
+
+.aco-offers b {
+  font-size: 0.9rem;
+}
+
+.com .aco-offers .ges-btn {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.82rem;
+}
+
+/* ---------- Inicio ---------- */
+
+.aco-start {
+  display: grid;
+  gap: 12px;
+}
+
+.aco-start a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: 20px;
+  background: var(--white);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  transition: background 0.2s;
+}
+
+.aco-start a:first-child {
+  background: var(--yellow);
+}
+
+.aco-start a:first-child:hover {
+  background: #eabd32;
+}
+
+.aco-start a:last-child:hover {
+  background: var(--hover);
+}
+
+.aco-start span {
+  flex: 1;
+}
+
+.aco-start b {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.aco-start svg {
+  flex-shrink: 0;
+}
+
+.ges-todo .com-note {
+  padding-top: 12px;
+}
+
+/* ---------- Entregar y Recibir ---------- */
+
+.aco-lines {
+  display: grid;
+  gap: 10px;
+}
+
+.aco-lines li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--page);
+}
+
+.aco-lines li.rejected {
+  background: #f9e9e7;
+}
+
+.aco-lines li > .com-field {
+  flex: 1 1 110px;
+}
+
+.aco-weight {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.aco-weight .com-field {
+  width: 70px;
+}
+
+.aco-weight input {
+  text-align: center;
+}
+
+.aco-weight button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px #bfc7b8;
+}
+
+.aco-weight button:hover {
+  background: var(--hover);
+}
+
+.aco-verdict {
+  display: flex;
+  padding: 3px;
+  border-radius: 100px;
+  background: var(--white);
+}
+
+.aco-verdict button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 100px;
+  background: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.com .aco-verdict [aria-pressed='true'] {
+  background: var(--control);
+  color: var(--white);
+}
+
+.com .aco-verdict [aria-pressed='true']:last-child {
+  background: #a8322d;
+}
+
+.aco-remove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  border-radius: 12px;
+  background: none;
+}
+
+.aco-remove:hover {
+  background: var(--line);
+}
+
+.aco-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.aco-total strong {
+  font-family: var(--font-poppins);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--deep);
+}
+
+/* ---------- Recicladores y Grupos ---------- */
+
+.aco-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 100px;
+  box-shadow: inset 0 0 0 1px #bfc7b8;
+}
+
+.aco-search svg {
+  flex-shrink: 0;
+}
+
+.com .aco-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  color: inherit;
+}
+
+.com .aco-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--control);
+}
+
+.aco-profile > .ges-btn {
+  align-self: flex-start;
+}
+
+.aco-deliveries li {
+  display: grid;
+  grid-template-columns: 1fr 80px 60px;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.aco-deliveries span:last-child {
+  text-align: right;
+}
+
+.aco-deliveries b {
+  font-weight: 600;
+}
+
+.com .aco-linked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.aco-linked .com-link {
+  margin-left: auto;
+}
+
+/* ---------- Cartelera ---------- */
+
+.aco-zones li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.aco-zones li > span:nth-child(2) {
+  flex: 1;
+}
+
+.aco-zones b {
+  display: block;
+  font-size: 1rem;
+}
+
+.aco-zones em {
+  padding: 5px 12px;
+  border-radius: 100px;
+  background: var(--yellow);
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.aco-ready {
+  padding: 10px 0 4px;
+  font-size: 0.9rem;
+}
+
+.aco-ready strong {
+  font-family: var(--font-poppins);
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
+/* En pantalla completa el texto crece con la pantalla, para leerlo desde lejos */
+.aco-board:fullscreen {
+  overflow-y: auto;
+  padding: 4vmin;
+  background: var(--page);
+}
+
+.com .aco-board:fullscreen .com-card {
+  padding: 3vmin;
+}
+
+.com .aco-board:fullscreen h2 {
+  font-size: 4.2vmin;
+}
+
+.aco-board:fullscreen :is(.aco-zones, .ges-rows) li {
+  gap: 2vmin;
+  padding: 2vmin 0;
+  font-size: 2.4vmin;
+}
+
+.aco-board:fullscreen :is(.aco-zones, .ges-rows) b {
+  font-size: 3.3vmin;
+}
+
+.aco-board:fullscreen .aco-zones em {
+  padding: 1vmin 2vmin;
+  font-size: 2.3vmin;
+}
+
+.aco-board:fullscreen .com-dot {
+  width: 7vmin;
+  height: 7vmin;
+  font-size: 3.2vmin;
+}
+
+.aco-board:fullscreen .aco-ready {
+  font-size: 2.6vmin;
+}
+
+.aco-board:fullscreen .aco-ready strong {
+  font-size: 6vmin;
+}
+
+.com .aco-board:fullscreen .ges-btn {
+  display: none;
+}
+
+/* ---------- Solo celular ---------- */
+
+@media (max-width: 699px) {
+  .com--acopio .com-kpi {
+    padding-inline: 10px;
+  }
+
+  .com--acopio .ges-pair--even {
+    grid-template-columns: 1fr;
+  }
+
+  .aco-steps button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 2px;
+  }
+
+  .aco-people .aco-bar:has(.aco-search) {
+    flex-wrap: wrap;
+  }
+
+  .aco-people .aco-search {
+    flex-basis: 100%;
+  }
+
+  .aco-people .aco-search + .ges-btn,
+  .aco-code .ges-btn:last-child {
+    flex: 1;
+  }
+
+  .com--acopio .ges-submit .com-help {
+    flex-basis: 100%;
+  }
+
+  .aco-lines li > .com-field {
+    flex-basis: 100%;
+  }
+
+  .aco-remove {
+    margin-left: auto;
+  }
+}
+
+/* ---------- Tablet ---------- */
+
+@media (min-width: 700px) {
+  .com--acopio .com-menu {
+    grid-template-columns: repeat(7, auto);
+  }
+
+  .com--acopio .com-menu a {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 4px;
+    font-size: 0.78rem;
+  }
+
+  .aco-start,
+  .aco-two .ges-choice {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .aco-start {
+    gap: 16px;
+  }
+}
+
+/* ---------- Computador ---------- */
+
+@media (min-width: 1200px) {
+  .com--acopio .com-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .com--acopio .com-menu a {
+    gap: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+
+  .aco-start a {
+    padding: 9px 20px;
+  }
+
+  .aco-flow {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+
+  .aco-lots {
+    grid-template-columns: 0.9fr 1.1fr 1fr;
+  }
+
+  .aco-actions {
+    margin-top: auto;
+  }
+
+  .aco-side,
+  .aco-profile {
+    gap: 9px;
+  }
+
+  .com :is(.aco-side, .aco-profile) .ges-progress {
+    gap: 8px;
+  }
+
+  .aco-deliveries li {
+    padding: 4px 0;
+  }
+}

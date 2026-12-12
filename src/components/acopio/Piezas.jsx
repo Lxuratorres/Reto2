@@ -1,0 +1,160 @@
+import { useEffect, useRef, useState } from 'react'
+import { initials } from '../../data/acopio'
+import Icon from '../panel/Icon'
+
+// Piezas que se repiten en varias pantallas de acopio
+
+export function Person({ person, detail }) {
+  return (
+    <div className="aco-person">
+      {person.photo ? <img src={person.photo} alt="" /> : <i aria-hidden="true">{initials(person.name)}</i>}
+      <div>
+        <b>{person.name}</b>
+        <small>{detail ?? `${person.code} · ${person.group || 'Sin grupo'}`}</small>
+      </div>
+    </div>
+  )
+}
+
+// Recorrido por pasos. Se puede volver a un paso anterior tocándolo
+export function Steps({ names, step, onStep }) {
+  return (
+    <ol className="aco-steps">
+      {names.map((name, i) => (
+        <li key={name}>
+          <button
+            type="button"
+            className={i < step ? 'done' : undefined}
+            disabled={i > step}
+            aria-current={i === step ? 'step' : undefined}
+            onClick={() => onStep(i)}
+          >
+            <span className={`com-num ${i < step ? 'done' : ''}`}>{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
+            <b>{name}</b>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Camera({ onCode, onFail }) {
+  const video = useRef(null)
+
+  useEffect(() => {
+    let stream
+    let timer
+    let closed = false
+    const start = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        if (closed) return stream.getTracks().forEach((t) => t.stop())
+        video.current.srcObject = stream
+        await video.current.play()
+        const reader = new window.BarcodeDetector({ formats: ['qr_code'] })
+        const look = async () => {
+          const [found] = await reader.detect(video.current).catch(() => [])
+          if (closed) return
+          if (found) onCode(found.rawValue)
+          else timer = setTimeout(look, 250)
+        }
+        look()
+      } catch {
+        if (!closed) onFail('No pudimos usar la cámara. Revisa el permiso o escribe el código.')
+      }
+    }
+    start()
+    return () => {
+      closed = true
+      clearTimeout(timer)
+      stream?.getTracks().forEach((t) => t.stop())
+    }
+    // La cámara se abre una sola vez
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return <video ref={video} className="aco-video" muted playsInline aria-label="Cámara para leer el código QR" />
+}
+
+// Lee un código con la cámara, escrito (o con lector USB, que escribe y pulsa Enter) o elegido de la lista.
+// options: [{ code, text }]. onCode devuelve un mensaje si el código no sirve
+export function Scanner({ label, placeholder, options, listLabel, onCode }) {
+  const [text, setText] = useState('')
+  const [camera, setCamera] = useState(false)
+  const [error, setError] = useState('')
+
+  const read = (value) => {
+    const code = value.trim().toUpperCase()
+    setCamera(false)
+    if (!code) return setError('Escribe el código.')
+    const problem = onCode(code)
+    setError(problem || '')
+    if (!problem) setText('')
+  }
+
+  const toggleCamera = () => {
+    if (!('BarcodeDetector' in window)) {
+      return setError('Este navegador no puede leer QR con la cámara. Escribe el código o usa un lector USB.')
+    }
+    setError('')
+    setCamera(!camera)
+  }
+
+  return (
+    <div className="aco-scanner">
+      {camera && (
+        <Camera
+          onCode={read}
+          onFail={(message) => {
+            setCamera(false)
+            setError(message)
+          }}
+        />
+      )}
+      <div className="aco-code">
+        <label className="com-field">
+          <span>{label}</span>
+          <input
+            type="text"
+            value={text}
+            placeholder={placeholder}
+            maxLength={20}
+            autoComplete="off"
+            aria-invalid={Boolean(error)}
+            onChange={(e) => {
+              setText(e.target.value)
+              setError('')
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return
+              e.preventDefault()
+              read(text)
+            }}
+          />
+        </label>
+        <button type="button" className="ges-btn ges-btn--line" onClick={() => read(text)}>
+          Usar
+        </button>
+        <button type="button" className="ges-btn" onClick={toggleCamera}>
+          <Icon name="camera" size={18} /> {camera ? 'Cerrar cámara' : 'Escanear'}
+        </button>
+      </div>
+      <p className="com-error" role="alert">
+        {error}
+      </p>
+      <label className="com-field">
+        <span>{listLabel}</span>
+        <select value="" onChange={(e) => read(e.target.value)}>
+          <option value="" disabled>
+            {options.length ? 'Elegir de la lista' : 'No hay ninguno disponible'}
+          </option>
+          {options.map((o) => (
+            <option key={o.code} value={o.code}>
+              {o.text ? `${o.text} · ${o.code}` : o.code}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+}

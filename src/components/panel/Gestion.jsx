@@ -10,9 +10,10 @@ function currentShift() {
   return hour >= 14 && hour < 22 ? 'Turno tarde' : 'Turno noche'
 }
 
-// Base de los paneles de gestión (administración y empresa aliada).
+// Base de los paneles de gestión (todos los roles menos comunidad).
 // screens: { id: { label, short, title, icon, text, Screen, count(data) } }; la primera es la de entrada.
 // Cada pantalla recibe data, save(datos, aviso, sePuedeDeshacer) y un borrador que no se pierde al cambiar de pantalla.
+// openScreen(id, borrador) abre otra pantalla con algo ya lleno.
 export default function Gestion({ base, role, screens, initialData, view }) {
   const current = Object.hasOwn(screens, view ?? '') ? view : Object.keys(screens)[0]
   const { label, title = label, text, Screen } = screens[current]
@@ -32,6 +33,11 @@ export default function Gestion({ base, role, screens, initialData, view }) {
   const undo = () => {
     setData(notice.before)
     setNotice(null)
+  }
+
+  const openScreen = (id, draft) => {
+    setDrafts((all) => ({ ...all, [id]: draft }))
+    window.location.hash = `${base}/${id}`
   }
 
   const menu = Object.entries(screens).map(([id, s]) => ({
@@ -68,6 +74,7 @@ export default function Gestion({ base, role, screens, initialData, view }) {
         save={save}
         draft={drafts[current]}
         setDraft={(draft) => setDrafts((all) => ({ ...all, [current]: draft }))}
+        openScreen={openScreen}
       />
     </Panel>
   )

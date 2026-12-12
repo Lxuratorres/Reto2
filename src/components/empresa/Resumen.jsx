@@ -1,5 +1,5 @@
-import { kilos } from '../../data/empresa'
-import { Kpi } from '../panel/Piezas'
+import { kilos } from '../../data/formato'
+import { BarList, Columns, Kpi } from '../panel/Piezas'
 import { Groups } from './Retos'
 
 const sum = (list, value) => list.reduce((total, item) => total + value(item), 0)
@@ -10,8 +10,6 @@ export default function Resumen({ data }) {
   const used = sum(benefits, (b) => b.used)
   const slots = sum(benefits, (b) => b.slots)
   const joined = sum(challenges, (c) => c.groups.filter((g) => !g.invited).length)
-  const bestDay = Math.max(...week.map(([, kg]) => kg))
-  const bestZone = Math.max(...zones.map(([, kg]) => kg))
   // El reto con grupos que termina antes
   const next = challenges.filter((c) => c.groups.length).sort((a, b) => a.end.localeCompare(b.end))[0]
 
@@ -25,34 +23,14 @@ export default function Resumen({ data }) {
       </div>
 
       <div className="ges-columns ges-columns--3">
-        <section className="com-card emp-week">
+        <section className="com-card ges-chart">
           <h2>Kilos por día</h2>
-          <ol>
-            {week.map(([day, kg]) => (
-              <li key={day}>
-                <span>{kg}</span>
-                <i aria-hidden="true" style={{ '--part': kg / bestDay }} />
-                <b>{day}</b>
-              </li>
-            ))}
-          </ol>
+          <Columns items={week} />
         </section>
 
         <section className="com-card">
           <h2>Kilos por zona que apoyas</h2>
-          <ul className="ges-bars emp-zones">
-            {zones.map(([name, kg]) => (
-              <li key={name}>
-                <p>
-                  <b>{name}</b>
-                  <span>{kg}</span>
-                </p>
-                <div aria-hidden="true">
-                  <i style={{ width: `${(kg / bestZone) * 100}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <BarList items={zones} />
         </section>
 
         <section className="com-card emp-next">

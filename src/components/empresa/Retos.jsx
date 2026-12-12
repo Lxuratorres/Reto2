@@ -1,6 +1,7 @@
-import { allZones, groups, kilos, shortDate, sponsors, today, zoneOptions } from '../../data/empresa'
+import { allZones, groups, sponsors, zoneOptions } from '../../data/empresa'
+import { kilos, shortDate, today } from '../../data/formato'
 import Icon from '../panel/Icon'
-import { Chips, Field, Options } from '../panel/Piezas'
+import { Chips, Choice, Field, Options, Progress } from '../panel/Piezas'
 
 const empty = {
   name: '',
@@ -21,37 +22,18 @@ const empty = {
 export function Groups({ challenge: { groups: list, goal } }) {
   if (!list.length) return <p className="com-help">Todavía no hay grupos inscritos.</p>
   return (
-    <ul className="emp-groups">
+    <ul className="ges-progress">
       {list.map((g) => (
-        <li key={g.name}>
-          <p>
-            <b>{g.name}</b>
-            <span>{g.invited ? 'Invitado' : `${g.kg} de ${kilos(goal)}`}</span>
-          </p>
-          <div aria-hidden="true">
-            <i style={{ width: `${Math.min(100, (g.kg / goal) * 100)}%` }} />
-          </div>
-          <small>{groups[g.name]} participantes</small>
-        </li>
+        <Progress
+          key={g.name}
+          name={g.name}
+          value={g.kg}
+          goal={goal}
+          label={g.invited ? 'Invitado' : undefined}
+          detail={`${groups[g.name]} participantes`}
+        />
       ))}
     </ul>
-  )
-}
-
-function Choice({ legend, name, value, onValue, options }) {
-  return (
-    <fieldset className="emp-choice">
-      <legend className="visually-hidden">{legend}</legend>
-      {options.map(([option, title, detail]) => (
-        <label key={title}>
-          <input type="radio" name={name} checked={value === option} onChange={() => onValue(option)} />
-          <span>
-            <b>{title}</b>
-            {detail}
-          </span>
-        </label>
-      ))}
-    </fieldset>
   )
 }
 

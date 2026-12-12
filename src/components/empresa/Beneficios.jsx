@@ -1,4 +1,5 @@
-import { allZones, benefitTypes, kilos, shortDate, today, zoneOptions } from '../../data/empresa'
+import { allZones, benefitTypes, zoneOptions } from '../../data/empresa'
+import { kilos, shortDate, today } from '../../data/formato'
 import { Field, Options } from '../panel/Piezas'
 
 const empty = { type: benefitTypes[0], name: '', kg: '', slots: '', zone: allZones, until: '' }

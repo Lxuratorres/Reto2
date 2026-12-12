@@ -1,4 +1,4 @@
-/* Paneles de gestión: administración y empresa aliada. Parte de Panel.css (clases com-) */
+/* Paneles de gestión: todos menos comunidad. Parte de Panel.css (clases com-) */
 
 .ges-head {
   position: relative;
@@ -303,6 +303,15 @@
   padding-top: 14px;
 }
 
+.ges-bars + :is(.com-link, .com-help) {
+  display: inline-block;
+  margin-top: 14px;
+}
+
+.ges-bars--list {
+  gap: 12px;
+}
+
 .ges-bars p {
   display: flex;
   justify-content: space-between;
@@ -356,6 +365,283 @@
 
 .ges-nolevel {
   background: var(--line);
+}
+
+/* ---------- Avances, foto y opciones ---------- */
+
+.ges-progress {
+  display: grid;
+  gap: 12px;
+  font-size: 0.82rem;
+}
+
+.com .ges-progress {
+  padding: 14px 0 10px;
+}
+
+.ges-progress p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ges-progress p span {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.ges-progress div {
+  height: 8px;
+  margin: 5px 0 3px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.ges-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--green);
+}
+
+.ges-progress small {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.ges-photo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px 14px;
+  border: 1.5px dashed var(--green);
+  border-radius: 12px;
+  background: var(--page);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.ges-photo:hover {
+  background: var(--hover);
+}
+
+.ges-photo span {
+  margin-left: auto;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.ges-photo img {
+  width: 48px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.ges-choice {
+  display: grid;
+  gap: 8px;
+}
+
+.ges-choice label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.ges-choice label:hover {
+  background: var(--page);
+}
+
+.ges-choice label:has(:checked) {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 2px var(--control);
+}
+
+.ges-choice input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--control);
+}
+
+.ges-choice b {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.ges-choice label > :is(.com-dot, svg) {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* ---------- Columnas, datos y listas ---------- */
+
+.ges-chart {
+  display: flex;
+  flex-direction: column;
+}
+
+.ges-chart ol {
+  display: flex;
+  flex: 1;
+  gap: clamp(4px, 1vw, 8px);
+  min-height: 190px;
+}
+
+.com .ges-chart ol {
+  padding-top: 14px;
+}
+
+.ges-chart li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.ges-chart li span {
+  font-weight: 600;
+}
+
+/* --part: de 0 a 1 respecto al valor más alto. Se descuenta el alto de los dos textos */
+.ges-chart i {
+  width: 100%;
+  max-width: 40px;
+  height: calc((100% - 46px) * var(--part));
+  border-radius: 6px 6px 2px 2px;
+  background: var(--green);
+}
+
+.ges-chart li b {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.ges-item b,
+.ges-item small {
+  display: block;
+}
+
+.ges-item b {
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.ges-item small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.ges-facts {
+  margin: 0;
+}
+
+.ges-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+
+.ges-facts dt {
+  flex-shrink: 0;
+  color: var(--ink-soft);
+}
+
+.ges-facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.ges-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.ges-rows li > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.ges-rows :is(b, strong, small) {
+  display: block;
+}
+
+.ges-rows b {
+  font-size: 0.9rem;
+}
+
+.ges-rows strong {
+  font-family: var(--font-poppins);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--green);
+}
+
+.ges-rows small {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.com .ges-rows .ges-btn {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.82rem;
+}
+
+.ges-rows + .com-help {
+  padding-top: 12px;
+}
+
+.ges-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+}
+
+.ges-list button:hover {
+  background: #f6f8f3;
+}
+
+.ges-list [aria-pressed='true'] {
+  background: var(--page);
+}
+
+.ges-item {
+  flex: 1;
+  min-width: 0;
 }
 
 /* ---------- Pendientes ---------- */
@@ -615,6 +901,13 @@
   background: #fdf4d3;
 }
 
+/* Con cuatro pantallas el menú va en dos filas, o en una en tablet */
+@media (max-width: 1199px) {
+  .com--gestion .com-menu:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(max(130px, 23%), 1fr));
+  }
+}
+
 /* ---------- Tablet ---------- */
 
 @media (min-width: 700px) {
@@ -777,6 +1070,20 @@
 
   .ges-columns > .com-card {
     overflow-y: auto;
+  }
+
+  .ges-facts div {
+    padding: 6px 0;
+  }
+
+  .com .ges-bars--list {
+    gap: 7px;
+    padding-top: 8px;
+  }
+
+  .ges-bars--list div {
+    height: 10px;
+    margin: 3px 0 0;
   }
 
   /* Dos reportes a la vez; si hay más, la lista baja por dentro */

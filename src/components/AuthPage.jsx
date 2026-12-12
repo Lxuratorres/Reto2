@@ -115,7 +115,7 @@ export default function AuthPage({ mode }) {
     const account = isLogin ? findAccount(data.user).role : role
     if (account in startPages) {
       // A las personas se les saluda por su primer nombre; a las empresas, por el nombre completo
-      startSession(account, account === 'comunidad' ? data.name?.split(/\s+/)[0] : data.name)
+      startSession(account, account === 'empresa' ? data.name : data.name?.split(/\s+/)[0])
       window.location.hash = startPages[account]
       return
     }

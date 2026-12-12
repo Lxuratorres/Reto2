@@ -103,13 +103,3 @@ export const initialData = {
   reduction: 38, // % menos de basura en las zonas patrocinadas
   goals: 8, // metas cumplidas por los grupos desde que empezó la alianza
 }
-
-export const kilos = (n) => `${n.toLocaleString('es-CO')} kg`
-
-// Fecha de hoy como la usan los campos de fecha: 2026-12-31
-export const today = () => new Date().toLocaleDateString('en-CA')
-
-export const shortDate = (date) =>
-  new Date(`${date}T00:00`)
-    .toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
-    .replaceAll(' de ', ' ')

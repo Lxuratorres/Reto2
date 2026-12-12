@@ -1,127 +1,7 @@
 /* Panel de empresa aliada. Parte de panel/Panel.css (com-) y panel/Gestion.css (ges-) */
 
-.com--empresa .com-menu {
-  grid-template-columns: 1fr 1fr;
-}
-
-/* ---------- Resumen ---------- */
-
-.emp-week {
-  display: flex;
-  flex-direction: column;
-}
-
-.emp-week ol {
-  display: flex;
-  flex: 1;
-  gap: 8px;
-  min-height: 190px;
-}
-
-.com .emp-week ol {
-  padding-top: 14px;
-}
-
-.emp-week li {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  min-width: 0;
-  font-size: 0.76rem;
-}
-
-.emp-week li span {
-  font-weight: 600;
-}
-
-/* --part: de 0 a 1 respecto al mejor día. Se descuenta el alto de los dos textos */
-.emp-week i {
-  width: 100%;
-  max-width: 40px;
-  height: calc((100% - 46px) * var(--part));
-  border-radius: 6px 6px 2px 2px;
-  background: var(--green);
-}
-
-.emp-week li b {
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.emp-zones {
-  gap: 12px;
-}
-
-.emp-groups {
-  display: grid;
-  gap: 12px;
-  font-size: 0.82rem;
-}
-
-.com .emp-groups {
-  padding: 14px 0 10px;
-}
-
-.emp-groups p {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.emp-groups p span {
-  flex-shrink: 0;
-  font-weight: 600;
-}
-
-.emp-groups div {
-  height: 8px;
-  margin: 5px 0 3px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--line);
-}
-
-.emp-groups i {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--green);
-}
-
-.emp-groups small {
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-}
-
 /* ---------- Material ---------- */
 
-.emp-photo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 5px 14px;
-  border: 1.5px dashed var(--green);
-  border-radius: 12px;
-  background: var(--page);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.emp-photo:hover {
-  background: var(--hover);
-}
-
-.emp-photo span {
-  margin-left: auto;
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-}
-
-.emp-photo img,
 .emp-pickups img {
   width: 48px;
   height: 34px;
@@ -207,45 +87,6 @@
   padding-top: 12px;
 }
 
-.emp-choice {
-  display: grid;
-  gap: 8px;
-}
-
-.emp-choice label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 14px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 0.78rem;
-  line-height: 1.35;
-  cursor: pointer;
-}
-
-.emp-choice label:hover {
-  background: var(--page);
-}
-
-.emp-choice label:has(:checked) {
-  background: var(--soft);
-  box-shadow: inset 0 0 0 2px var(--control);
-}
-
-.emp-choice input {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  margin: 0;
-  accent-color: var(--control);
-}
-
-.emp-choice b {
-  display: block;
-  font-size: 0.86rem;
-}
-
 /* Las dos fechas van una debajo de la otra si no caben */
 .emp-dates {
   display: grid;
@@ -266,10 +107,6 @@
 /* ---------- Tablet ---------- */
 
 @media (min-width: 700px) {
-  .com--empresa .com-menu {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
   .emp-challenges {
     grid-template-columns: 1fr 1fr;
     gap: 16px;
@@ -279,10 +116,6 @@
 /* ---------- Computador ---------- */
 
 @media (min-width: 1200px) {
-  .com--empresa .com-menu {
-    grid-template-columns: 1fr;
-  }
-
   .emp-form-first {
     grid-template-columns: 400px minmax(0, 1fr);
   }
@@ -298,7 +131,7 @@
     overflow-y: auto;
   }
 
-  .emp-challenges .emp-groups {
+  .emp-challenges .ges-progress {
     gap: 7px;
   }
 }

@@ -28,9 +28,9 @@ src/
     AuthPage.jsx        # Iniciar sesión (#login) y crear cuenta (#registro)
     panel/              # Lo que comparten las vistas después del login
       Panel.jsx         # Menú, usuario y marco de la pantalla
-      Piezas.jsx, Icon.jsx, ZoneMap.jsx
+      Piezas.jsx, Icon.jsx, ZoneMap.jsx, ZoneTable.jsx
       session.js        # Sesión de demostración, sin seguridad real
-      Gestion.jsx       # Datos, avisos y deshacer de administración y empresa
+      Gestion.jsx       # Datos, avisos y deshacer de todos menos comunidad
     comunidad/          # Vista de comunidad (#comunidad/reportar)
       Comunidad.jsx     # Reporte en curso y lista de reportes
       Reportar.jsx      # Foto, lugar y nivel (#comunidad/reportar)
@@ -41,12 +41,26 @@ src/
       Admin.jsx         # Lista de pantallas
       Resumen.jsx, Pendientes.jsx, Dron.jsx, Zonas.jsx, Codigos.jsx, Precios.jsx
       qr.js             # Generador de códigos QR
+    acopio/             # Panel del centro de acopio (#acopio/inicio)
+      Acopio.jsx        # Lista de pantallas
+      Entregar.jsx, Recibir.jsx          # Recorridos por pasos
+      Inicio.jsx, Recicladores.jsx, Grupos.jsx, Lotes.jsx, Cartelera.jsx
     empresa/            # Panel de empresa aliada (#empresa/resumen)
       Empresa.jsx       # Lista de pantallas
       Resumen.jsx, Beneficios.jsx, Material.jsx, Retos.jsx
+    transformadora/     # Panel de empresa transformadora (#transformadora/resumen)
+      Transformadora.jsx                 # Lista de pantallas
+      Resumen.jsx, Lotes.jsx, Pedir.jsx, Compras.jsx
+    alcaldia/           # Panel de la Alcaldía, solo de consulta (#alcaldia/resumen)
+      Alcaldia.jsx      # Lista de pantallas
+      Resumen.jsx, Zonas.jsx, Empresas.jsx, Reportes.jsx
   data/
     admin.js            # Datos de ejemplo y cambios del panel de administración
+    acopio.js           # Datos de ejemplo y cambios del centro de acopio
+    formato.js          # Formatos de kilos, pesos y fechas
     empresa.js          # Datos de ejemplo de empresa aliada
+    transformadora.js   # Datos de ejemplo y cambios de empresa transformadora
+    alcaldia.js         # Datos de ejemplo de la Alcaldía
     cuentas.js          # Cuentas de demostración que pueden iniciar sesión
     comunidad.js        # Niveles, reportes y cifras de ejemplo de comunidad
     news.js             # Cifras, noticias y sus fuentes

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { materials } from '../../data/admin'
-import { kilos, ownAddress } from '../../data/empresa'
-import Icon from '../panel/Icon'
-import { Chips, Field } from '../panel/Piezas'
+import { ownAddress } from '../../data/empresa'
+import { kilos } from '../../data/formato'
+import { Chips, Field, PhotoField } from '../panel/Piezas'
 import { getSession } from '../panel/session'
 
 const statusClass = { Publicado: '', Asignado: 'recoleccion', Recogido: 'limpio' }
@@ -24,15 +24,6 @@ export default function Material({ data, save, draft, setDraft }) {
     !form.place.trim() && 'la dirección',
     !form.hours.trim() && 'el horario',
   ].filter(Boolean)
-
-  const onFile = (e) => {
-    const file = e.target.files[0]
-    e.target.value = ''
-    if (!file) return
-    if (!file.type.startsWith('image/')) return setError('Ese archivo no es una foto.')
-    setError('')
-    set('photo')(URL.createObjectURL(file))
-  }
 
   const onSubmit = (e) => {
     e.preventDefault()
@@ -64,23 +55,7 @@ export default function Material({ data, save, draft, setDraft }) {
         </div>
         <Field label="¿Dónde se recoge?" value={form.place} onValue={set('place')} maxLength={90} placeholder="Dirección y barrio" />
         <Field label="¿A qué hora pueden ir?" value={form.hours} onValue={set('hours')} maxLength={60} placeholder="Ej.: Lun a vie, 9 a. m. a 3 p. m." />
-        <label className="emp-photo">
-          <input type="file" accept="image/*" onChange={onFile} className="visually-hidden" />
-          {form.photo ? (
-            <img
-              src={form.photo}
-              alt="Foto del material"
-              onError={() => {
-                set('photo')('')
-                setError('No pudimos abrir esa foto. Prueba con JPG o PNG.')
-              }}
-            />
-          ) : (
-            <Icon name="camera" size={18} />
-          )}
-          <b>{form.photo ? 'Cambiar foto' : 'Agregar foto'}</b>
-          <span>Opcional</span>
-        </label>
+        <PhotoField label="Agregar foto" value={form.photo} onValue={set('photo')} onError={setError} />
         <div className="ges-submit ges-submit--end">
           <p className={error ? 'com-error' : 'com-help'} role="status">
             {error || (missing.length ? `Falta: ${missing.join(', ')}` : 'Listo para publicar')}

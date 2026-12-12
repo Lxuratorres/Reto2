@@ -7,10 +7,13 @@ import StepsSection from './components/StepsSection'
 import NewsSection from './components/NewsSection'
 import Footer from './components/Footer'
 import Landing from './components/Landing'
+import Acopio from './components/acopio/Acopio'
 import Admin from './components/admin/Admin'
+import Alcaldia from './components/alcaldia/Alcaldia'
 import AuthPage from './components/AuthPage'
 import Comunidad from './components/comunidad/Comunidad'
 import Empresa from './components/empresa/Empresa'
+import Transformadora from './components/transformadora/Transformadora'
 import { getSession } from './components/panel/session'
 import { useEffect, useState } from 'react'
 import './App.css'
@@ -19,7 +22,7 @@ import './App.css'
 const authModes = ['login', 'registro']
 
 // Vistas que piden haber pasado por el login. Ejemplos: #comunidad/reportar, #admin/pendientes
-const privatePages = ['comunidad', 'empresa', 'admin']
+const privatePages = ['comunidad', 'empresa', 'transformadora', 'alcaldia', 'acopio', 'admin']
 
 function readHash() {
   const [page, view] = window.location.hash.slice(1).split('/')
@@ -42,6 +45,9 @@ export default function App() {
 
   if (page === 'comunidad') return <Comunidad view={view} />
   if (page === 'empresa') return <Empresa view={view} />
+  if (page === 'transformadora') return <Transformadora view={view} />
+  if (page === 'alcaldia') return <Alcaldia view={view} />
+  if (page === 'acopio') return <Acopio view={view} />
   if (page === 'admin') return <Admin view={view} />
   if (page !== 'inicio') return <AuthPage key={page} mode={page} />
 
