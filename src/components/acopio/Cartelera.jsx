@@ -8,7 +8,7 @@ import { LevelDot } from '../panel/Piezas'
 export default function Cartelera({ openScreen }) {
   const board = useRef(null)
   const [error, setError] = useState('')
-  const byPriority = [...zones].sort((a, b) => b.level - a.level)
+  const byPriority = zones.filter((z) => z.level).sort((a, b) => b.level - a.level)
 
   const open = () =>
     board.current.requestFullscreen().catch(() => setError('Este navegador no permite la pantalla completa.'))
@@ -48,12 +48,13 @@ export default function Cartelera({ openScreen }) {
           <p className="aco-ready">
             <strong>{kilos(cleanPoints.reduce((sum, p) => sum + p.kg, 0))}</strong> listos en {cleanPoints.length} puntos
           </p>
+          {!cleanPoints.length && <p className="com-help">Hoy no hay material publicado por hoteles o comercios.</p>}
           <ul className="ges-rows">
             {cleanPoints.map((p) => (
               <li key={p.name}>
                 <span>
                   <b>{p.name}</b>
-                  {kilos(p.kg)} de {p.type}, Grado {p.grade}
+                  {p.kg ? kilos(p.kg) : `${p.bags} bolsas`} de {p.type}, Grado {p.grade}
                 </span>
                 <button
                   type="button"

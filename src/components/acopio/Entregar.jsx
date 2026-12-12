@@ -1,11 +1,12 @@
-import { destinations, giveBag } from '../../data/acopio'
+import { destinations, findDestination } from '../../data/acopio'
+import { giveBag } from '../../data/acopioApi'
 import Icon from '../panel/Icon'
 import { Choice, Facts, LevelDot } from '../panel/Piezas'
 import { Person, Scanner, Steps } from './Piezas'
 
 const empty = { step: 0, person: '', zone: '', bag: '' }
 
-export default function Entregar({ data, save, draft: form = empty, setDraft, openScreen }) {
+export default function Entregar({ data, run, draft: form = empty, setDraft, openScreen }) {
   const { step, zone, bag } = form
   const person = data.people.find((p) => p.code === form.person)
   const set = (change) => setDraft({ ...form, ...change })
@@ -20,12 +21,12 @@ export default function Entregar({ data, save, draft: form = empty, setDraft, op
     set({ bag: code })
   }
 
-  const finish = () => {
-    save(giveBag(data, person, bag, zone), `Saco ${bag} entregado a ${person.name}.`, true)
-    setDraft(undefined)
+  const finish = async () => {
+    const ok = await run(() => giveBag(person, bag, findDestination(zone)), `Saco ${bag} entregado a ${person.name}.`)
+    if (ok) setDraft(undefined)
   }
 
-  const ready = [person && !person.bag, zone, bag][step]
+  const ready = [person && !person.bag, zone && findDestination(zone), bag][step]
 
   return (
     <>

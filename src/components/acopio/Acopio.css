@@ -687,3 +687,10 @@
     padding: 4px 0;
   }
 }
+
+/* Estado, acción e historial de un lote o pedido */
+.aco-lot-end {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}

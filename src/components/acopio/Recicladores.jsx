@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { benefitGoals, giveBenefit, readyBenefits, registerPerson } from '../../data/acopio'
+import { benefitGoals, benefitIds, readyBenefits } from '../../data/acopio'
+import { giveBenefit, registerPerson } from '../../data/acopioApi'
 import { kilos } from '../../data/formato'
 import Icon from '../panel/Icon'
 import { Facts, Field, PhotoField, Progress } from '../panel/Piezas'
@@ -90,6 +91,7 @@ function Profile({ person, openScreen, onGive }) {
         {person.bag ? 'Recibir su saco' : 'Entregarle un saco'}
       </button>
       <h3>Beneficios</h3>
+      {!Object.keys(benefitGoals).length && <p className="com-help">No hay beneficios activos por ahora.</p>}
       <ul className="ges-progress">
         {Object.entries(benefitGoals).map(([name, goal]) => (
           <Progress key={name} name={name} value={person.progress[name] ?? 0} goal={goal} />
@@ -118,16 +120,17 @@ function Profile({ person, openScreen, onGive }) {
   )
 }
 
-export default function Recicladores({ data, save, draft, setDraft, openScreen }) {
+export default function Recicladores({ data, run, draft, setDraft, openScreen }) {
   const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState(data.people[0].code)
+  const [selected, setSelected] = useState(data.people[0]?.code)
   const person = data.people.find((p) => p.code === selected) ?? data.people[0]
   const found = data.people.filter((p) => plain(`${p.name} ${p.nick} ${p.code}`).includes(plain(search.trim())))
 
-  const register = () => {
-    const name = draft.name.trim()
-    save(registerPerson(data, { ...draft, name }), `${name} quedó con el carnet ${draft.code}.`, true)
-    setSelected(draft.code)
+  const register = async () => {
+    const { code } = draft
+    const ok = await run(() => registerPerson(draft), `${draft.name.trim()} quedó con el carnet ${code}.`)
+    if (!ok) return
+    setSelected(code)
     setDraft(undefined)
   }
 
@@ -171,12 +174,16 @@ export default function Recicladores({ data, save, draft, setDraft, openScreen }
 
       {draft ? (
         <Register data={data} form={draft} setForm={setDraft} onCancel={() => setDraft(undefined)} onSave={register} />
-      ) : (
+      ) : person ? (
         <Profile
           person={person}
           openScreen={openScreen}
-          onGive={(name) => save(giveBenefit(data, person.code, name), `${name} entregado a ${person.name}.`, true)}
+          onGive={(name) => run(() => giveBenefit(person, benefitIds[name]), `${name} entregado a ${person.name}.`)}
         />
+      ) : (
+        <section className="com-card">
+          <p className="com-help">Todavía no hay recicladores. Registra al primero con su carnet.</p>
+        </section>
       )}
     </div>
   )

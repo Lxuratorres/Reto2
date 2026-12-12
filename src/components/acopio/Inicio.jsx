@@ -8,7 +8,7 @@ export default function Inicio({ data }) {
   const kg = total(day.types)
   const bags = data.otherBags + people.filter((p) => p.bag).length
   const benefits = data.otherBenefits + people.reduce((sum, p) => sum + readyBenefits(p).length, 0)
-  const rejection = (day.rejected / (kg + day.rejected)) * 100
+  const rejection = kg + day.rejected ? (day.rejected / (kg + day.rejected)) * 100 : 0
   const stockKg = stock.reduce((sum, s) => sum + s.kg, 0)
   const ordersKg = orders.reduce((sum, o) => sum + o.kg, 0)
 
@@ -39,8 +39,8 @@ export default function Inicio({ data }) {
       </div>
 
       <div className="com-kpis">
-        <Kpi value={kilos(kg)} name="verificados hoy" detail={`${Math.round((day.highZones / kg) * 100)} % de zonas de nivel 4 y 5`} />
-        <Kpi value={pesos(day.paid)} name="pagados hoy" detail={`a ${day.attended} recicladores, ${day.minutes} min cada uno`} />
+        <Kpi value={kilos(kg)} name="verificados hoy" detail={`${kg ? Math.round((day.highZones / kg) * 100) : 0} % de zonas de nivel 4 y 5`} />
+        <Kpi value={pesos(day.paid)} name="pagados hoy" detail={`en ${day.attended} ${day.attended === 1 ? 'entrega' : 'entregas'} de hoy`} />
         <Kpi value={bags} name="sacos fuera" detail="entregados, sin devolver" />
         <Kpi value={percent(rejection)} name="rechazado" detail="del material que llegó hoy" />
       </div>
@@ -62,7 +62,6 @@ export default function Inicio({ data }) {
               </li>
             ))}
           </ul>
-          <p className="com-note">Cifras de ejemplo</p>
         </section>
         <section className="com-card">
           <h2>Kilos por plástico</h2>

@@ -1,5 +1,5 @@
-import { initialData } from '../../data/acopio'
-import Gestion from '../panel/Gestion'
+import { loadAcopio } from '../../data/acopioApi'
+import Gestion, { Remoto } from '../panel/Gestion'
 import Cartelera from './Cartelera'
 import Entregar from './Entregar'
 import Grupos from './Grupos'
@@ -60,6 +60,10 @@ const screens = {
 
 export default function Acopio({ view }) {
   return (
-    <Gestion base="acopio" role="Acopio Bazurto" screens={screens} initialData={initialData} view={view} />
+    <Remoto load={loadAcopio}>
+      {(data) => (
+        <Gestion base="acopio" role={data.center} screens={screens} initialData={data} view={view} reload={loadAcopio} />
+      )}
+    </Remoto>
   )
 }

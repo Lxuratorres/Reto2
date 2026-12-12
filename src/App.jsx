@@ -7,6 +7,7 @@ import StepsSection from './components/StepsSection'
 import NewsSection from './components/NewsSection'
 import Footer from './components/Footer'
 import Landing from './components/Landing'
+import Lote from './components/Lote'
 import Acopio from './components/acopio/Acopio'
 import Admin from './components/admin/Admin'
 import Alcaldia from './components/alcaldia/Alcaldia'
@@ -31,6 +32,7 @@ function readHash() {
     window.history.replaceState(null, '', '#login')
     return { page: 'login' }
   }
+  if (page === 'lote') return { page, view } // historial público del QR de un lote
   return { page: authModes.includes(page) ? page : 'inicio' }
 }
 
@@ -49,6 +51,7 @@ export default function App() {
   if (page === 'alcaldia') return <Alcaldia view={view} />
   if (page === 'acopio') return <Acopio view={view} />
   if (page === 'admin') return <Admin view={view} />
+  if (page === 'lote') return <Lote code={view} />
   if (page !== 'inicio') return <AuthPage key={page} mode={page} />
 
   return (

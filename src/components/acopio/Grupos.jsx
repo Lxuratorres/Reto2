@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { challengeGoals, changeGroup, groupTypes, joinChallenge, zones } from '../../data/acopio'
+import { challengeGoals, challengeIds, groupTypes, zones } from '../../data/acopio'
+import { changeGroup, createGroup, joinChallenge } from '../../data/acopioApi'
 import { kilos } from '../../data/formato'
 import Icon from '../panel/Icon'
 import { Field, Options, Progress } from '../panel/Piezas'
@@ -44,15 +45,15 @@ function NewGroup({ data, form, setForm, onCancel, onSave }) {
   )
 }
 
-function GroupDetail({ group, data, save }) {
+function GroupDetail({ group, data, run }) {
   const members = data.people.filter((p) => p.group === group.name)
   const others = data.people.filter((p) => p.group !== group.name)
-  const unlisted = group.members - members.length
+  const unlisted = Math.max(0, group.members - members.length)
 
   const add = (code) => {
     const person = others.find((p) => p.code === code)
     const from = person.group ? ` Salió de ${person.group}.` : ''
-    save(changeGroup(data, person, group.name), `${person.name} entró a ${group.name}.${from}`, true)
+    run(() => changeGroup(person, group.id), `${person.name} entró a ${group.name}.${from}`)
   }
 
   return (
@@ -65,11 +66,13 @@ function GroupDetail({ group, data, save }) {
       <h3>Reto</h3>
       {group.challenge ? (
         <ul className="ges-progress">
-          <Progress name={group.challenge} value={group.kg} goal={challengeGoals[group.challenge]} />
+          <Progress name={group.challenge} value={group.kg} goal={challengeGoals[group.challenge] ?? group.kg} />
         </ul>
+      ) : !group.offers.length ? (
+        <p className="com-help">No hay retos abiertos para este grupo por ahora.</p>
       ) : (
         <ul className="aco-offers">
-          {Object.entries(challengeGoals).map(([name, goal]) => (
+          {group.offers.map((name) => [name, challengeGoals[name]]).map(([name, goal]) => (
             <li key={name}>
               <span>
                 <b>{name}</b>
@@ -79,7 +82,7 @@ function GroupDetail({ group, data, save }) {
                 type="button"
                 className="ges-btn"
                 aria-label={`Inscribir en ${name}`}
-                onClick={() => save(joinChallenge(data, group.name, name), `${group.name} quedó en el reto ${name}.`, true)}
+                onClick={() => run(() => joinChallenge(group, challengeIds[name]), `${group.name} quedó en el reto ${name}.`)}
               >
                 Inscribir
               </button>
@@ -109,7 +112,7 @@ function GroupDetail({ group, data, save }) {
               type="button"
               className="com-link"
               aria-label={`Quitar a ${p.name}`}
-              onClick={() => save(changeGroup(data, p, ''), `${p.name} salió de ${group.name}.`, true)}
+              onClick={() => run(() => changeGroup(p, null), `${p.name} salió de ${group.name}.`)}
             >
               Quitar
             </button>
@@ -118,24 +121,24 @@ function GroupDetail({ group, data, save }) {
       </ul>
       {unlisted > 0 && (
         <p className="com-help">
-          {members.length ? 'Y' : 'Tiene'} {unlisted} {members.length ? 'más' : 'miembros'} que no están en esta lista de ejemplo.
+          {members.length ? 'Y' : 'Tiene'} {unlisted} {members.length ? 'más' : 'miembros'} registrados en otro acopio.
         </p>
       )}
     </section>
   )
 }
 
-export default function Grupos({ data, save, draft, setDraft }) {
-  const [selected, setSelected] = useState(data.groups[0].name)
+export default function Grupos({ data, run, draft, setDraft }) {
+  const [selected, setSelected] = useState(data.groups[0]?.name)
   const group = data.groups.find((g) => g.name === selected) ?? data.groups[0]
 
-  const create = (name) => {
+  const create = async (name) => {
     const zone = draft.zone === noZone ? '' : draft.zone
-    save(
-      { ...data, groups: [...data.groups, { name, type: draft.type, zone, members: 0, challenge: '', kg: 0 }] },
+    const ok = await run(
+      () => createGroup({ name, type: draft.type, zone }),
       `Grupo ${name} creado. Ya puedes agregar personas.`,
-      true,
     )
+    if (!ok) return
     setSelected(name)
     setDraft(undefined)
   }
@@ -167,7 +170,7 @@ export default function Grupos({ data, save, draft, setDraft }) {
                   </small>
                 </span>
                 <span className={`com-status ${g.challenge ? 'com-status--limpio' : ''}`}>
-                  {g.challenge ? `${g.challenge}, ${Math.round((g.kg / challengeGoals[g.challenge]) * 100)} %` : 'Sin reto'}
+                  {g.challenge ? `${g.challenge}, ${Math.round((g.kg / (challengeGoals[g.challenge] || g.kg || 1)) * 100)} %` : 'Sin reto'}
                 </span>
               </button>
             </li>
@@ -178,8 +181,12 @@ export default function Grupos({ data, save, draft, setDraft }) {
 
       {draft ? (
         <NewGroup data={data} form={draft} setForm={setDraft} onCancel={() => setDraft(undefined)} onSave={create} />
+      ) : group ? (
+        <GroupDetail group={group} data={data} run={run} />
       ) : (
-        <GroupDetail group={group} data={data} save={save} />
+        <section className="com-card">
+          <p className="com-help">Todavía no hay grupos. Crea el primero.</p>
+        </section>
       )}
     </div>
   )

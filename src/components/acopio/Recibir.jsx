@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { materials } from '../../data/admin'
-import { benefitGoals, challengeGoals, findDestination, origins, receive, settle } from '../../data/acopio'
+import { benefitGoals, benefitIds, challengeGoals, findDestination, origins, settle } from '../../data/acopio'
+import { receiveBag } from '../../data/acopioApi'
 import { kilos, pesos } from '../../data/formato'
 import Icon from '../panel/Icon'
 import { Choice, Facts, Options, PhotoField, Progress } from '../panel/Piezas'
@@ -59,7 +60,7 @@ function Line({ line, number, onChange, onRemove }) {
   )
 }
 
-export default function Recibir({ data, save, draft, setDraft }) {
+export default function Recibir({ data, run, draft, setDraft }) {
   const form = { ...empty, ...draft }
   const { step, origin, grade, lines, benefits } = form
   const [photoError, setPhotoError] = useState('')
@@ -81,20 +82,24 @@ export default function Recibir({ data, save, draft, setDraft }) {
   const next = () => {
     if (step === 0 && !origin) {
       // Se propone el origen según el destino con el que salió
-      const { origin: name } = findDestination(zone)
+      // Si salió hacia un punto limpio que ya no está en la lista, viene de un hotel o comercio
+      const name = findDestination(zone)?.origin ?? 'Hotel'
       return set({ step: 1, origin: name, grade: origins.find((o) => o.name === name).grade })
     }
     if (step === 1 && !lines.length) return set({ step: 2, lines: [newLine(materials[0])] })
     set({ step: step + 1 })
   }
 
-  const finish = () => {
-    save(
-      receive(data, person, form, bill),
-      bill.total ? `Pagaste ${pesos(bill.total)} a ${person.name}.` : `Saco ${form.bag} devuelto, sin pago.`,
-      true,
+  const finish = async () => {
+    const name = person.name
+    const ok = await run(
+      () => receiveBag({ ...form, grade: grade || 'B', lines: weighed }, benefits.map((b) => benefitIds[b])),
+      (receipt) =>
+        receipt.total_pagado
+          ? `Pagaste ${pesos(receipt.total_pagado)} a ${name}.${receipt.retos_cumplidos.length ? ` ¡Su grupo cumplió el reto ${receipt.retos_cumplidos.join(', ')}!` : ''}`
+          : `Saco ${form.bag} devuelto, sin pago.`,
     )
-    setDraft(undefined)
+    if (ok) setDraft(undefined)
   }
 
   const ready = [person, origin, weighed.length > 0 && weighed.every((l) => l.kg > 0), true][step]
@@ -282,7 +287,7 @@ export default function Recibir({ data, save, draft, setDraft }) {
                       <Progress
                         name={`Reto ${group.challenge}`}
                         value={group.kg + bill.kg}
-                        goal={challengeGoals[group.challenge]}
+                        goal={challengeGoals[group.challenge] ?? group.kg + bill.kg}
                         detail={`Con su grupo, ${group.name}`}
                       />
                     )}

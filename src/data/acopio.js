@@ -4,8 +4,21 @@ import { timeNow } from './formato'
 
 // Datos de ejemplo del centro de acopio y los cambios que hace cada pantalla. No son cifras reales.
 
-export const { prices } = admin
-const zoneBonus = Number(prices.bonus)
+// Catálogos del acopio. Llegan del servidor al cargar el panel (setCatalog); las pantallas los leen de aquí.
+export let prices = admin.prices
+export let zones = []
+export let cleanPoints = []
+export let destinations = []
+// Kilos que necesita una persona para ganar cada beneficio, y la meta de cada reto
+export let benefitGoals = {}
+export let benefitIds = {}
+export let challengeGoals = {}
+export let challengeIds = {}
+let minBonusLevel = 4
+
+export function setCatalog(catalog) {
+  ;({ prices, zones, cleanPoints, destinations, benefitGoals, benefitIds, challengeGoals, challengeIds, minBonusLevel } = catalog)
+}
 
 // El origen define el grado: hoteles y comercios entregan limpio
 export const origins = [
@@ -16,32 +29,7 @@ export const origins = [
   { name: 'Comercio', grade: 'A' },
 ]
 
-const originByType = { Playa: 'Playa', Caño: 'Caño o canal', Barrio: 'Zona turística', Muelle: 'Zona turística' }
-
-// Comercios con material limpio listo para recoger
-export const cleanPoints = [
-  { name: 'Hotel Bahía Real', kg: 240, type: 'PET', grade: 'A', origin: 'Hotel' },
-  { name: 'Comercial La Marina', kg: 180, type: 'HDPE', grade: 'A', origin: 'Comercio' },
-]
-
-export const zones = admin.zones
-
-export const destinations = [
-  ...zones.map((z) => ({
-    name: z.name,
-    level: z.level,
-    origin: originByType[z.type],
-    detail: `Nivel ${z.level}, ${levels[z.level - 1].label.toLowerCase()}`,
-  })),
-  ...cleanPoints.map((p) => ({ name: p.name, level: null, origin: p.origin, detail: `Punto limpio, ${p.kg} kg` })),
-]
-
 export const findDestination = (name) => destinations.find((d) => d.name === name)
-
-// Kilos que necesita una persona para ganar cada beneficio
-export const benefitGoals = { 'Mercado básico': 20, 'Kit de ropa': 25 }
-
-export const challengeGoals = { 'Costa limpia': 1000, 'Cartagena circular': 1200 }
 
 export const groupTypes = ['Asociación', 'Cuadrilla', 'Comunidad']
 
@@ -157,13 +145,14 @@ export function settle({ lines, grade }, zone) {
   const accepted = lines
     .filter((l) => l.ok)
     .map((l) => {
-      const price = Number(prices[l.type][grade.toLowerCase()])
-      return { ...l, price, subtotal: price * l.kg }
+      const price = Number(prices[l.type]?.[grade.toLowerCase()] ?? 0)
+      return { ...l, price, subtotal: Math.round(price * l.kg) }
     })
   const kg = round(accepted.reduce((sum, l) => sum + l.kg, 0))
   const rejected = round(lines.reduce((sum, l) => sum + l.kg, 0) - kg)
-  const high = findDestination(zone)?.level >= 4
-  const bonus = high ? zoneBonus * kg : 0
+  const zoneBonus = Number(prices.bonus)
+  const high = findDestination(zone)?.level >= minBonusLevel
+  const bonus = high ? Math.round(zoneBonus * kg) : 0
   return { accepted, kg, rejected, high, bonus, zoneBonus, total: accepted.reduce((sum, l) => sum + l.subtotal, bonus) }
 }
 
