@@ -54,6 +54,18 @@ export async function sendReport({ file, zone, level, waste, reference }) {
   return toReport(await api('/reportes', { method: 'POST', body: form }))
 }
 
+// Mi zona: { lat, lng } del GPS, { lugar } elegido en la lista, o nada (barrio de registro)
+export function loadZoneSummary({ lat, lng, lugar } = {}) {
+  const params = new URLSearchParams()
+  if (lugar) params.set('lugar', lugar)
+  else if (lat != null && lng != null) {
+    params.set('lat', lat)
+    params.set('lng', lng)
+  }
+  const query = params.toString()
+  return api(`/lugares/mi-zona${query ? `?${query}` : ''}`)
+}
+
 // ---- Admin: zonas, pendientes y vuelos ----------------------------------------
 
 function toPending(r) {

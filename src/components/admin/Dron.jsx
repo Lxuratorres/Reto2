@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { levels } from '../../data/comunidad'
 import { loadTerritory, sendFlight } from '../../data/territorioApi'
+import { esFoto, prepararFoto } from '../../utils/foto'
 import Icon from '../panel/Icon'
 import { LevelDot } from '../panel/Piezas'
 
@@ -16,18 +17,18 @@ export default function Dron({ data, save }) {
 
   const missing = [!photos.length && 'las imágenes', !zone && 'la zona', !level && 'el nivel'].filter(Boolean)
 
-  const onFiles = (e) => {
+  const onFiles = async (e) => {
     const files = [...e.target.files]
     e.target.value = ''
-    const images = files.filter((f) => f.type.startsWith('image/'))
+    const images = files.filter(esFoto)
     setError(images.length < files.length ? 'Solo se pueden cargar imágenes.' : '')
-    setPhotos((list) => [...list, ...images.map((file) => ({ url: URL.createObjectURL(file), file }))])
+    const ready = await Promise.all(images.map(prepararFoto)) // achica cada imagen antes de subirla
+    setPhotos((list) => [...list, ...ready.map(({ file, preview }) => ({ url: preview, file }))])
   }
 
-  const remove = (url, broken) => {
-    URL.revokeObjectURL(url)
-    setPhotos((list) => list.filter((p) => p.url !== url))
-    if (broken) setError('No pudimos abrir una de las imágenes. Prueba con JPG o PNG.')
+  const remove = (index) => {
+    if (photos[index].url) URL.revokeObjectURL(photos[index].url)
+    setPhotos((list) => list.filter((_, i) => i !== index))
   }
 
   const onSubmit = async (e) => {
@@ -39,7 +40,7 @@ export default function Dron({ data, save }) {
       const zoneId = data.zones.find((z) => z.name === zone).id
       const flight = await sendFlight({ zoneId, level, files: photos.map((p) => p.file) })
       save({ ...data, ...(await loadTerritory()) }, `Vuelo ${flight.codigo} guardado. Ya está en Reportes pendientes.`)
-      photos.forEach((p) => URL.revokeObjectURL(p.url))
+      photos.forEach((p) => p.url && URL.revokeObjectURL(p.url))
       setPhotos([])
       setZone('')
       setLevel(0)
@@ -70,9 +71,9 @@ export default function Dron({ data, save }) {
         {photos.length > 0 && (
           <ul className="ges-thumbs">
             {photos.map(({ url }, i) => (
-              <li key={url}>
-                <img src={url} alt={`Imagen ${i + 1}`} onError={() => remove(url, true)} />
-                <button type="button" aria-label={`Quitar la imagen ${i + 1}`} onClick={() => remove(url)}>
+              <li key={url || i}>
+                {url ? <img src={url} alt={`Imagen ${i + 1}`} /> : <span>Imagen {i + 1}</span>}
+                <button type="button" aria-label={`Quitar la imagen ${i + 1}`} onClick={() => remove(i)}>
                   <Icon name="close" size={14} />
                 </button>
               </li>

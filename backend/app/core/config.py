@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     supabase_url: str | None = None
     supabase_service_key: str | None = None
     supabase_bucket: str = "heroica-verde"
-    foto_max_mb: int = 5
+    foto_max_mb: int = 10
 
     @property
     def lista_cors(self) -> list[str]:

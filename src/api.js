@@ -22,6 +22,8 @@ function readMessage(body) {
 
 // Uso: await api('/auth/login', { method: 'POST', body: { usuario, password } })
 // Si body es FormData (fotos), se envía tal cual.
+const ESPERA_MS = 90000 // 90 s: alcanza para subir fotos con señal lenta
+
 export async function api(path, { method = 'GET', body } = {}) {
   const headers = { 'X-Tunnel-Skip-AntiPhishing-Page': 'true' } // evita la página de aviso del túnel de VS Code
   const token = getToken()
@@ -30,14 +32,24 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (body && !isForm) headers['Content-Type'] = 'application/json'
 
   let response
+  const control = new AbortController()
+  const reloj = setTimeout(() => control.abort(), ESPERA_MS)
   try {
     response = await fetch(`${API_URL}/api/v1${path}`, {
       method,
       headers,
       body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+      signal: control.signal,
     })
-  } catch {
-    throw new ApiError(0, 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.')
+  } catch (error) {
+    throw new ApiError(
+      0,
+      error.name === 'AbortError'
+        ? 'El servidor tardó demasiado en responder. Revisa tu conexión e intenta de nuevo.'
+        : 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.',
+    )
+  } finally {
+    clearTimeout(reloj)
   }
 
   const data = response.status === 204 ? null : await response.json().catch(() => null)

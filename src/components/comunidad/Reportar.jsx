@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { levels, myZone, nearestZone, wasteTypes, zoneNames } from '../../data/comunidad'
+import { levels, nearestZone, wasteTypes, zoneNames } from '../../data/comunidad'
 import Icon from '../panel/Icon'
 import { Kpi, LevelDot, Title } from '../panel/Piezas'
 import ZoneMap from '../panel/ZoneMap'
+import { esFoto, prepararFoto } from '../../utils/foto'
 import { ago, CleanProgress, ContributionKpis, NextBenefit, Status } from './Piezas'
 
 function Step({ n, title, done, action, children }) {
@@ -24,33 +25,35 @@ function Step({ n, title, done, action, children }) {
 
 const joinList = (list) => new Intl.ListFormat('es', { type: 'conjunction' }).format(list)
 
-export default function Reportar({ draft, setDraft, onSend, reports }) {
+export default function Reportar({ draft, setDraft, onSend, reports, myZone }) {
   const [photoError, setPhotoError] = useState('')
   const [gps, setGps] = useState({ loading: false, message: '' })
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
-  const { photo, zone, fromGps, level, waste, reference } = draft
+  const { photo, file, zone, fromGps, level, waste, reference } = draft
+  const [preparing, setPreparing] = useState(false)
   const update = (changes) => setDraft((d) => ({ ...d, ...changes }))
 
-  const missing = [!photo && 'la foto', !zone && 'el lugar', !level && 'el nivel'].filter(Boolean)
+  const missing = [!file && 'la foto', !zone && 'el lugar', !level && 'el nivel'].filter(Boolean)
 
-  const onPhoto = (e) => {
-    const file = e.target.files[0]
+  const onPhoto = async (e) => {
+    const chosen = e.target.files[0]
     e.target.value = ''
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
+    if (!chosen) return
+    if (!esFoto(chosen)) {
       setPhotoError('Ese archivo no es una foto. Elige una imagen.')
       return
     }
     setPhotoError('')
+    setPreparing(true)
+    const ready = await prepararFoto(chosen) // achica la foto para que suba rápido
+    setPreparing(false)
     if (photo) URL.revokeObjectURL(photo)
-    update({ photo: URL.createObjectURL(file), file })
+    update({ photo: ready.preview, file: ready.file })
   }
 
-  const onPhotoBroken = () => {
-    update({ photo: '', file: null })
-    setPhotoError('No pudimos abrir esa foto. Prueba con una JPG o PNG.')
-  }
+  // Si la vista previa no abre, la foto igual se puede enviar
+  const onPhotoBroken = () => update({ photo: '' })
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -93,23 +96,34 @@ export default function Reportar({ draft, setDraft, onSend, reports }) {
 
       <form className="com-report" onSubmit={onSubmit}>
         <div className="com-steps">
-          <Step n={1} title="Toma la foto" done={Boolean(photo)}>
+          <Step n={1} title="Toma la foto" done={Boolean(file)}>
+            {/* capture abre la cámara del celular; en computador abre el selector de archivos */}
             <label className={`com-photo ${photo ? 'com-photo--ready' : ''}`}>
-              <input type="file" accept="image/*" onChange={onPhoto} className="visually-hidden" />
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={onPhoto}
+                className="visually-hidden"
+              />
               {photo ? (
                 <>
                   <img src={photo} alt="Foto que vas a enviar" onError={onPhotoBroken} />
-                  <span className="com-photo-change">Cambiar foto</span>
+                  <span className="com-photo-change">Tomar otra foto</span>
                 </>
               ) : (
                 <>
                   <i>
-                    <Icon name="camera" size={24} />
+                    <Icon name={file ? 'check' : 'camera'} size={24} />
                   </i>
-                  <b>Toma una foto</b>
-                  <span>O súbela desde tu galería</span>
+                  <b>{preparing ? 'Preparando la foto…' : file ? 'Foto lista' : 'Toma una foto'}</b>
+                  <span>{file ? 'Tu navegador no puede mostrarla, pero se enviará' : 'Se abre la cámara'}</span>
                 </>
               )}
+            </label>
+            <label className="com-link com-photo-gallery">
+              <input type="file" accept="image/*" onChange={onPhoto} className="visually-hidden" />
+              O elige una de tu galería
             </label>
             <p className={photoError ? 'com-error' : 'com-help'} role="status">
               {photoError || 'Que se vea el punto completo, sin personas ni placas.'}
@@ -218,26 +232,30 @@ export default function Reportar({ draft, setDraft, onSend, reports }) {
       <div className="com-mobile-summary">
         <h2>Tu aporte</h2>
         <ContributionKpis reports={reports}>
-          <Kpi value={myZone.response} name="tiempo de respuesta" detail="promedio en tu zona" />
+          {myZone?.respuesta_dias != null && (
+            <Kpi value={`${myZone.respuesta_dias} días`} name="tiempo de respuesta" detail="promedio en tu zona" />
+          )}
         </ContributionKpis>
         <a href="#comunidad/beneficios">
           <NextBenefit reports={reports} />
         </a>
-        <section className="com-card com-zone-card">
-          <h2>Así va {myZone.name}</h2>
-          <ul>
-            <li>
-              <strong>{myZone.active}</strong>puntos activos
-            </li>
-            <li>
-              <strong>{myZone.neighbors}</strong>vecinos reportando
-            </li>
-            <li>
-              <strong>{myZone.average}</strong>nivel promedio
-            </li>
-          </ul>
-          <CleanProgress />
-        </section>
+        {myZone && (
+          <section className="com-card com-zone-card">
+            <h2>Así va {myZone.nombre}</h2>
+            <ul>
+              <li>
+                <strong>{myZone.activos}</strong>puntos activos
+              </li>
+              <li>
+                <strong>{myZone.vecinos}</strong>vecinos reportando
+              </li>
+              <li>
+                <strong>{myZone.nivel_promedio ?? '—'}</strong>nivel promedio
+              </li>
+            </ul>
+            <CleanProgress cleaned={myZone.limpios} total={myZone.total} />
+          </section>
+        )}
         <section className="com-card">
           <div className="com-step-head">
             <h2>Tus últimos reportes</h2>
@@ -259,7 +277,6 @@ export default function Reportar({ draft, setDraft, onSend, reports }) {
             ))}
           </ul>
         </section>
-        <p className="com-note">Cifras de ejemplo</p>
       </div>
     </>
   )

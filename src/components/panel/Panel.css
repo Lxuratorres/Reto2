@@ -231,6 +231,17 @@
   text-decoration: underline;
 }
 
+.com-photo-gallery {
+  display: inline-block;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.com-photo-gallery:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .com-help,
 .com-error {
   font-size: 0.82rem;
@@ -1298,4 +1309,14 @@
     flex: 1;
     min-height: 0;
   }
+}
+
+/* Mi zona: GPS y lista para cambiar de lugar */
+.com-zone-picker {
+  margin-bottom: 16px;
+}
+
+.com-zone-picker > .com-link {
+  justify-self: start;
+  align-self: flex-start;
 }

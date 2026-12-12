@@ -129,6 +129,7 @@ Hecho y probado (26 pruebas):
 | Mapa público / Cartelera | `GET /api/v1/zonas`, `GET /api/v1/zonas/{id}` |
 | Comunidad · Reportar | `POST /api/v1/reportes` (multipart con foto) |
 | Comunidad · Mis reportes | `GET /api/v1/reportes/mios` |
+| Comunidad · Mi zona | `GET /api/v1/lugares/mi-zona` (GPS, lugar elegido o barrio de registro) |
 | Admin · Reportes pendientes | `GET /admin/reportes/pendientes`, `POST /admin/reportes/{id}/validar`, `POST /admin/reportes/{id}/rechazar`, `GET /admin/reportes/conteo` |
 | Admin · Imágenes de dron | `GET` / `POST /admin/vuelos` (multipart con varias fotos; crea un reporte pendiente de fuente dron) |
 | Admin · Zonas | `POST /api/v1/zonas`, `PATCH /api/v1/zonas/{id}` |

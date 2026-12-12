@@ -15,7 +15,33 @@ from fastapi import HTTPException, UploadFile, status
 
 from app.core.config import get_settings
 
-TIPOS_PERMITIDOS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic"}
+# Formatos de cámara de Android, iPhone y de capturas de pantalla
+TIPOS_PERMITIDOS = {
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/pjpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/heic": "heic",
+    "image/heif": "heif",
+    "image/avif": "avif",
+    "image/gif": "gif",
+}
+EXTENSIONES = {"jpg": "jpg", "jpeg": "jpg", "png": "png", "webp": "webp", "heic": "heic", "heif": "heif",
+               "avif": "avif", "gif": "gif"}
+FIRMAS = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"GIF8": "gif", b"RIFF": "webp"}
+
+
+def _extension(archivo: UploadFile, contenido: bytes) -> str | None:
+    """Tipo de la foto. Algunos celulares no mandan el tipo: se mira el nombre y los primeros bytes."""
+    if archivo.content_type in TIPOS_PERMITIDOS:
+        return TIPOS_PERMITIDOS[archivo.content_type]
+    nombre = (archivo.filename or "").rsplit(".", 1)
+    if len(nombre) == 2 and nombre[1].lower() in EXTENSIONES:
+        return EXTENSIONES[nombre[1].lower()]
+    if contenido[4:12] in (b"ftypheic", b"ftypheix", b"ftypmif1", b"ftypavif"):
+        return "heic"
+    return next((ext for firma, ext in FIRMAS.items() if contenido.startswith(firma)), None)
 
 
 def _ruta_nueva(carpeta: str, extension: str) -> str:
@@ -25,10 +51,10 @@ def _ruta_nueva(carpeta: str, extension: str) -> str:
 
 async def guardar_foto(archivo: UploadFile, carpeta: str) -> str:
     s = get_settings()
-    extension = TIPOS_PERMITIDOS.get(archivo.content_type or "")
-    if extension is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "La foto debe ser JPG, PNG, WEBP o HEIC.")
     contenido = await archivo.read()
+    extension = _extension(archivo, contenido)
+    if extension is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Ese archivo no es una foto. Elige una imagen.")
     if len(contenido) > s.foto_max_mb * 1024 * 1024:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, f"La foto supera {s.foto_max_mb} MB.")
     if not contenido:

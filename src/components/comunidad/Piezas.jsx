@@ -1,4 +1,4 @@
-import { benefitGoal, myZone, statuses, summary } from '../../data/comunidad'
+import { benefitGoal, statuses, summary } from '../../data/comunidad'
 import { Kpi } from '../panel/Piezas'
 
 // Piezas que se repiten en varias pantallas de comunidad
@@ -38,8 +38,9 @@ export function NextBenefit({ reports }) {
   )
 }
 
-export function CleanProgress() {
-  const percent = Math.round((myZone.cleaned / myZone.total) * 100)
+// cleaned de total reportes del mes ya quedaron limpios
+export function CleanProgress({ cleaned = 0, total = 0 }) {
+  const percent = total ? Math.round((cleaned / total) * 100) : 0
   return (
     <div className="com-progress">
       <p>

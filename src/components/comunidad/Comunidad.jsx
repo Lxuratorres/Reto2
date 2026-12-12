@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadMyReports, sendReport } from '../../data/territorioApi'
+import { loadMyReports, loadZoneSummary, sendReport } from '../../data/territorioApi'
 import Panel from '../panel/Panel'
 import Beneficios from './Beneficios'
 import MisReportes from './MisReportes'
@@ -23,11 +23,25 @@ export default function Comunidad({ view }) {
   const [reports, setReports] = useState([])
   const [loadError, setLoadError] = useState('')
   const [justSent, setJustSent] = useState(false)
+  // Resumen de la zona de la persona (Mi zona y el resumen del celular)
+  const [zone, setZone] = useState(null)
+  const [zoneState, setZoneState] = useState({ loading: false, error: '' })
+
+  const loadZone = async (options) => {
+    setZoneState({ loading: true, error: '' })
+    try {
+      setZone(await loadZoneSummary(options))
+      setZoneState({ loading: false, error: '' })
+    } catch (error) {
+      setZoneState({ loading: false, error: error.message })
+    }
+  }
 
   useEffect(() => {
     loadMyReports()
       .then(setReports)
       .catch((error) => setLoadError(error.message))
+    loadZone() // primero con el barrio de registro; Mi zona luego usa el GPS
   }, [])
 
   useEffect(() => {
@@ -59,10 +73,12 @@ export default function Comunidad({ view }) {
         </p>
       )}
       {current === 'reportar' && (
-        <Reportar draft={draft} setDraft={setDraft} onSend={send} reports={reports} />
+        <Reportar draft={draft} setDraft={setDraft} onSend={send} reports={reports} myZone={zone} />
       )}
       {current === 'reportes' && <MisReportes reports={reports} justSent={justSent} />}
-      {current === 'zona' && <MiZona />}
+      {current === 'zona' && (
+        <MiZona zone={zone} loading={zoneState.loading} error={zoneState.error} onLoad={loadZone} />
+      )}
       {current === 'beneficios' && <Beneficios reports={reports} />}
     </Panel>
   )
