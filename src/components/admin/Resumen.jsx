@@ -85,7 +85,6 @@ export default function Resumen({ data }) {
           </ul>
         </section>
       </div>
-      <p className="com-note">Cifras de ejemplo</p>
     </>
   )
 }

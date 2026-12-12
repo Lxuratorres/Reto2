@@ -256,7 +256,7 @@ export default function MapSection() {
 
           <div className="map-card-foot">
             <div>
-              <small>Mapa ilustrativo · Datos de ejemplo</small>
+              <small>Mapa ilustrativo</small>
               <button type="button" onClick={toggleFullscreen}>
                 Ver mapa completo ↗
               </button>
