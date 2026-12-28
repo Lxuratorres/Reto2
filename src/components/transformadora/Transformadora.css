@@ -1,0 +1,177 @@
+/* Panel de empresa transformadora. Parte de panel/Panel.css (com-) y panel/Gestion.css (ges-) */
+
+/* Dos campos lado a lado, o uno debajo del otro si no caben */
+.tra-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.com .tra-pair input {
+  min-width: 0;
+}
+
+/* ---------- Lotes ---------- */
+
+.tra-lots {
+  display: grid;
+  gap: 12px;
+}
+
+.tra-lots li {
+  display: flex;
+  flex-direction: column;
+}
+
+.tra-lots strong {
+  padding: 4px 0 12px;
+  font-family: var(--font-poppins);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--green);
+}
+
+.tra-lots .ges-btn {
+  margin-top: auto;
+}
+
+.tra-lots .ges-facts {
+  padding-bottom: 14px;
+}
+
+.tra-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* ---------- Hacer pedido ---------- */
+
+.com .tra-use {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.tra-use b {
+  display: block;
+}
+
+/* ---------- Mis compras ---------- */
+
+.tra-orders,
+.tra-detail,
+.tra-reception {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tra-track li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* Línea que une los pasos */
+.tra-track li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: var(--line);
+}
+
+.tra-track .com-num {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+}
+
+.tra-track p {
+  padding-top: 2px;
+}
+
+.tra-track b {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.tra-track .next {
+  color: var(--ink-soft);
+}
+
+.tra-track .next .com-num {
+  background: var(--line);
+}
+
+.tra-track .next b {
+  font-weight: 500;
+}
+
+.tra-reception {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--page);
+}
+
+.com .tra-reception h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (min-width: 700px) {
+  .tra-lots {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .tra-grades .ges-choice {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Computador ---------- */
+
+@media (min-width: 1200px) {
+  .tra-lots {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .tra-order {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .tra-orders {
+    min-height: 0;
+  }
+
+  .ges-columns > .tra-orders {
+    overflow: hidden;
+  }
+
+  .tra-orders .ges-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .tra-track li {
+    padding-bottom: 6px;
+  }
+}

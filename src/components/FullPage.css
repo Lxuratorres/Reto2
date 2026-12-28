@@ -1,6 +1,7 @@
-/* La ventana no hace scroll: cada pantalla ocupa el viewport completo */
-html,
-body {
+/* En la landing la ventana no hace scroll: cada pantalla ocupa el viewport.
+   Los paneles y el acceso sí se desplazan, por eso se limita con :has() */
+html:has(.fullpage),
+body:has(.fullpage) {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;

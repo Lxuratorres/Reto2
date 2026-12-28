@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/coconat": "^6.0.0",
     "framer-motion": "^15.0.2",
+    "leaflet": "^1.9.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.188.0"

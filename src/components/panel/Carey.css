@@ -1,0 +1,230 @@
+/* Carey: botón flotante y ventana de conversación */
+
+.com .carey-open {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 4px 4px;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--dark);
+  font: 600 0.85rem var(--font-sans);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  cursor: pointer;
+}
+
+.carey-open img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.carey {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(620px, calc(100dvh - 24px));
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--dark);
+  font-family: var(--font-sans);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
+}
+
+.carey header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--green);
+  color: var(--white);
+}
+
+.carey header img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--white);
+  object-fit: cover;
+}
+
+.carey header div {
+  flex: 1;
+  display: grid;
+}
+
+.carey header small {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+
+.com .carey header button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+  color: inherit;
+  cursor: pointer;
+}
+
+.carey-chat {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 120px;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--cream);
+}
+
+.carey-answer {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-left: 5px solid var(--green);
+  border-radius: 14px;
+  background: var(--white);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.carey-answer--alerta {
+  border-left-color: #a8322d;
+}
+
+.carey-answer--exito {
+  border-left-color: var(--green);
+}
+
+.carey-answer--datos {
+  border-left-color: var(--yellow);
+}
+
+.carey-answer h3 {
+  font: 600 1rem var(--font-display);
+}
+
+.carey-answer ul {
+  list-style: disc;
+  display: grid;
+  gap: 2px;
+  padding-left: 18px;
+  font-weight: 500;
+}
+
+.carey-tag {
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.carey-answer--alerta .carey-tag {
+  background: #f6d9d6;
+}
+
+.carey-answer--datos .carey-tag {
+  background: var(--yellow);
+}
+
+.carey-tip {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--cream);
+}
+
+.carey-question {
+  justify-self: end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 2px 14px;
+  background: var(--green);
+  color: var(--white);
+  font-size: 0.85rem;
+}
+
+.carey-wait,
+.carey-error {
+  font-size: 0.8rem;
+}
+
+.carey-error {
+  color: #a8322d;
+  font-weight: 500;
+}
+
+.carey-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+
+.com .carey .carey-ideas button {
+  padding: 6px 10px;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--dark);
+  font: 500 0.75rem var(--font-sans);
+  cursor: pointer;
+}
+
+.carey form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.carey form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #b9b9b3;
+  border-radius: 12px;
+  font: 400 0.9rem var(--font-sans);
+}
+
+.com .carey form button {
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+  color: var(--white);
+  font: 600 0.85rem var(--font-sans);
+  cursor: pointer;
+}
+
+.carey form button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (min-width: 1200px) {
+  .carey-open {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .carey {
+    right: 24px;
+    bottom: 24px;
+  }
+}

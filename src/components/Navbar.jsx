@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { startPages } from '../data/cuentas'
 import './Navbar.css'
 
 const links = [
@@ -6,23 +7,19 @@ const links = [
   { href: '#premios', label: 'Beneficios' },
   { href: '#mamonal', label: 'Empresas' },
   { href: '#como-funciona', label: 'Nosotros' },
-  { href: '#registro-reciclador', label: 'Únete como reciclador' },
+  { href: '#registro', label: 'Únete como reciclador' },
 ]
 
 // Apartados de fondo claro: ahí la barra usa letras oscuras
-const lightScreens = [
-  'mapa',
-  'premios',
-  'iniciar-sesion',
-  'registro',
-  'registro-reciclador',
-  'mi-cuenta',
-]
+const lightScreens = ['mapa', 'premios']
 
 export default function Navbar({ current = 'inicio', user = null }) {
   const [open, setOpen] = useState(false)
   // Posición de la pastilla que sigue al cursor
   const [pill, setPill] = useState({ x: 0, w: 0, on: false })
+
+  // Con sesión abierta, el botón lleva al panel de su rol
+  const panel = user && `#${startPages[user.role] ?? 'login'}`
 
   const closeMenu = () => setOpen(false)
   const movePill = (e) =>
@@ -72,15 +69,15 @@ export default function Navbar({ current = 'inicio', user = null }) {
 
       <div className="auth">
         {user ? (
-          <a className="register" href="#mi-cuenta" title="Mi cuenta">
-            <span className="visually-hidden">Mi cuenta: </span>
-            <span className="register-name">{user.nombre}</span>
+          <a className="register" href={panel} title="Ir a mi panel">
+            <span className="visually-hidden">Ir a mi panel: </span>
+            <span className="register-name">{user.name || 'Mi panel'}</span>
           </a>
         ) : (
           <>
             <a
               className="icon-link"
-              href="#iniciar-sesion"
+              href="#login"
               aria-label="Iniciar sesión"
               title="Iniciar sesión"
             >
@@ -122,12 +119,12 @@ export default function Navbar({ current = 'inicio', user = null }) {
           </a>
         ))}
         {user ? (
-          <a href="#mi-cuenta" className="mobile-register" onClick={closeMenu}>
-            Mi cuenta
+          <a href={panel} className="mobile-register" onClick={closeMenu}>
+            Ir a mi panel
           </a>
         ) : (
           <>
-            <a href="#iniciar-sesion" className="mobile-auth" onClick={closeMenu}>
+            <a href="#login" className="mobile-auth" onClick={closeMenu}>
               Iniciar sesión
             </a>
             <a href="#registro" className="mobile-register" onClick={closeMenu}>

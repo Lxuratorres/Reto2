@@ -6,11 +6,19 @@ import MamonalSection from './components/MamonalSection'
 import RewardsSection from './components/RewardsSection'
 import FooterNote from './components/FooterNote'
 import FullPage from './components/FullPage'
-import AccountPage from './components/AccountPage'
-import { useCallback, useEffect, useState } from 'react'
-import { salir, usuarioActual } from './data/cuentas'
+import Lote from './components/Lote'
+import Acopio from './components/acopio/Acopio'
+import Admin from './components/admin/Admin'
+import Alcaldia from './components/alcaldia/Alcaldia'
+import AuthPage from './components/AuthPage'
+import Comunidad from './components/comunidad/Comunidad'
+import Empresa from './components/empresa/Empresa'
+import Transformadora from './components/transformadora/Transformadora'
+import { getSession } from './components/panel/session'
+import { useEffect, useState } from 'react'
 import './App.css'
 
+// Recorrido principal: una pantalla por sección
 const screens = [
   { ids: ['inicio'], content: <Hero /> },
   { ids: ['como-funciona'], content: <VideoSection /> },
@@ -27,49 +35,47 @@ const screens = [
   },
 ]
 
-// Pantallas de cuenta: reemplazan a la landing mientras están abiertas
-const accountViews = ['iniciar-sesion', 'registro', 'registro-reciclador', 'mi-cuenta']
-const routeFromHash = () => window.location.hash.slice(1)
+// Pantallas aparte del recorrido principal: #login y #registro
+const authModes = ['login', 'registro']
 
-function resolveView(route, user) {
-  if (!accountViews.includes(route)) return null
-  if (user) return 'mi-cuenta'
-  return route === 'mi-cuenta' ? 'iniciar-sesion' : route
+// Vistas que piden haber pasado por el login. Ejemplos: #comunidad/reportar, #admin/pendientes
+const privatePages = ['comunidad', 'empresa', 'transformadora', 'alcaldia', 'acopio', 'admin']
+
+function readHash() {
+  const [page, view] = window.location.hash.slice(1).split('/')
+  if (privatePages.includes(page)) {
+    if (getSession()?.role === page) return { page, view }
+    window.history.replaceState(null, '', '#login')
+    return { page: 'login' }
+  }
+  if (page === 'lote') return { page, view } // historial público del QR de un lote
+  return { page: authModes.includes(page) ? page : 'inicio' }
 }
 
 export default function App() {
+  const [{ page, view }, setRoute] = useState(readHash)
   const [active, setActive] = useState(0)
-  const [route, setRoute] = useState(routeFromHash)
-  const [user, setUser] = useState(usuarioActual)
-  const view = resolveView(route, user)
 
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash())
+    const onHash = () => setRoute(readHash())
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Con sesión abierta, "registro" lleva a la cuenta; sin ella, la cuenta pide entrar
-  useEffect(() => {
-    if (view && view !== routeFromHash()) window.history.replaceState(null, '', `#${view}`)
-  }, [view, route])
-
-  const signOut = useCallback(() => {
-    salir()
-    setUser(null)
-    setRoute('inicio')
-    window.location.hash = 'inicio'
-  }, [])
+  if (page === 'comunidad') return <Comunidad view={view} />
+  if (page === 'empresa') return <Empresa view={view} />
+  if (page === 'transformadora') return <Transformadora view={view} />
+  if (page === 'alcaldia') return <Alcaldia view={view} />
+  if (page === 'acopio') return <Acopio view={view} />
+  if (page === 'admin') return <Admin view={view} />
+  if (page === 'lote') return <Lote code={view} />
+  if (page !== 'inicio') return <AuthPage key={page} mode={page} />
 
   return (
     <div className="app">
-      <Navbar current={view ?? screens[active].ids[0]} user={user} />
+      <Navbar current={screens[active].ids[0]} user={getSession()} />
       <main>
-        {view ? (
-          <AccountPage view={view} user={user} onUser={setUser} onSignOut={signOut} />
-        ) : (
-          <FullPage screens={screens} onChange={setActive} />
-        )}
+        <FullPage screens={screens} onChange={setActive} />
       </main>
     </div>
   )
