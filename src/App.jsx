@@ -2,11 +2,10 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import VideoSection from './components/VideoSection'
 import MapSection from './components/MapSection'
+import MamonalSection from './components/MamonalSection'
 import RewardsSection from './components/RewardsSection'
-import StepsSection from './components/StepsSection'
-import NewsSection from './components/NewsSection'
-import Footer from './components/Footer'
-import Landing from './components/Landing'
+import FooterNote from './components/FooterNote'
+import FullPage from './components/FullPage'
 import Lote from './components/Lote'
 import Acopio from './components/acopio/Acopio'
 import Admin from './components/admin/Admin'
@@ -18,6 +17,23 @@ import Transformadora from './components/transformadora/Transformadora'
 import { getSession } from './components/panel/session'
 import { useEffect, useState } from 'react'
 import './App.css'
+
+// Recorrido principal: una pantalla por sección
+const screens = [
+  { ids: ['inicio'], content: <Hero /> },
+  { ids: ['como-funciona'], content: <VideoSection /> },
+  { ids: ['mapa'], content: <MapSection /> },
+  { ids: ['mamonal'], content: <MamonalSection /> },
+  {
+    ids: ['premios'],
+    content: (
+      <>
+        <RewardsSection />
+        <FooterNote />
+      </>
+    ),
+  },
+]
 
 // Pantallas aparte del recorrido principal: #login y #registro
 const authModes = ['login', 'registro']
@@ -38,6 +54,7 @@ function readHash() {
 
 export default function App() {
   const [{ page, view }, setRoute] = useState(readHash)
+  const [active, setActive] = useState(0)
 
   useEffect(() => {
     const onHash = () => setRoute(readHash())
@@ -56,19 +73,9 @@ export default function App() {
 
   return (
     <div className="app">
-      <Navbar />
+      <Navbar current={screens[active].ids[0]} user={getSession()} />
       <main>
-        <Landing>
-          <Hero />
-          <VideoSection />
-          <MapSection />
-          <RewardsSection />
-          <StepsSection />
-          <div className="closing">
-            <NewsSection />
-            <Footer />
-          </div>
-        </Landing>
+        <FullPage screens={screens} onChange={setActive} />
       </main>
     </div>
   )

@@ -3,21 +3,21 @@ import './RewardsSection.css'
 const rewards = [
   {
     img: '/premio-bici.webp',
-    alt: 'Bicicleta urbana verde',
+    alt: 'Bicicleta amarilla apoyada en una casa de ladrillo',
     tag: 'Para moverte',
     title: 'Una nueva ruta',
     desc: 'Una bicicleta para recorrer tu ciudad de una manera más sostenible.',
   },
   {
     img: '/premio-mercado.webp',
-    alt: 'Canasta de mercado con frutas y verduras',
+    alt: 'Canasta de mimbre con tomates, zanahoria y hierbas frescas',
     tag: 'Para compartir',
     title: 'Un mercado para casa',
     desc: 'Productos frescos para disfrutar en familia y apoyar lo local.',
   },
   {
     img: '/premio-huerto.webp',
-    alt: 'Huerto pequeño de hierbas en una jardinera',
+    alt: 'Jardinera de madera llena de plantas en un patio',
     tag: 'Para cultivar',
     title: 'Un huerto en casa',
     desc: 'Un pequeño espacio verde que crece contigo, todos los días.',
