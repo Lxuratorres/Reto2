@@ -4,14 +4,15 @@ export default function FooterNote() {
   return (
     <footer className="footer-note">
       <p>
-        Las cifras y el mapa son ilustrativos. Imágenes creadas para esta
-        propuesta visual.
+        Las cifras del mapa provienen de las fuentes citadas. Fotos de los
+        premios: Unsplash. Las demás imágenes son ilustrativas.
       </p>
       <p className="footer-brand">
-        <span className="brand-mark" aria-hidden="true">
-          ♻
-        </span>
+        <img src="/logo-heroica-verde.webp" alt="" width="28" height="28" />
         Heroica Verde · Cartagena
+      </p>
+      <p className="footer-rights">
+        © 2026 <strong>CODNOVA</strong>. Todos los derechos reservados.
       </p>
     </footer>
   )

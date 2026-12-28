@@ -18,7 +18,6 @@ export default function VideoSection() {
           <span aria-hidden="true">↓</span>
         </a>
       </div>
-      <div className="video-label">Video de demostración · Heroica Verde</div>
     </section>
   )
 }

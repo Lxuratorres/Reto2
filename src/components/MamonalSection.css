@@ -1,0 +1,156 @@
+.mamonal {
+  padding: 116px 4% 48px;
+  background: #202722;
+  color: var(--cream);
+}
+
+.mamonal-heading {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 32px 64px;
+  max-width: 1500px;
+  margin: 0 auto 32px;
+}
+
+.mamonal-heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.7vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.mamonal-intro p {
+  max-width: 68ch;
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgb(254 247 230 / 0.8);
+}
+
+.mamonal-intro .mamonal-motto {
+  margin: 14px 0 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--yellow);
+}
+
+/* Panorámico 16:9; en pantallas bajas se limita para que quepa entero */
+.mamonal-film {
+  display: block;
+  width: min(100%, 1500px, calc((100vh - 130px) * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border-radius: 24px;
+  background: #3a3f38;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.mamonal-film::-webkit-media-controls {
+  display: none !important;
+}
+
+.mamonal-note {
+  max-width: 95ch;
+  margin: 18px auto 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+  color: rgb(254 247 230 / 0.68);
+}
+
+@media (max-width: 900px) {
+  .mamonal {
+    padding: 104px 4% 48px;
+  }
+
+  .mamonal-heading {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .mamonal-film {
+    width: 100%;
+    border-radius: 14px;
+  }
+}
+
+/* Desde tableta, título, video y nota caben juntos en una sola pantalla */
+@media (min-width: 601px) {
+  .mamonal {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 84px 4% 20px;
+  }
+
+  .mamonal-heading {
+    flex-shrink: 0;
+    gap: 12px 48px;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .mamonal-intro p {
+    margin-bottom: 6px;
+    font-size: clamp(0.84rem, 2dvh, 0.95rem);
+    line-height: 1.45;
+  }
+
+  .mamonal-intro .mamonal-motto {
+    margin-top: 8px;
+    font-size: 1.05rem;
+  }
+
+  .mamonal-film {
+    flex: 1 1 0;
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .mamonal-note {
+    flex-shrink: 0;
+    margin-top: 10px;
+  }
+}
+
+/* En horizontal, el texto va al lado para que el video quede grande */
+@media (min-width: 1000px) and (min-aspect-ratio: 3 / 2) {
+  .mamonal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.95fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 3.2%;
+  }
+
+  .mamonal-heading {
+    grid-area: 2 / 1;
+    display: block;
+    margin: 0;
+  }
+
+  .mamonal-heading h2 {
+    margin-bottom: 20px;
+    font-size: clamp(1.4rem, 2.1vw, 2.4rem);
+  }
+
+  .mamonal-film {
+    grid-area: 1 / 2 / 5 / 3;
+    align-self: center;
+    justify-self: end;
+    width: min(100%, calc((100dvh - 110px) * 16 / 9));
+  }
+
+  .mamonal-note {
+    grid-area: 3 / 1;
+    margin: 18px 0 0;
+    text-align: left;
+  }
+}

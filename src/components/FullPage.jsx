@@ -1,9 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
-import { animate } from 'framer-motion'
 import './FullPage.css'
 
-const DURATION = 0.8
-const EASE = [0.76, 0, 0.24, 1]
+const DURATION = 800
+const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)'
 
 // Las dos pantallas (la que sale y la que entra) viajan juntas dentro de un
 // mismo carril. El carril se mueve con translateY, así que las pantallas
@@ -23,6 +22,8 @@ export default function FullPage({ screens, onChange }) {
   }))
   const indexRef = useRef(index)
   const lock = useRef(false)
+  // Enlace pulsado durante una transición: se atiende al terminar
+  const pending = useRef(null)
   const trackRef = useRef(null)
 
   const goTo = useCallback(
@@ -40,23 +41,35 @@ export default function FullPage({ screens, onChange }) {
   // Mueve el carril antes de que el navegador pinte, para que no haya saltos
   useLayoutEffect(() => {
     const track = trackRef.current
-    if (!track) return
-    if (from === null) {
-      track.style.transform = 'none'
-      return
-    }
+    if (!track || from === null) return
     // Bajando: [actual, siguiente] de 0 a -50 %. Subiendo: [anterior, actual] de -50 % a 0.
     const keyframes = dir > 0 ? ['0%', '-50%'] : ['-50%', '0%']
-    track.style.transform = `translateY(${keyframes[0]})`
-    const controls = animate(track, { y: keyframes }, { duration: DURATION, ease: EASE })
-    controls.then(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // La animación no escribe estilos en el carril: al cancelarla en la limpieza
+    // vuelve solo a su sitio y la pantalla nueva nunca queda a media altura.
+    const animation = track.animate(
+      keyframes.map((y) => ({ transform: `translateY(${y})` })),
+      { duration: reduced ? 0 : DURATION, easing: EASE, fill: 'both' },
+    )
+    animation.onfinish = () => {
       setState((s) => ({ ...s, from: null }))
       setTimeout(() => {
         lock.current = false
+        const next = pending.current
+        pending.current = null
+        if (next !== null) goTo(next)
       }, 150)
-    })
-    return () => controls.stop()
-  }, [from, dir])
+    }
+    return () => animation.cancel()
+  }, [from, dir, goTo])
+
+  // Al salir hacia una pantalla de cuenta no debe quedar un enlace en espera
+  useEffect(
+    () => () => {
+      pending.current = null
+    },
+    [],
+  )
 
   useEffect(() => {
     onChange?.(index)
@@ -79,9 +92,23 @@ export default function FullPage({ screens, onChange }) {
     const insideMap = (target) =>
       target instanceof Element && target.closest('.leaflet-container')
 
+    // Un panel con scroll propio bajo el cursor se recorre antes de cambiar
+    const panelMoves = (target, d) => {
+      let el = target instanceof Element ? target : null
+      while (el && !el.classList.contains('fullpage-screen')) {
+        const sobra = el.scrollHeight - el.clientHeight
+        if (sobra > 2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+          if (d > 0 ? el.scrollTop < sobra - 2 : el.scrollTop > 2) return true
+        }
+        el = el.parentElement
+      }
+      return false
+    }
+
     const onWheel = (e) => {
       if (insideMap(e.target) || Math.abs(e.deltaY) < 10) return
       const d = e.deltaY > 0 ? 1 : -1
+      if (!lock.current && panelMoves(e.target, d)) return
       if (lock.current) {
         e.preventDefault()
         return
@@ -100,7 +127,10 @@ export default function FullPage({ screens, onChange }) {
         return
       }
       touchY = e.touches[0].clientY
-      touchEdge = { up: atEdge(-1), down: atEdge(1) }
+      touchEdge = {
+        up: atEdge(-1) && !panelMoves(e.target, -1),
+        down: atEdge(1) && !panelMoves(e.target, 1),
+      }
     }
     const onTouchEnd = (e) => {
       if (touchY === null) return
@@ -133,7 +163,8 @@ export default function FullPage({ screens, onChange }) {
       const i = screens.findIndex((s) => s.ids.includes(id))
       if (i >= 0) {
         e.preventDefault()
-        goTo(i)
+        if (lock.current) pending.current = i
+        else goTo(i)
       }
     }
 
