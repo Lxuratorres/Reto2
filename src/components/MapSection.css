@@ -17,7 +17,7 @@
   overflow: hidden;
   background: radial-gradient(ellipse 60% 74% at 50% 46%, #fbfdf7 0%, #e9f2e2 46%, #c6deb9 100%);
   color: var(--texto);
-  font-family: var(--font-sans);
+  font-family: var(--font-texto);
 }
 
 .mon-cielo {
@@ -302,7 +302,7 @@
 .mon-destino b,
 .mon-continentes b {
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .monitor :is(.mon-top, .mon-destino, .mon-leyenda) i {

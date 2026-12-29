@@ -8,7 +8,8 @@
   overflow: hidden;
   color: var(--cream);
   background: var(--dark);
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: var(--font-texto);
+  font-variant-numeric: lining-nums;
   isolation: isolate;
 }
 

@@ -9,7 +9,8 @@
   color: var(--dark);
   background: var(--cream);
   box-shadow: 0 10px 34px rgb(20 40 25 / 0.32);
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: var(--font-texto);
+  font-variant-numeric: lining-nums;
   font-size: 0.86rem;
   line-height: 1.5;
 }

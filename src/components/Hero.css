@@ -16,7 +16,8 @@
     radial-gradient(48% 60% at 70% 48%, #d3e7c8, transparent),
     linear-gradient(155deg, #d6e8cb 0%, #bfd9b2 48%, #a3c896 100%);
   color: #23402c;
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: var(--font-texto);
+  font-variant-numeric: lining-nums;
 }
 
 /* ---------- Hojas de las esquinas ---------- */

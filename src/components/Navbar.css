@@ -24,7 +24,7 @@
   padding: 0 9px 0 14px;
   border-radius: 100px;
   color: var(--nav-strong);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-texto);
   transition:
     top 0.35s ease,
     height 0.35s ease,
