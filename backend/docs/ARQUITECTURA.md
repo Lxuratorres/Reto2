@@ -172,3 +172,5 @@ Pendiente: conectar en el front las pantallas de acopio, empresa, transformadora
 - **Tags (migración 006):** un carnet o saco se lee con su QR o con un tag NFC/RFID (`PUT /acopio/codigos/{codigo}/tag`). El tag solo aporta su número; el front lo cambia por el código.
 - **Destinos:** el centro agrega lugares con `POST /acopio/destinos`. Son zonas sin nivel ni línea base, así que no pagan bono hasta que se valide un reporte.
 - **Avisos del front:** `src/utils/avisos.js` muestra qué se está guardando y cómo terminó. Los paneles de acopio y reciclador se actualizan solos cada 20 segundos.
+- **Precios y bonos por centro (migración 007):** `PUT /acopio/precios` y `PATCH /acopio/zonas/{id}`. Sin valor propio, vale el general del administrador. El nivel de una zona es de la ciudad: lo ven todos.
+- **Beneficios por saco:** el mismo beneficio se entrega máximo una vez por saco recibido. Los kilos que sobran cuentan para el siguiente.

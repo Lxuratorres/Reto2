@@ -1,6 +1,7 @@
 // Panel del acopio: trae todo del servidor y guarda cada cambio en él.
 import { api, fileUrl, photoFile } from '../api'
 import { levels } from './comunidad'
+import { pesos } from './formato'
 import { setCatalog } from './acopio'
 import { zoneTypeLabel } from './territorioApi'
 
@@ -37,6 +38,7 @@ export async function loadAcopio() {
     base: z.kg_linea_base,
     now: z.kg_actuales,
     origin: originLabel[z.origen],
+    bonus: z.bono,
   }))
   const cleanPoints = p.puntos_limpios.map((c) => ({
     id: c.id,
@@ -49,7 +51,7 @@ export async function loadAcopio() {
   }))
   // Los catálogos que usan varias pantallas (precios, destinos, metas) quedan en data/acopio.js
   setCatalog({
-    prices: { ...p.precios, bonus: String(p.bono_zona_kg) },
+    prices: p.precios,
     zones,
     cleanPoints,
     destinations: [
@@ -58,7 +60,7 @@ export async function loadAcopio() {
         level: z.level,
         origin: z.origin,
         zoneId: z.id,
-        detail: z.level ? `Nivel ${z.level}, ${levels[z.level - 1].label.toLowerCase()}` : 'Sin nivel',
+        detail: `${z.level ? `Nivel ${z.level}, ${levels[z.level - 1].label.toLowerCase()}` : 'Sin nivel'}${z.bonus ? `. Bono ${pesos(z.bonus)} por kg` : ''}`,
       })),
       ...cleanPoints.map((c) => ({
         name: c.name,
@@ -72,7 +74,6 @@ export async function loadAcopio() {
     benefitIds: Object.fromEntries(p.beneficios.map((b) => [b.nombre, b.id])),
     challengeGoals: Object.fromEntries(p.retos.map((r) => [r.nombre, r.kg_objetivo])),
     challengeIds: Object.fromEntries(p.retos.map((r) => [r.nombre, r.id])),
-    minBonusLevel: p.nivel_minimo_bono,
     tagCodes: Object.fromEntries(codes.filter((c) => c.tag).map((c) => [c.tag, c.codigo])),
   })
   return {
@@ -91,6 +92,7 @@ export async function loadAcopio() {
       photo: fileUrl(r.foto),
       bag: r.saco ? { code: r.saco.codigo, since: hour(r.saco.desde), zone: r.saco.destino } : null,
       progress: Object.fromEntries(Object.entries(r.progreso).map(([id, kg]) => [benefitName[id], kg])),
+      waiting: r.esperan_saco.map((id) => benefitName[id]).filter(Boolean),
       deliveries: r.entregas.map((e) => [day(e.fecha), e.material, e.kg]),
     })),
     groups: p.grupos.map((g) => ({
@@ -223,8 +225,11 @@ export const undoLot = (lot) => api(`/acopio/lotes/${lot.apiId}`, { method: 'DEL
 export const createCodes = (type, quantity) => api('/acopio/codigos', { method: 'POST', body: { tipo: type, cantidad: quantity } })
 export const setCodeState = (code, estado) => api(`/acopio/codigos/${code}`, { method: 'PATCH', body: { estado } })
 export const setTag = (code, tag) => api(`/acopio/codigos/${code}/tag`, { method: 'PUT', body: { tag } })
-export const createDestination = ({ name, type, place }) =>
-  api('/acopio/destinos', { method: 'POST', body: { nombre: name, tipo: type, ...place } })
+export const createDestination = ({ name, type, level, place }) =>
+  api('/acopio/destinos', { method: 'POST', body: { nombre: name, tipo: type, nivel: level || null, ...place } })
+export const saveCenterPrices = (rows) =>
+  api('/acopio/precios', { method: 'PUT', body: { precios: rows.map((r) => ({ material: r.type, grado: r.grade, precio_kg: r.price })) } })
+export const saveZone = (zone, change) => api(`/acopio/zonas/${zone.id}`, { method: 'PATCH', body: change })
 export const bagHistory = (code) => api(`/acopio/sacos/${encodeURIComponent(code)}`)
 export const trackBag = (code, point) => api(`/acopio/sacos/${code}/rastreo`, { method: 'POST', body: point })
 export const acceptRequest = (request, card) =>

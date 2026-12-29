@@ -90,6 +90,26 @@ def progreso_recicladores(
     }
 
 
+def esperan_saco(db: Session, reciclador_ids: list[UUID]) -> set[tuple[UUID, UUID]]:
+    """(reciclador, beneficio) que ya se entregó con el último saco: hay que esperar al siguiente.
+
+    Un saco muy pesado no da dos veces el mismo beneficio. Los kilos que sobran no se pierden:
+    siguen contando cuando la persona traiga otro saco.
+    """
+    if not reciclador_ids:
+        return set()
+    ultimo_saco = dict(db.execute(
+        select(Entrega.reciclador_id, func.max(Entrega.creado_en))
+        .where(Entrega.reciclador_id.in_(reciclador_ids)).group_by(Entrega.reciclador_id)).all())
+    return {
+        (r, b) for r, b, cuando in db.execute(
+            select(BeneficioEntrega.reciclador_id, BeneficioEntrega.beneficio_id, func.max(BeneficioEntrega.creado_en))
+            .where(BeneficioEntrega.reciclador_id.in_(reciclador_ids))
+            .group_by(BeneficioEntrega.reciclador_id, BeneficioEntrega.beneficio_id))
+        if r not in ultimo_saco or cuando >= ultimo_saco[r]
+    }
+
+
 def entregar_a_reciclador(db: Session, beneficio_id: UUID, reciclador: Reciclador, operador: Usuario) -> Beneficio:
     """El operador del acopio entrega un beneficio que la persona ya se ganó."""
     # with_for_update: dos acopios no entregan el último cupo a la vez
@@ -100,6 +120,10 @@ def entregar_a_reciclador(db: Session, beneficio_id: UUID, reciclador: Reciclado
         raise conflicto("Ese beneficio ya no está disponible.")
     if usados(db, [beneficio.id]).get(beneficio.id, 0) >= beneficio.cupos:
         raise conflicto("Ya no quedan cupos de ese beneficio.")
+    # Bloquea la ficha: dos clics seguidos no entregan el beneficio dos veces
+    db.scalar(select(Reciclador.id).where(Reciclador.id == reciclador.id).with_for_update())
+    if (reciclador.id, beneficio.id) in esperan_saco(db, [reciclador.id]):
+        raise conflicto(f"{reciclador.nombre} ya recibió {beneficio.nombre} con su último saco. Podrá ganarlo otra vez con el siguiente.")
     lleva = progreso_recicladores(db, [reciclador.id], [beneficio])[(reciclador.id, beneficio.id)]
     if lleva < beneficio.kg_requeridos:
         falta = num(beneficio.kg_requeridos - Decimal(str(lleva)))

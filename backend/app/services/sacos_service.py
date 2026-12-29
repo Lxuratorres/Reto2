@@ -22,11 +22,12 @@ from app.models import (
     SalidaSaco,
     Usuario,
     Zona,
+    ZonaNivel,
 )
 from app.models.enums import EstadoCodigoQR, TipoCodigoQR
 from app.schemas.centros import DestinoCrear, RastreoCrear
 from app.services import codigos_service, reportes_service
-from app.services.comun import conflicto, no_existe, num
+from app.services.comun import ahora, conflicto, no_existe, num
 
 
 def _rastreos(db: Session, salida_ids: list[UUID]) -> dict[UUID, list[dict]]:
@@ -141,17 +142,20 @@ def vincular_tag(db: Session, usuario: Usuario, codigo: str, tag: str | None) ->
     return {"codigo": qr.codigo, "tag": qr.tag_uid}
 
 
-def crear_destino(db: Session, datos: DestinoCrear) -> dict:
-    """Lugar nuevo para mandar sacos. Queda sin nivel hasta que se valide un reporte, así que todavía no paga bono."""
+def crear_destino(db: Session, usuario: Usuario, datos: DestinoCrear) -> dict:
+    """Lugar nuevo para mandar sacos. El nivel es opcional y se puede cambiar después."""
     if db.scalar(select(Zona.id).where(func.lower(Zona.nombre) == datos.nombre.lower())):
         raise conflicto("Ese destino ya existe.")
     zona = Zona(nombre=datos.nombre, tipo=datos.tipo, latitud=datos.latitud, longitud=datos.longitud,
-                kg_linea_base=0, kg_actuales=0)
+                kg_linea_base=0, kg_actuales=0, nivel_actual=datos.nivel,
+                nivel_actualizado_en=ahora() if datos.nivel else None)
     db.add(zona)
     try:
         db.flush()
     except IntegrityError:
         raise conflicto("Ese destino ya existe.") from None
+    if datos.nivel:
+        db.add(ZonaNivel(zona_id=zona.id, nivel=datos.nivel, usuario_id=usuario.id))
     return {"id": zona.id, "nombre": zona.nombre}
 
 

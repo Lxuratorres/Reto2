@@ -47,6 +47,7 @@ class ZonaNivel(Base):
     zona_id: Mapped[UUID] = mapped_column(ForeignKey("zonas.id"))
     nivel: Mapped[int] = mapped_column(SmallInteger)
     reporte_id: Mapped[UUID | None] = mapped_column(ForeignKey("reportes.id"))
+    usuario_id: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

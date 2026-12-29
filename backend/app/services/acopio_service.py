@@ -16,6 +16,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import (
+    AcopioBono,
+    AcopioPrecio,
     CodigoQR,
     Entrega,
     EntregaLinea,
@@ -33,6 +35,7 @@ from app.models import (
     SalidaSaco,
     Usuario,
     Zona,
+    ZonaNivel,
 )
 from app.models.enums import (
     CategoriaEmpresa,
@@ -48,6 +51,7 @@ from app.models.enums import (
     TipoCodigoQR,
     TipoGrupo,
 )
+from app.schemas.centros import PreciosCentro, ZonaDelCentro
 from app.schemas.operacion import GrupoCrear, LineaPeso
 from app.services import beneficios_service
 from app.services.storage import url_publica
@@ -72,11 +76,63 @@ def _parametro(db: Session, clave: str, defecto: int) -> int:
     return int(valor) if valor is not None else defecto
 
 
-def precios(db: Session) -> dict:
+def _tabla_precios(db: Session, acopio_id: UUID | None) -> dict[tuple[Material, Grado], int]:
+    """Precio por kilo que vale en un centro: el suyo si lo cambió; si no, el general."""
+    tabla = {(p.material, p.grado): p.precio_kg for p in db.scalars(select(PrecioMaterial))}
+    if acopio_id is not None:
+        tabla |= {(p.material, p.grado): p.precio_kg
+                  for p in db.scalars(select(AcopioPrecio).where(AcopioPrecio.acopio_id == acopio_id))}
+    return tabla
+
+
+def precios(db: Session, acopio_id: UUID | None = None) -> dict:
     tabla: dict[str, dict[str, int]] = defaultdict(dict)
-    for p in db.scalars(select(PrecioMaterial)):
-        tabla[p.material.value][p.grado.value.lower()] = p.precio_kg
+    for (material, grado), valor in _tabla_precios(db, acopio_id).items():
+        tabla[material.value][grado.value.lower()] = valor
     return dict(tabla)
+
+
+def _bonos(db: Session, acopio_id: UUID | None):
+    """Función que dice cuánto paga de más cada zona por kilo en ese centro."""
+    propios = dict(db.execute(select(AcopioBono.zona_id, AcopioBono.bono_kg)
+                              .where(AcopioBono.acopio_id == acopio_id)).all()) if acopio_id else {}
+    general, minimo = _parametro(db, "bono_zona_kg", 0), _parametro(db, "nivel_minimo_bono", 4)
+
+    def bono(zona: Zona) -> int:
+        if zona.id in propios:
+            return propios[zona.id]
+        return general if zona.nivel_actual is not None and zona.nivel_actual >= minimo else 0
+    return bono
+
+
+def guardar_precios(db: Session, usuario: Usuario, datos: PreciosCentro) -> dict:
+    for p in datos.precios:
+        db.merge(AcopioPrecio(acopio_id=usuario.organizacion_id, material=p.material, grado=p.grado,
+                              precio_kg=p.precio_kg, actualizado_por=usuario.id, actualizado_en=ahora()))
+    db.flush()
+    return precios(db, usuario.organizacion_id)
+
+
+def actualizar_zona(db: Session, usuario: Usuario, zona_id: UUID, datos: ZonaDelCentro) -> dict:
+    """El nivel es de la ciudad (lo ven todos); el bono es solo de este centro."""
+    zona = db.scalar(select(Zona).where(Zona.id == zona_id, Zona.activa).with_for_update())
+    if zona is None:
+        raise no_existe("Esa zona no existe.")
+    enviados = datos.model_fields_set
+    if datos.nivel is not None and datos.nivel != zona.nivel_actual:
+        zona.nivel_actual, zona.nivel_actualizado_en = datos.nivel, ahora()
+        db.add(ZonaNivel(zona_id=zona.id, nivel=datos.nivel, usuario_id=usuario.id))
+    if "bono" in enviados:
+        clave = (usuario.organizacion_id, zona.id)
+        if datos.bono is None:
+            if propio := db.get(AcopioBono, clave):
+                db.delete(propio)
+        else:
+            db.merge(AcopioBono(acopio_id=clave[0], zona_id=clave[1], bono_kg=datos.bono,
+                                actualizado_por=usuario.id, actualizado_en=ahora()))
+    db.flush()
+    return {"id": zona.id, "nombre": zona.nombre, "nivel": zona.nivel_actual,
+            "bono": _bonos(db, usuario.organizacion_id)(zona)}
 
 
 def _reciclador(db: Session, usuario: Usuario, carnet: str) -> Reciclador:
@@ -146,14 +202,15 @@ def puntos_limpios(db: Session, incluir: set[UUID] | None = None) -> list[dict]:
     ]
 
 
-def zonas_activas(db: Session) -> list[dict]:
+def zonas_activas(db: Session, acopio_id: UUID | None = None) -> list[dict]:
+    bono = _bonos(db, acopio_id)
     zonas = db.scalars(
         select(Zona).where(Zona.activa).order_by(Zona.nivel_actual.desc().nulls_last(), Zona.nombre)
     ).all()
     return [
         {"id": z.id, "nombre": z.nombre, "tipo": z.tipo.value, "nivel": z.nivel_actual,
          "kg_linea_base": num(z.kg_linea_base), "kg_actuales": num(z.kg_actuales),
-         "origen": ORIGEN_DE_ZONA[z.tipo.value]}
+         "origen": ORIGEN_DE_ZONA[z.tipo.value], "bono": bono(z)}
         for z in zonas
     ]
 
@@ -321,7 +378,8 @@ def panel(db: Session, usuario: Usuario) -> dict:
             ).order_by(CodigoQR.codigo)
         ))
 
-    zonas = zonas_activas(db)
+    zonas = zonas_activas(db, acopio_id)
+    en_espera = beneficios_service.esperan_saco(db, ids)
     return {
         "acopio": usuario.organizacion.nombre if usuario.organizacion else "Centro de acopio",
         "recicladores": [
@@ -331,6 +389,7 @@ def panel(db: Session, usuario: Usuario) -> dict:
                 "saco": sacos.get(r.id), "tiene_documento": r.documento is not None, "tiene_cuenta": r.usuario_id is not None,
                 "progreso": {str(b.id): progreso.get((r.id, b.id), 0) for b, _, _ in beneficios},
                 "entregas": ultimas.get(r.id, []),
+                "esperan_saco": [b for persona, b in en_espera if persona == r.id],
             }
             for r in recicladores if r.carnet is not None
         ],
@@ -348,7 +407,7 @@ def panel(db: Session, usuario: Usuario) -> dict:
         "carnets_libres": libres(TipoCodigoQR.carnet),
         "zonas": zonas,
         "puntos_limpios": [p for p in puntos.values() if p["disponible"]],
-        "precios": precios(db),
+        "precios": precios(db, acopio_id),
         "bono_zona_kg": _parametro(db, "bono_zona_kg", 0),
         "nivel_minimo_bono": _parametro(db, "nivel_minimo_bono", 4),
         "dia": {
@@ -534,7 +593,7 @@ def recibir_material(
     zona = db.get(Zona, zona_id or salida.zona_destino_id) if zona_id or salida.zona_destino_id else None
     if zona_id is not None and (zona is None or not zona.activa):
         raise no_existe("Esa zona no existe.")
-    tabla = {(p.material, p.grado): p.precio_kg for p in db.scalars(select(PrecioMaterial))}
+    tabla = _tabla_precios(db, usuario.organizacion_id)
 
     entrega = Entrega(
         salida_saco_id=salida.id, reciclador_id=reciclador.id, acopio_id=usuario.organizacion_id,
@@ -553,11 +612,8 @@ def recibir_material(
     total_kg = sum((linea.kg for linea in lineas), Decimal(0))
     material = sum(round(linea.kg * tabla.get((linea.material, grado), 0)) for linea in lineas if linea.aceptado)
 
-    # Bono: las zonas más sucias pagan un extra por cada kilo aceptado
-    bono = 0
-    if zona is not None and zona.nivel_actual is not None \
-            and zona.nivel_actual >= _parametro(db, "nivel_minimo_bono", 4):
-        bono = round(aceptados * _parametro(db, "bono_zona_kg", 0))
+    # Bono: un extra por cada kilo aceptado, según la zona
+    bono = round(aceptados * _bonos(db, usuario.organizacion_id)(zona)) if zona is not None else 0
     entrega.bono_zona = bono
     entrega.total_pagado = material + bono
     entrega.pagado_en = ahora()

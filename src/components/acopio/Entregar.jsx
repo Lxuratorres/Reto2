@@ -145,7 +145,13 @@ export default function Entregar({ data, run, draft: form = empty, setDraft, ope
                   <Icon name="plus" size={18} /> Agregar otro destino
                 </button>
               )}
-              <p className="com-help">En zonas de nivel 4 y 5 se paga un bono por cada kilo. Un destino nuevo empieza sin nivel.</p>
+              <p className="com-help">
+                El nivel, el bono y los precios se cambian en{' '}
+                <a className="com-link" href="#acopio/precios">
+                  Precios y zonas
+                </a>
+                .
+              </p>
             </>
           )}
           {step === 2 && (

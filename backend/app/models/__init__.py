@@ -1,6 +1,8 @@
 """Importa todos los modelos para que SQLAlchemy resuelva las relaciones entre tablas."""
 
 from app.models.acopio import (
+    AcopioBono,
+    AcopioPrecio,
     CodigoQR,
     Entrega,
     EntregaLinea,
@@ -18,7 +20,7 @@ from app.models.marketplace import Lote, LoteCertificado, LoteEvento, LoteLinea,
 from app.models.reportes import Reporte, ReporteFoto, ReporteResiduo, VueloDron
 
 __all__ = [
-    "Barrio", "Beneficio", "BeneficioEntrega", "CodigoQR", "Entrega", "EntregaLinea", "Grupo",
+    "AcopioBono", "AcopioPrecio", "Barrio", "Beneficio", "BeneficioEntrega", "CodigoQR", "Entrega", "EntregaLinea", "Grupo",
     "Lote", "LoteCertificado", "LoteEvento", "LoteLinea", "Organizacion", "OrganizacionDocumento", "Parametro", "Pedido", "PrecioMaterial",
     "PublicacionMaterial", "Reciclador", "Reporte", "ReporteFoto", "ReporteResiduo", "Reto",
     "RetoGrupo", "RetoPatrocinador", "SacoRastreo", "SalidaSaco", "Usuario", "VueloDron", "Zona", "ZonaNivel",

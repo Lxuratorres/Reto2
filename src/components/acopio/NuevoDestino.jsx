@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { zones } from '../../data/acopio'
 import { createDestination } from '../../data/acopioApi'
+import { levels } from '../../data/comunidad'
 import { zoneTypeLabel } from '../../data/territorioApi'
 import { Field } from '../panel/Piezas'
 
@@ -8,7 +9,7 @@ const same = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
 
 // Destino que no está en la lista. onCreated recibe su nombre para dejarlo elegido
 export default function NuevoDestino({ run, onCreated, onCancel }) {
-  const [form, setForm] = useState({ name: '', type: 'barrio', place: null })
+  const [form, setForm] = useState({ name: '', type: 'barrio', level: '', place: null })
   const [note, setNote] = useState('Opcional: solo si estás en el lugar.')
   const name = form.name.trim()
   const taken = zones.some((z) => same(z.name, name))
@@ -32,7 +33,7 @@ export default function NuevoDestino({ run, onCreated, onCancel }) {
       onSubmit={async (e) => {
         e.preventDefault()
         if (name.length < 3 || taken) return
-        if (await run(() => createDestination({ name, type: form.type, place: form.place }), `${name} ya está en la lista de destinos.`)) onCreated(name)
+        if (await run(() => createDestination({ name, type: form.type, level: Number(form.level), place: form.place }), `${name} ya está en la lista de destinos.`)) onCreated(name)
       }}
     >
       <b>Nuevo destino</b>
@@ -48,6 +49,16 @@ export default function NuevoDestino({ run, onCreated, onCancel }) {
           </select>
         </Field>
       </div>
+      <Field label="Nivel de basura" note="Se puede cambiar después">
+        <select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}>
+          <option value="">Sin nivel todavía</option>
+          {levels.map((l, i) => (
+            <option key={l.label} value={i + 1}>
+              Nivel {i + 1}, {l.label.toLowerCase()}
+            </option>
+          ))}
+        </select>
+      </Field>
       <p className={taken ? 'com-error' : 'com-help'} role="status">
         {taken ? 'Ese destino ya está en la lista.' : note}
       </p>

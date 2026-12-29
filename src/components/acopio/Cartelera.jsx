@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { cleanPoints, prices, zones } from '../../data/acopio'
+import { cleanPoints, zones } from '../../data/acopio'
 import { levels } from '../../data/comunidad'
 import { kilos, pesos } from '../../data/formato'
 import Icon from '../panel/Icon'
@@ -37,7 +37,7 @@ export default function Cartelera({ openScreen }) {
                   <b>{z.name}</b>
                   {levels[z.level - 1].label}, quedan {kilos(z.now)}
                 </span>
-                {z.level >= 4 && <em>+{pesos(Number(prices.bonus))} por kg</em>}
+                {z.bonus > 0 && <em>+{pesos(z.bonus)} por kg</em>}
               </li>
             ))}
           </ol>
