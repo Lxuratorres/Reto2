@@ -26,10 +26,25 @@ export const actores = [
   },
 ]
 
-// El viaje de un residuo: lo cuenta el 3D una sola vez, al terminar la entrada (portada/composicion.js)
-export const viaje = [
-  { nombre: 'Comunidad', texto: 'Una botella se separa porque todavía sirve.' },
-  { nombre: 'Recuperación', texto: 'Se recoge, se clasifica y se tritura en escamas.' },
-  { nombre: 'Transformación', texto: 'Las escamas se funden y ya son materia prima.' },
-  { nombre: 'Nueva oportunidad', texto: 'Vuelve a la ciudad como un producto nuevo.' },
-]
+// El viaje de cada material, en el orden en que se turnan en el 3D (portada/estudio.js)
+const momentos = ['Comunidad', 'Recuperación', 'Transformación', 'Nueva oportunidad']
+export const viajes = [
+  [
+    'Una botella se separa porque todavía sirve.',
+    'Se recoge, se clasifica y se tritura en escamas.',
+    'Las escamas se funden y ya son materia prima.',
+    'Vuelve a la ciudad como una botella nueva.',
+  ],
+  [
+    'Una caja se aparta limpia y seca.',
+    'Se recoge, se clasifica y se corta en trozos.',
+    'Los trozos se vuelven pulpa para hacer cartón.',
+    'Vuelve a la ciudad como una caja nueva.',
+  ],
+  [
+    'Un galón vacío se enjuaga y se separa.',
+    'Se recoge, se clasifica y se tritura en escamas.',
+    'Las escamas se funden y ya son materia prima.',
+    'Vuelve a la ciudad como una matera nueva.',
+  ],
+].map((textos) => textos.map((texto, k) => ({ nombre: momentos[k], texto })))

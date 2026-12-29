@@ -15,7 +15,7 @@ export async function abrirRemoto({ ligero, alPerder, alCambiarEtapa }) {
       cerrar(new Error('se perdió la tarjeta gráfica'))
       return alPerder(canvas)
     }
-    if (data.etapa !== undefined) return alCambiarEtapa(data.etapa)
+    if (data.viaje) return alCambiarEtapa(data.viaje)
     const [si, no] = espera.get(data.id) ?? []
     espera.delete(data.id)
     if (data.error) no?.(new Error(data.error))

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { ACTORES, ALTO, ANGULOS, DIST, enVuelta, ESCALA, FIN_VIAJE, PLANETA, VIAJE } from './composicion'
+import { ACTORES, ALTO, ANGULOS, DESCANSO, DIST, enVuelta, ESCALA, FIN_VIAJE, PLANETA, VIAJE } from './composicion'
 import { aire, corriente, crearEntorno, mancha, maqueta, planeta, transparente } from './materiales'
 
 const TAU = Math.PI * 2
@@ -209,8 +209,8 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
   botella[0].receiveShadow = false
   botella[0].renderOrder = 4
   const laBotella = suelta(capaPlaneta, botella, [-1.98, 0.82, 0.1], [0.1, 0.3, 0.3], 0.7, 1.2)
-  suelta(capaPlaneta, ['pead-cuerpo', 'pead-tapa', 'pead-tapa-aro'].map((n) => viste(n, blanco)), [2.05, 0.72, 0.1], [0.08, -0.45, -0.2], 0.56, 1.3)
-  suelta(capaPlaneta, [viste('carton', maqueta({ vertexColors: true }))], [-2.82, 0.42, 0.1], [0.42, 0.55, 0.2], 0.72)
+  const elGalon = suelta(capaPlaneta, ['pead-cuerpo', 'pead-tapa', 'pead-tapa-aro'].map((n) => viste(n, blanco)), [2.05, 0.72, 0.1], [0.08, -0.45, -0.2], 0.56, 1.3)
+  const laCaja = suelta(capaPlaneta, [viste('carton', maqueta({ vertexColors: true }))], [-2.82, 0.42, 0.1], [0.42, 0.55, 0.2], 0.72)
 
   const r = azar(29)
   const O = new THREE.Object3D()
@@ -244,38 +244,88 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
   tramos[0].m.renderOrder = 4
 
   /* ---------- El viaje de un residuo ---------- */
-  // Botella → escamas → materia prima → envase nuevo. Al final la botella vuelve a su sitio
+  // Residuo → escamas → materia prima → producto nuevo. Se turnan la botella, la caja y el galón
   const grumo = new THREE.SphereGeometry(1, 12, 8)
   const pellet = new THREE.MeshPhysicalMaterial({ roughness: 0.28, clearcoat: 0.5 })
-  const VERDES = ['#2f9440', '#5fbf4a', '#3fa34a', '#a8dc7a']
   const V = ligero ? 34 : 60
   const escamas = enjambre(escama, facetas, AZULES, V)
-  const pellets = enjambre(grumo, pellet, VERDES, V)
+  const pellets = enjambre(grumo, pellet, ['#3fa34a'], V)
   const datosViaje = Array.from({ length: V }, (_, i) => {
     const y = 1 - (2 * (i + 0.5)) / V
     const h = Math.sqrt(1 - y * y)
     const q = 0.55 + r() * 0.45
     return { d: [Math.cos(i * 2.4) * h * q, y * q, Math.sin(i * 2.4) * h * q], s: 0.034 + r() * 0.03, atraso: (r() - 0.5) * 0.12, g: r() * 6 }
   })
-  const envaseNuevo = new THREE.Group()
-  {
-    const curva = (ps) => new THREE.LatheGeometry(ps.map(([x, y]) => new THREE.Vector2(x, y - 0.5)), 48)
-    const verde = new THREE.MeshPhysicalMaterial({ color: '#35a24a', roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.12 })
-    const cuello = new THREE.MeshPhysicalMaterial({ color: '#f5ce4b', roughness: 0.32, clearcoat: 0.4 })
-    const papel = new THREE.MeshStandardMaterial({ color: '#f7f8ee', roughness: 0.6 })
-    envaseNuevo.add(
-      new THREE.Mesh(curva([[0.001, 0], [0.18, 0], [0.205, 0.012], [0.215, 0.04], [0.215, 0.2], [0.21, 0.56], [0.2, 0.64], [0.165, 0.72], [0.11, 0.78], [0.085, 0.82], [0.082, 0.87]]), verde),
-      new THREE.Mesh(curva([[0.217, 0.18], [0.219, 0.19], [0.216, 0.5], [0.213, 0.51]]), papel),
-      new THREE.Mesh(curva([[0.001, 0.86], [0.1, 0.86], [0.106, 0.87], [0.104, 0.97], [0.095, 0.985], [0.001, 0.985]]), cuello),
-    )
-    const sello = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.014, 8, 32, 5.2), verde)
-    sello.position.set(0, -0.15, 0.217)
-    envaseNuevo.add(sello)
-    envaseNuevo.traverse((o) => o.isMesh && (o.castShadow = !ligero))
+  const curva = (ps, y0 = 0.5) => new THREE.LatheGeometry(ps.map(([x, y]) => new THREE.Vector2(x, y - y0)), 48)
+  const brillante = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.24, clearcoat: 0.6, clearcoatRoughness: 0.14 })
+  const opaco = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.78 })
+  const nuevo = (...mallas) => {
+    const g = new THREE.Group()
+    g.add(...mallas)
+    g.traverse((o) => o.isMesh && (o.castShadow = !ligero))
+    g.visible = false
+    capaPlaneta.add(g)
+    return g
   }
-  envaseNuevo.visible = false
-  capaPlaneta.add(envaseNuevo)
-  const viaje = { t: -1, etapa: -1 }
+  const sello = (color, x, y, z, r) => {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.21, 8, 32, 5.2), color)
+    m.position.set(x, y, z)
+    return m
+  }
+  const verde = brillante('#35a24a')
+  const botellaNueva = nuevo(
+    new THREE.Mesh(curva([[0.001, 0], [0.18, 0], [0.205, 0.012], [0.215, 0.04], [0.215, 0.2], [0.21, 0.56], [0.2, 0.64], [0.165, 0.72], [0.11, 0.78], [0.085, 0.82], [0.082, 0.87]]), verde),
+    new THREE.Mesh(curva([[0.217, 0.18], [0.219, 0.19], [0.216, 0.5], [0.213, 0.51]]), opaco('#f7f8ee')),
+    new THREE.Mesh(curva([[0.001, 0.86], [0.1, 0.86], [0.106, 0.87], [0.104, 0.97], [0.095, 0.985], [0.001, 0.985]]), brillante('#f5ce4b')),
+    sello(verde, 0, -0.15, 0.217, 0.066),
+  )
+  // Caja cerrada, con cinta y sello
+  const cinta = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.565, 0.565), opaco('#3fa34a'))
+  const cajaNueva = nuevo(new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.55, 0.55), opaco('#d3a566')), cinta, sello(opaco('#7d5a30'), 0.23, -0.1, 0.276, 0.066), sello(opaco('#7d5a30'), -0.23, -0.1, 0.276, 0.066))
+  // Matera con su planta
+  const hojasMatera = Array.from({ length: 9 }, (_, i) => {
+    const h = new THREE.Group()
+    const lamina = viste('hojita', new THREE.MeshStandardMaterial({ color: i % 2 ? '#4fa838' : '#6fbf45', roughness: 0.45, side: THREE.DoubleSide }))
+    lamina.position.x += 0.26
+    const dobla = new THREE.Group()
+    dobla.rotation.z = 0.62 + (i % 3) * 0.3
+    dobla.scale.setScalar(0.62)
+    dobla.add(lamina)
+    h.rotation.y = i * 2.4
+    h.position.y = 0.08
+    h.add(dobla)
+    return h
+  })
+  const materaNueva = nuevo(
+    new THREE.Mesh(curva([[0.001, 0], [0.19, 0], [0.205, 0.015], [0.27, 0.4], [0.31, 0.4], [0.315, 0.415], [0.315, 0.49], [0.305, 0.5], [0.27, 0.5], [0.26, 0.44]], 0.42), brillante('#f5ce4b')),
+    new THREE.Mesh(new THREE.CircleGeometry(0.265, 32).rotateX(-Math.PI / 2).translate(0, 0.03, 0), opaco('#5a3d28')),
+    ...hojasMatera,
+  )
+
+  // Llegada: encima del centro de acopio, por delante del techo
+  const llegada = new THREE.Vector3(...enVuelta(217)).add(new THREE.Vector3(0, 1.38, 0.75))
+  const cruza = (p, alto, frente) => (va) =>
+    new THREE.Vector3(...p).lerp(llegada, va).add(new THREE.Vector3(0, alto * Math.sin(Math.PI * va), frente * Math.sin(Math.PI * va)))
+  const MATERIALES = [
+    {
+      residuo: laBotella, producto: botellaNueva, trozos: AZULES, prima: ['#2f9440', '#5fbf4a', '#3fa34a', '#a8dc7a'],
+      ruta: (va) => vAng(133 + (217 - 133) * va, 1 - 0.2 * Math.sin(Math.PI * va)).add(new THREE.Vector3(0, 1.38 * va, 0.75 * va)),
+    },
+    { residuo: laCaja, producto: cajaNueva, trozos: ['#c69a63', '#d8b27c', '#b38750'], prima: ['#ead9b8', '#e0c99f', '#f1e6cf'], ruta: cruza(laCaja.p, 0.45, 0.5) },
+    // El galón está al otro lado: cruza por delante del planeta
+    { residuo: elGalon, producto: materaNueva, trozos: ['#ffffff', '#eef3ee', '#dfe8e2'], prima: ['#f5ce4b', '#ffe07a', '#f7f8ee'], ruta: cruza(elGalon.p, 0.25, 1.7) },
+  ]
+  const alistar = (k) => {
+    viaje.cual = k
+    const { trozos, prima } = MATERIALES[k]
+    for (let i = 0; i < V; i++) {
+      escamas.setColorAt(i, tinte.set(trozos[i % trozos.length]))
+      pellets.setColorAt(i, tinte.set(prima[i % prima.length]))
+    }
+    escamas.instanceColor.needsUpdate = pellets.instanceColor.needsUpdate = true
+  }
+  // t: segundo del viaje en curso, o -1; espera: lo que falta para el siguiente
+  const viaje = { t: -1, etapa: -1, cual: 0, espera: Infinity }
   const nubeViaje = new THREE.Vector3()
   const vAng = (a, fuera = 1) => new THREE.Vector3(...enVuelta(a, fuera))
 
@@ -283,22 +333,23 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
     const v = viaje.t
     const andando = v >= 0
     escamas.visible = pellets.visible = andando && v > 5 && v < 12.4
-    envaseNuevo.visible = andando && v > 12 && v < 16.2
+    const { residuo, producto: envaseNuevo, ruta: camino } = MATERIALES[viaje.cual]
+    for (const { producto } of MATERIALES) producto.visible = producto === envaseNuevo && andando && v > 12 && v < 16.2
     if (!andando) return
     const cual = VIAJE.findLastIndex(([desde]) => v >= desde)
     const etapa = v >= FIN_VIAJE ? -1 : cual
     if (etapa !== viaje.etapa) {
       viaje.etapa = etapa
       if (etapa >= 0) actores[VIAJE[etapa][1]].pulso = 0
-      avisar(etapa)
+      avisar({ etapa, material: viaje.cual })
     }
-    // 1. La botella se señala, y 2. llega al centro de acopio
-    const { g, p, escala } = laBotella
+    // 1. El residuo se señala, y 2. llega al centro de acopio
+    const { g, p, escala } = residuo
     const llama = suave(v, 0.4, 1) * (1 - suave(v, 2.6, 3.2)) * (0.07 + 0.05 * Math.sin(v * 5))
     const va = suave(v, 3, 5)
     const vuelve = suave(v, 15.4, 16.5)
     if (v < 6) {
-      const ruta = vAng(133 + (217 - 133) * va, 1 - 0.2 * Math.sin(Math.PI * va)).add(new THREE.Vector3(0, 1.38 * va, 0.75 * va))
+      const ruta = camino(va)
       const entra = suave(va, 0, 0.35)
       g.position.set(p[0], g.position.y, p[2]).lerp(ruta, entra)
       g.rotation.z += va * 5.2
@@ -338,12 +389,17 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
       const anda = suave(v, 12.9, 15.3)
       const llega = suave(v, 15.3, 16)
       envaseNuevo.position.copy(vAng(323 + (442 - 323) * anda, 1 + 0.12 * Math.sin(anda * Math.PI)))
+      // Salen por delante de lo que flota a la derecha
       envaseNuevo.position.y += 0.35 + sube * 0.95 * (1 - anda) + anda * 0.35 - llega * 0.2
       envaseNuevo.position.z += 0.75
       envaseNuevo.rotation.set(0.12, v * 1.5, -0.16 + 0.3 * Math.sin(anda * Math.PI))
       envaseNuevo.scale.setScalar(Math.max(0.0001, 0.86 * sube * (1 - anda * 0.3) * (1 - llega)))
     }
-    if (v >= FIN_VIAJE) viaje.t = -1
+    if (v >= FIN_VIAJE) {
+      viaje.t = -1
+      viaje.espera = DESCANSO
+      alistar((viaje.cual + 1) % MATERIALES.length)
+    }
   }
 
   /* ---------- Hojas ---------- */
@@ -475,7 +531,12 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
     } else if (media > 0.07) {
       quieto = true
       viaje.t = viaje.etapa = -1
-      avisar(-1)
+      escamas.visible = pellets.visible = false
+      for (const { residuo, producto } of MATERIALES) {
+        producto.visible = false
+        residuo.g.scale.setScalar(residuo.escala)
+      }
+      avisar({ etapa: -1, material: 0 })
     }
   }
 
@@ -490,7 +551,9 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
     if (sigue) t += dt
     const k = quieto ? 1 : 1 - Math.exp(-dt * 7)
     // Lo que la persona señala manda; si no señala nada, se enciende la etapa del viaje
-    if (viaje.t >= 0 && !quieto) viaje.t += dt
+    if (viaje.t >= 0) viaje.t += quieto ? 0 : dt
+    // Mientras alguien mira un actor, el siguiente viaje espera
+    else if (elegido < 0 && !quieto && (viaje.espera -= dt) <= 0) viaje.t = 0
     const foco = elegido >= 0 ? elegido : viaje.etapa >= 0 ? VIAJE[viaje.etapa][1] : -1
     actores.forEach((a, i) => {
       a.sel += (Number(i === foco) - a.sel) * k
@@ -528,8 +591,10 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
       elegido = i
       if (vista) pedir()
     },
+    // Arranca los viajes; al volver a la portada siguen donde iban
     viajar() {
-      viaje.t = 0
+      if (viaje.t < 0 && viaje.espera === Infinity) viaje.t = 0
+      else avisar({ etapa: viaje.etapa, material: viaje.cual })
     },
     mirar({ x, y }) {
       mira.mx = x
@@ -555,6 +620,7 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
       actores.forEach((a, i) => (a.sel = Number(i === vistaFoto.sel)))
       t = vistaFoto.t ?? 0
       viaje.t = vistaFoto.viaje ?? -1
+      alistar(vistaFoto.material ?? 0)
       if (viaje.t >= 0) {
         viaje.etapa = VIAJE.findLastIndex(([desde]) => viaje.t >= desde)
         if (viaje.etapa >= 0) actores[VIAJE[viaje.etapa][1]].sel = 1

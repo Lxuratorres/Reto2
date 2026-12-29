@@ -12,7 +12,7 @@ const links = [
 ]
 
 // Apartados de fondo claro: ahí la barra usa letras oscuras
-const lightScreens = ['inicio', 'actores', 'mapa', 'premios']
+const lightScreens = ['inicio', 'actores', 'mapa', 'mamonal', 'premios']
 
 export default function Navbar({ current = 'inicio', user = null }) {
   const [open, setOpen] = useState(false)

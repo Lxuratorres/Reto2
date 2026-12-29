@@ -24,7 +24,7 @@ export function proyectar([x, y, z]) {
   return [50 + (50 * x * k) / MEDIO[0], 50 - (50 * (y * c - z * s) * k) / MEDIO[1]]
 }
 
-// El viaje de un residuo: ocurre una vez, al terminar la entrada. [segundo en que empieza, actor que se enciende]
+// El viaje de un residuo empieza al terminar la entrada y se repite con el siguiente material. [segundo en que empieza, actor que se enciende]
 export const VIAJE = [
   [0.4, 0],
   [3.2, 1],
@@ -32,3 +32,5 @@ export const VIAJE = [
   [12, 0],
 ]
 export const FIN_VIAJE = 16.6
+// Segundos de descanso entre un viaje y el siguiente
+export const DESCANSO = 5

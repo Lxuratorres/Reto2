@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { actores, viaje } from '../data/portada'
+import { actores, viajes } from '../data/portada'
 import { ACTORES, MEDIO, proyectar, VIAJE } from './portada/composicion'
 import { abrirRemoto } from './portada/remoto'
 import './Hero.css'
@@ -20,12 +20,11 @@ const ligero = () => tactil.matches || (navigator.hardwareConcurrency ?? 8) <= 4
 // El estudio 3D se arma una vez y se guarda: al volver al inicio ya está listo
 let estudio = null
 let yaEntro = false
-let yaViajo = false
 let contarEtapa = () => {}
 function abrirEstudio() {
   estudio ??= abrirRemoto({
     ligero: ligero(),
-    alCambiarEtapa: (etapa) => contarEtapa(etapa),
+    alCambiarEtapa: (viaje) => contarEtapa(viaje),
     alPerder(canvas) {
       canvas.closest('.hero')?.classList.remove('con-3d')
       canvas.remove()
@@ -60,7 +59,8 @@ export default function Hero() {
   const lienzo = useRef(null)
   const marco = useRef(null)
   const elegido = useRef(-1)
-  const [etapa, setEtapa] = useState(-1)
+  const [{ etapa, material }, setViaje] = useState({ etapa: -1, material: 0 })
+  const viaje = viajes[material]
   const actor = actores[i]
   const enViaje = etapa >= 0 ? VIAJE[etapa][1] : -1
 
@@ -71,7 +71,7 @@ export default function Hero() {
     const inicio = performance.now()
     const hero = seccion.current
     yaEntro = true
-    contarEtapa = setEtapa
+    contarEtapa = setViaje
 
     async function medir() {
       const s = hero.getBoundingClientRect()
@@ -106,10 +106,7 @@ export default function Hero() {
       if (fuera) return
       hero.classList.add('con-3d')
       e.seguir()
-      if (!yaViajo) {
-        yaViajo = true
-        e.viajar()
-      }
+      e.viajar()
       observa.observe(hero)
       observa.observe(marco.current)
       hero.addEventListener('pointermove', mirar, { passive: true })
@@ -133,7 +130,14 @@ export default function Hero() {
   }
 
   return (
-    <section id="inicio" className={`hero ${entra ? 'hero--entra' : ''}`} aria-labelledby="hero-title" ref={seccion}>
+    <section
+      id="inicio"
+      className={`hero ${entra ? 'hero--entra' : ''}`}
+      aria-labelledby="hero-title"
+      ref={seccion}
+      // Tocar fuera de los actores suelta el elegido
+      onPointerDown={(ev) => !ev.target.closest('.hero-actor, .hero-ficha') && elegir(-1)}
+    >
       <div className="hero-hojas" aria-hidden="true">
         <img src="/portada3d/rama.webp" alt="" width="640" height="520" />
         <img src="/portada3d/rama.webp" alt="" width="640" height="520" />
@@ -213,7 +217,7 @@ export default function Hero() {
               <i key={x.nombre} className={k <= etapa ? 'va' : ''} />
             ))}
           </div>
-          <p key={etapa}>
+          <p key={`${material}-${etapa}`}>
             <strong>{viaje[etapa].nombre}</strong>
             {viaje[etapa].texto}
           </p>

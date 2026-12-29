@@ -5,7 +5,7 @@ let estudio = null
 const acciones = {
   async abrir({ canvas, ligero }) {
     canvas.addEventListener('webglcontextlost', () => postMessage({ perdido: true }))
-    estudio = await crearEstudio(canvas, { ligero, avisar: (etapa) => postMessage({ etapa }) })
+    estudio = await crearEstudio(canvas, { ligero, avisar: (viaje) => postMessage({ viaje }) })
     await estudio.preparar()
   },
   medir: (d) => estudio.medir(d),

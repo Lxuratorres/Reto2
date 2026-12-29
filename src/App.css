@@ -76,6 +76,7 @@ main {
   outline-offset: 3px;
 }
 
+.app .mamonal a:focus-visible,
 .app .rewards .gana:not(.gana--empresas) a:focus-visible {
   outline-color: var(--dark);
 }
