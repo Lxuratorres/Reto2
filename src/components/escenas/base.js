@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { ligero, modesto } from '../../utils/equipo'
+import { exigirTarjeta, vigilar } from '../../utils/ritmo'
 
 const FOV = 28
 
@@ -101,18 +103,11 @@ export function limpiar(raiz) {
   })
 }
 
-export const fotograma = () => new Promise((r) => requestAnimationFrame(r))
-
-// La escena se prepara cuando la pantalla termina de moverse, para no trabarla
-export async function pantallaQuieta(el) {
-  await fotograma()
-  while (el.closest('.is-moving')) await fotograma()
-}
-
 // Lienzo común: la escena se centra en «marco» y se ajusta a su tamaño
-export function crearLienzo({ canvas, marco, medio, altura = 0, cuadro, arrastrar }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-  const denso = window.innerWidth < 900 ? 1.5 : 1.75
+export function crearLienzo({ canvas, marco, medio, altura = 0, cuadro, arrastrar, onLento }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
+  exigirTarjeta(renderer)
+  const denso = modesto ? 1.1 : ligero ? 1.5 : 1.75
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, denso))
   renderer.toneMapping = THREE.NeutralToneMapping
   const escena = new THREE.Scene()
@@ -170,8 +165,20 @@ export function crearLienzo({ canvas, marco, medio, altura = 0, cuadro, arrastra
   const ro = new ResizeObserver(medir)
   let raf = 0
   let antes = 0
+  const nitidez = (k) => () => {
+    renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * k))
+    medir()
+  }
+  const sinSombras = () => {
+    renderer.shadowMap.enabled = false
+    escena.traverse((o) => o.isLight && (o.castShadow = false))
+  }
+  const ritmo = vigilar({ limite: modesto ? 0.045 : 0.027, rebajas: [nitidez(0.8), sinSombras, nitidez(0.7)], rendirse: () => onLento?.() })
   const paso = (ahora) => {
     raf = requestAnimationFrame(paso)
+    // En equipos modestos basta con 30 cuadros por segundo
+    if (modesto && ahora - antes < 28) return
+    if (antes) ritmo((ahora - antes) / 1000)
     const dt = Math.min(0.05, (ahora - (antes || ahora)) / 1000)
     antes = ahora
     cuadro(dt, ahora / 1000)

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { ligero, version } from '../../utils/equipo'
 import { crearEntorno, maqueta } from '../portada/materiales'
 import { crearLienzo, cuerpo, malla } from './base'
 import { botellita } from './envases'
@@ -21,7 +22,7 @@ const AZULES = ['#dff3fa', '#a6d5e2', '#7cc3ea', '#ffffff']
 async function cargarIslas() {
   const cargador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const archivos = [...new Set(ISLAS.map(([a]) => a))]
-  const glbs = await Promise.all(archivos.map((a) => cargador.loadAsync(`/portada3d/${a}.glb`)))
+  const glbs = await Promise.all(archivos.map((a) => cargador.loadAsync(`/portada3d/${a}${version()}.glb`)))
   return ISLAS.map(([a, nombre]) => {
     const m = glbs[archivos.indexOf(a)].scene.getObjectByName(nombre)
     m.material = maqueta({ vertexColors: true })
@@ -32,7 +33,7 @@ async function cargarIslas() {
   })
 }
 
-export async function crearCadena({ canvas, marco, actor, quieto, onElegir }) {
+export async function crearCadena({ canvas, marco, actor, quieto, onElegir, onLento }) {
   const islas = await cargarIslas()
   let actual = actor
   let meta = -actor * PARTE
@@ -45,6 +46,7 @@ export async function crearCadena({ canvas, marco, actor, quieto, onElegir }) {
     altura: 0.3,
     medio: [2.72, 1.5],
     cuadro,
+    onLento,
     arrastrar({ dx, fin, total }) {
       if (!fin) {
         suelto = false
@@ -65,7 +67,7 @@ export async function crearCadena({ canvas, marco, actor, quieto, onElegir }) {
   escena.environmentIntensity = 0.8
   // Al fondo las islas se funden con el verde del apartado
   escena.fog = new THREE.Fog('#d6e8cb', 1, 100)
-  renderer.shadowMap.enabled = window.innerWidth > 900
+  renderer.shadowMap.enabled = !ligero
   renderer.shadowMap.type = THREE.PCFShadowMap
 
   const sol = new THREE.DirectionalLight('#fff6e0', 2.7)

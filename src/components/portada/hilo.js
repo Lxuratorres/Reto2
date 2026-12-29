@@ -3,9 +3,9 @@ import { crearEstudio } from './estudio'
 
 let estudio = null
 const acciones = {
-  async abrir({ canvas, ligero }) {
+  async abrir({ canvas, ...opciones }) {
     canvas.addEventListener('webglcontextlost', () => postMessage({ perdido: true }))
-    estudio = await crearEstudio(canvas, { ligero, avisar: (viaje) => postMessage({ viaje }) })
+    estudio = await crearEstudio(canvas, { ...opciones, exigir: true, avisar: (viaje) => postMessage({ viaje }) })
     await estudio.preparar()
   },
   medir: (d) => estudio.medir(d),

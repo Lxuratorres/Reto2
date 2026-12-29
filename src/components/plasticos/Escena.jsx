@@ -3,6 +3,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
+import { ligero, modesto } from '../../utils/equipo'
+import { vigilar } from '../../utils/ritmo'
 import { limpiar } from '../escenas/base'
 import { envases } from '../escenas/envases'
 import { crearAnillo } from './anillo'
@@ -14,7 +16,7 @@ const MEDIO = [1.95, 1.5]
 // Lo que se refleja en el mar vive también en esta capa
 const ESPEJO = 1
 // 0 = todo, 1 = sin reflejo, 2 = vidrio más simple, 3 = menos resolución. Se recuerda entre visitas
-let calidad = 0
+let calidad = modesto ? 2 : ligero ? 1 : 0
 
 // Se construye una vez y se reutiliza al volver a la pantalla
 let hecho = null
@@ -59,7 +61,7 @@ function construir() {
   return { mundo, comun, espejo, anillo, modelos, hoja: manglar.userData.hoja }
 }
 
-function Mundo({ tipo, dir, mal, marco, quieto, onListo }) {
+function Mundo({ tipo, dir, mal, marco, quieto, onListo, onLento }) {
   const { gl, scene, camera, size } = useThree()
   const setDpr = useThree((s) => s.setDpr)
   const e = useMemo(obtener, [])
@@ -102,7 +104,7 @@ function Mundo({ tipo, dir, mal, marco, quieto, onListo }) {
     let mapa
     gl.debug.checkShaderErrors = import.meta.env.DEV
     scene.fog = new THREE.Fog('#d9b06a', 13, 62)
-    new HDRLoader().loadAsync(window.innerWidth < 900 ? '/plasticos/luz-movil.hdr' : '/plasticos/luz.hdr').then((hdr) => {
+    new HDRLoader().loadAsync('/plasticos/luz-movil.hdr').then((hdr) => {
       const pm = new THREE.PMREMGenerator(gl)
       if (!fuera) {
         mapa = pm.fromEquirectangular(hdr)
@@ -226,7 +228,13 @@ function Mundo({ tipo, dir, mal, marco, quieto, onListo }) {
     e.espejo.uEspejo.value = agua.texture
   }
 
-  const ritmo = useRef({ n: 0, s: 0, malos: 0 })
+  // Si el equipo no alcanza, primero se quitan efectos, luego resolución y al final vuelve la foto
+  const ritmo = useMemo(() => {
+    const bajar = () => {
+      if (++calidad === 3) setDpr(Math.max(0.8, gl.getPixelRatio() * 0.7))
+    }
+    return vigilar({ rebajas: [bajar, bajar, bajar].slice(calidad), rendirse: onLento })
+  }, [gl, onLento, setDpr])
   const tinte = useMemo(() => [new THREE.Color('#ffffff'), new THREE.Color('#a08a4a'), new THREE.Color('#d9b06a'), new THREE.Color('#8f6a2c')], [])
   useFrame((estado, dt) => {
     const m = mano.current
@@ -272,24 +280,7 @@ function Mundo({ tipo, dir, mal, marco, quieto, onListo }) {
     gl.transmissionResolutionScale = calidad < 2 ? 0.6 : 0.35
     gl.render(scene, camera)
 
-    // Si el equipo no alcanza, primero se quitan efectos y al final resolución
-    const r = ritmo.current
-    // Una pausa larga (cambiar de pestaña) no cuenta como lentitud
-    if (dt > 0.4) return
-    r.n++
-    r.s += dt
-    if (r.s > 1.5) {
-      const fps = r.n / r.s
-      gl.domElement.dataset.fps = Math.round(fps)
-      gl.domElement.dataset.calidad = calidad
-      r.malos = fps < 38 ? r.malos + 1 : 0
-      if (r.malos > 1 && calidad < 3) {
-        calidad++
-        r.malos = 0
-        if (calidad === 3) setDpr(Math.max(1, gl.getPixelRatio() * 0.7))
-      }
-      r.n = r.s = 0
-    }
+    ritmo(dt)
   }, 1)
 
   return <primitive object={e.mundo} />
@@ -298,7 +289,7 @@ function Mundo({ tipo, dir, mal, marco, quieto, onListo }) {
 export default function Escena(props) {
   return (
     <Canvas
-      dpr={calidad > 2 ? [1, 1.4] : [1, 2]}
+      dpr={calidad > 2 ? [0.8, 1] : modesto ? [1, 1.25] : ligero ? [1, 1.5] : [1, 2]}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: 1.02 }}
       camera={{ fov: FOV }}
       aria-hidden="true"

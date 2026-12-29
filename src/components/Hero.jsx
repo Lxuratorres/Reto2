@@ -2,33 +2,36 @@ import { useEffect, useRef, useState } from 'react'
 import { actores, viajes } from '../data/portada'
 import { ACTORES, MEDIO, proyectar, VIAJE } from './portada/composicion'
 import { abrirRemoto } from './portada/remoto'
+import { adelantar } from '../utils/adelanto'
+import { desocupado, ligero, modesto, pausa, quieto, redLenta, redMinima, version } from '../utils/equipo'
+import { SIN_TARJETA } from '../utils/ritmo'
 import './Hero.css'
 
-const quieto = window.matchMedia('(prefers-reduced-motion: reduce)')
-const tactil = window.matchMedia('(hover: none)')
-
 // Duración de la entrada (Hero.css); el 3D toma el lugar de la foto cuando termina
-const ENTRADA = 2400
+const ENTRADA = 1300
 
-// Por qué se queda la foto, o null si va el 3D. «3g» no cuenta como lenta:
-// Chrome la calcula por la demora de la red y la marca en conexiones que sí pueden
+// Por qué se queda la foto, o null si va el 3D
 function motivoFoto() {
-  const red = navigator.connection
-  if (quieto.matches) return 'el sistema pide reducir el movimiento'
-  if (red?.saveData) return 'el navegador tiene activo el ahorro de datos'
-  if (/2g/.test(red?.effectiveType ?? '')) return 'la conexión es muy lenta'
+  if (quieto) return 'el sistema pide reducir el movimiento'
+  if (redMinima()) return 'la conexión es muy lenta o ahorra datos'
   return null
 }
-const ligero = () => tactil.matches || (navigator.hardwareConcurrency ?? 8) <= 4 || (navigator.deviceMemory ?? 8) <= 4
 
 // El estudio 3D se arma una vez y se guarda: al volver al inicio ya está listo
 let estudio = null
+let cancelar = null
 let yaEntro = false
 let contarEtapa = () => {}
 let alPerder3D = () => {}
 function abrirEstudio() {
-  estudio ??= abrirRemoto({
-    ligero: ligero(),
+  if (estudio) return estudio
+  const corte = new AbortController()
+  cancelar = corte
+  const este = abrirRemoto({
+    senal: corte.signal,
+    ligero,
+    modesto,
+    version: version(),
     alCambiarEtapa: (viaje) => contarEtapa(viaje),
     alPerder(canvas) {
       canvas.closest('.hero')?.classList.remove('con-3d')
@@ -37,12 +40,14 @@ function abrirEstudio() {
       alPerder3D()
     },
   })
-  estudio.catch(() => (estudio = null))
-  return estudio
+  estudio = este
+  const fin = () => cancelar === corte && (cancelar = null)
+  este.then(fin, () => {
+    fin()
+    if (estudio === este) estudio = null
+  })
+  return este
 }
-
-const pausa = (ms) => new Promise((r) => setTimeout(r, ms))
-const desocupado = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 300)))
 
 // Zona sensible de cada actor: la plataforma y lo que hay encima
 const zonas = ACTORES.map(([x, y, z]) => {
@@ -84,7 +89,7 @@ export default function Hero() {
       const m = marco.current.getBoundingClientRect()
       const [w, h] = [Math.round(s.width), Math.round(s.height)]
       // Nítido, pero sin pedir más píxeles de los que un equipo medio maneja bien
-      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((ligero() ? 1.5e6 : 3e6) / (w * h)))
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((ligero ? 1.5e6 : 3e6) / (w * h)))
       await e.medir({ w, h, cx: m.left - s.left + m.width / 2, cy: m.top - s.top + m.height / 2, px: m.width / 2 / MEDIO[0], dpr })
     }
     const observa = new ResizeObserver(() => {
@@ -99,9 +104,12 @@ export default function Hero() {
 
     async function abrir() {
       const motivo = motivoFoto()
-      if (motivo) return console.info(`Portada con foto fija: ${motivo}.`)
-      // Primero el texto y la foto; el 3D se descarga cuando la página está desocupada
-      if (!estudio) await desocupado()
+      if (motivo) {
+        adelantar()
+        return console.info(`Portada con foto fija: ${motivo}.`)
+      }
+      // El 3D trabaja en su propio hilo: con buena red arranca de una vez; si no, primero el texto y la foto
+      if (!estudio && (modesto || redLenta())) await desocupado(400)
       while (!fuera && hero.closest('.is-moving')) await pausa(60)
       if (fuera) return
       e = await abrirEstudio()
@@ -114,6 +122,7 @@ export default function Hero() {
       hero.classList.add('con-3d')
       e.seguir()
       e.viajar()
+      adelantar()
       observa.observe(hero)
       observa.observe(marco.current)
       hero.addEventListener('pointermove', mirar, { passive: true })
@@ -124,7 +133,10 @@ export default function Hero() {
     const empezar = () =>
       abrir().catch((err) => {
         if (fuera) return
-        if (++intentos > 2) return console.warn('La portada se queda con la foto fija:', err)
+        if (++intentos > 2 || err.message.includes(SIN_TARJETA)) {
+          adelantar()
+          return console.warn('La portada se queda con la foto fija:', err)
+        }
         reintento = setTimeout(empezar, 1500 * intentos)
       })
     alPerder3D = () => {
@@ -143,6 +155,11 @@ export default function Hero() {
       observa.disconnect()
       hero.removeEventListener('pointermove', mirar)
       e?.pausar()
+      // Un 3D a medio preparar le quitaría velocidad a la pantalla siguiente
+      if (cancelar) {
+        cancelar.abort()
+        cancelar = estudio = null
+      }
     }
   }, [entra])
 

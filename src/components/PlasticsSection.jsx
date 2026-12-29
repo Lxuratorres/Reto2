@@ -1,26 +1,13 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { fuenteVida, futuro, plasticos, reciclaje } from '../data/plasticos'
+import { pantallaQuieta, puede3D, quieto, redMinima } from '../utils/equipo'
+import Foto3D from './Foto3D'
 import './PlasticsSection.css'
 
 const Escena = lazy(() => import('./plasticos/Escena'))
 const total = plasticos.length
-const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// Comprobarlo cuesta casi un segundo la primera vez: se recuerda
-let hay3D = null
-function puede3D() {
-  if (hay3D === null) {
-    const prueba = document.createElement('canvas').getContext('webgl2')
-    hay3D = Boolean(prueba)
-    prueba?.getExtension('WEBGL_lose_context')?.loseContext()
-  }
-  return hay3D
-}
-
-async function pantallaQuieta(el) {
-  do await new Promise((r) => requestAnimationFrame(r))
-  while (el.closest('.is-moving'))
-}
+// En un equipo que no pudo con la escena, las visitas siguientes abren de una vez con la foto
+let pesado = false
 
 // Si la escena 3D falla, la información sigue en pie
 class Resguardo extends Component {
@@ -42,8 +29,13 @@ export default function PlasticsSection() {
   const [dir, setDir] = useState(1)
   const [abierta, setAbierta] = useState(false)
   const [lista, setLista] = useState(false)
-  const [fallo, setFallo] = useState(false)
+  const [soloFoto, setSoloFoto] = useState(() => pesado || redMinima())
   const alListo = useCallback(() => setLista(true), [])
+  const alRendirse = useCallback(() => {
+    pesado = true
+    setSoloFoto(true)
+    setLista(false)
+  }, [])
   const cielo = useRef(null)
   const marco = useRef(null)
   const p = plasticos[i]
@@ -51,6 +43,7 @@ export default function PlasticsSection() {
 
   // La escena entra cuando la pantalla termina de moverse
   useEffect(() => {
+    if (soloFoto) return
     let fuera = false
     async function abrir() {
       if (cielo.current) await pantallaQuieta(cielo.current)
@@ -61,12 +54,12 @@ export default function PlasticsSection() {
     }
     abrir().catch((err) => {
       console.warn('No se pudo mostrar la escena de plásticos:', err)
-      if (!fuera) setFallo(true)
+      if (!fuera) setSoloFoto(true)
     })
     return () => {
       fuera = true
     }
-  }, [])
+  }, [soloFoto])
 
   const ir = (n, d) => {
     const k = (n + total) % total
@@ -78,16 +71,16 @@ export default function PlasticsSection() {
   return (
     <section className={`pla ${mal ? 'pla--mal' : ''} ${lista ? 'pla--lista' : ''}`} id="plasticos" aria-labelledby="pla-title">
       <div className="pla-cielo" ref={cielo}>
-        {abierta && (
-          <Resguardo onFallo={() => setFallo(true)}>
+        {abierta && !soloFoto && (
+          <Resguardo onFallo={alRendirse}>
             <Suspense fallback={null}>
-              <Escena tipo={i} dir={dir} mal={mal} marco={marco} quieto={quieto} onListo={alListo} />
+              <Escena tipo={i} dir={dir} mal={mal} marco={marco} quieto={quieto} onListo={alListo} onLento={alRendirse} />
             </Suspense>
           </Resguardo>
         )}
       </div>
       <div className="pla-marco" ref={marco}>
-        {fallo && <p>Este navegador no pudo mostrar la escena 3D. La información de cada plástico sigue disponible.</p>}
+        <Foto3D src={`/plasticos/foto-${p.code}-${mal ? 'mal' : 'bien'}.webp`} medio={[1.95, 1.5]} ancho={3.2} oculta={lista} />
       </div>
 
       <div className="pla-intro">
@@ -155,9 +148,11 @@ export default function PlasticsSection() {
           </a>
         </p>
       </div>
-      <p className="pla-gira" aria-hidden="true">
-        Arrastra para girar
-      </p>
+      {!soloFoto && (
+        <p className="pla-gira" aria-hidden="true">
+          Arrastra para girar
+        </p>
+      )}
     </section>
   )
 }

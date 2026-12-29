@@ -1,6 +1,11 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { capas, niveles, paises, paisPorId, nivelDe, anio, coordenadas, mundial } from '../data/contaminacion'
+import { ligero, pantallaQuieta, quieto, redLenta, redMinima } from '../utils/equipo'
+import Foto3D from './Foto3D'
 import './MapSection.css'
+
+// En un equipo que no pudo con el globo, las visitas siguientes abren de una vez con la foto
+let pesado = false
 
 const Fuente = ({ f, children }) => (
   <a className="mon-fuente" href={f.url} target="_blank" rel="noreferrer">
@@ -42,7 +47,8 @@ export default function MapSection() {
   const [capaId, setCapaId] = useState('mar')
   const [id, setId] = useState(null)
   const [pasa, setPasa] = useState(null)
-  const [fallo, setFallo] = useState(false)
+  const [listo, setListo] = useState(false)
+  const [soloFoto, setSoloFoto] = useState(() => pesado || redMinima())
   const [graficos, setGraficos] = useState(false)
   const lienzo = useRef(null)
   const marco = useRef(null)
@@ -68,10 +74,12 @@ export default function MapSection() {
   })
 
   useEffect(() => {
+    if (soloFoto) return
     let fuera = false
     async function abrir() {
       try {
-        const movil = window.innerWidth < 900
+        await pantallaQuieta(lienzo.current)
+        if (fuera) return
         const [{ crearGlobo }, mundo] = await Promise.all([
           import('./monitor/globo'),
           fetch('/monitor/mundo.json').then((r) => r.json()),
@@ -83,17 +91,23 @@ export default function MapSection() {
           etiqueta: etiqueta.current,
           paises,
           mundo,
-          texturas: movil ? '/monitor/tierra-movil.webp' : '/monitor/tierra.webp',
-          quieto: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          texturas: ligero || redLenta() ? '/monitor/tierra-movil.webp' : '/monitor/tierra.webp',
+          quieto,
           onElegir: setId,
           onPasar: setPasa,
+          onListo: () => setListo(true),
+          onLento() {
+            pesado = true
+            setListo(false)
+            setSoloFoto(true)
+          },
         })
         globo.current = g
         g.capa(inicio.current.lista)
         if (inicio.current.id) g.elegir(inicio.current.id)
       } catch (err) {
         console.warn('No se pudo mostrar el globo:', err)
-        if (!fuera) setFallo(true)
+        if (!fuera) setSoloFoto(true)
       }
     }
     abrir()
@@ -102,7 +116,7 @@ export default function MapSection() {
       globo.current?.cerrar()
       globo.current = null
     }
-  }, [])
+  }, [soloFoto])
 
   useEffect(() => {
     globo.current?.capa(lista)
@@ -122,7 +136,7 @@ export default function MapSection() {
   return (
     <section className={`monitor ${graficos ? 've-graficos' : ''}`} id="mapa" aria-labelledby="map-title">
       <div className="mon-cielo">
-        <canvas ref={lienzo} aria-hidden="true" />
+        {!soloFoto && <canvas ref={lienzo} aria-hidden="true" />}
         <div ref={etiqueta} className="mon-etiqueta" aria-hidden="true">
           <span>
             {pais?.n}
@@ -138,7 +152,7 @@ export default function MapSection() {
       </div>
 
       <div className="mon-marco" ref={marco}>
-        {fallo && <p className="mon-fallo">Este navegador no pudo mostrar el globo. Puedes consultar los países en la lista.</p>}
+        <Foto3D src="/monitor/globo.webp" medio={[1.14, 1.16]} ancho={1.36} oculta={listo} />
       </div>
 
       <div className="mon-izq">
@@ -324,7 +338,7 @@ export default function MapSection() {
       </div>
 
       <div className="mon-pie">
-        <div className="mon-zoom" role="group" aria-label="Mover el globo">
+        <div className="mon-zoom" hidden={soloFoto} role="group" aria-label="Mover el globo">
           <button type="button" onClick={() => globo.current?.girar(-30)} aria-label="Girar a la izquierda">‹</button>
           <button type="button" onClick={() => globo.current?.acercar(1 / 1.4)} aria-label="Alejar">−</button>
           <button type="button" onClick={() => globo.current?.acercar(1.4)} aria-label="Acercar">+</button>

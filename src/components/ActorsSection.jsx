@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { actores } from '../data/plasticos'
+import { pantallaQuieta, quieto, redMinima } from '../utils/equipo'
+import Foto3D from './Foto3D'
 import './ActorsSection.css'
+
+// En un equipo que no pudo con la escena, las visitas siguientes abren de una vez con la foto
+let pesado = false
 
 export default function ActorsSection() {
   const [i, setI] = useState(0)
@@ -12,17 +17,24 @@ export default function ActorsSection() {
   const a = actores[i]
 
   useEffect(() => {
+    if (pesado || redMinima()) return
     let fuera = false
-    Promise.all([import('./escenas/cadena'), import('./escenas/base')])
-      .then(async ([{ crearCadena }, { pantallaQuieta }]) => {
+    import('./escenas/cadena')
+      .then(async ({ crearCadena }) => {
         if (!fuera && lienzo.current) await pantallaQuieta(lienzo.current)
         if (fuera || !lienzo.current) return
         const nueva = await crearCadena({
           canvas: lienzo.current,
           marco: marco.current,
           actor: 0,
-          quieto: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          quieto,
           onElegir: setI,
+          onLento() {
+            pesado = true
+            setLista(false)
+            escena.current?.cerrar()
+            escena.current = null
+          },
         })
         if (fuera) return nueva.cerrar()
         escena.current = nueva
@@ -49,7 +61,9 @@ export default function ActorsSection() {
       <div className="act-cielo">
         <canvas ref={lienzo} aria-hidden="true" />
       </div>
-      <div className="act-marco" ref={marco} />
+      <div className="act-marco" ref={marco}>
+        <Foto3D src={`/portada3d/actor-${i}.webp`} medio={[2.72, 1.5]} ancho={3.4} oculta={lista} />
+      </div>
 
       <div className="act-intro">
         <h2 id="act-title">Quién mueve la cadena</h2>

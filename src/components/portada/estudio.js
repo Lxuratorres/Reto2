@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { ACTORES, ALTO, ANGULOS, DESCANSO, DIST, enVuelta, ESCALA, FIN_VIAJE, PLANETA, VIAJE } from './composicion'
+import { exigirTarjeta, vigilar } from '../../utils/ritmo'
 import { aire, corriente, crearEntorno, mancha, maqueta, planeta, transparente } from './materiales'
 
 const TAU = Math.PI * 2
@@ -23,8 +24,16 @@ class Vuelta extends THREE.Curve {
 }
 const CORTES = ANGULOS.map((a) => (a - 90) / 360)
 
-export async function crearEstudio(canvas, { ligero = false, avisar = () => {} } = {}) {
-  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+export async function crearEstudio(canvas, { ligero = false, modesto = false, version = '', exigir = false, avisar = () => {} } = {}) {
+  // La descarga corre a la vez que se prepara la luz
+  const archivos = Promise.all([
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/portada3d/ecosistema${version}.glb`),
+    new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', colorSpaceConversion: 'none' }).loadAsync('/portada3d/tierra.webp'),
+  ])
+  archivos.catch(() => {})
+  // «exigir»: sin tarjeta gráfica de verdad falla, y la portada se queda con la foto
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: exigir })
+  if (exigir) exigirTarjeta(gl)
   gl.debug.checkShaderErrors = import.meta.env.DEV
   gl.toneMapping = THREE.NeutralToneMapping
   gl.setClearColor(0, 0)
@@ -38,10 +47,7 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
   escena.environment = entorno.texture
   escena.environmentIntensity = 0.8
 
-  const [glb, mapa] = await Promise.all([
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/portada3d/ecosistema.glb'),
-    new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', colorSpaceConversion: 'none' }).loadAsync('/portada3d/tierra.webp'),
-  ])
+  const [glb, mapa] = await archivos
   const piezas = {}
   glb.scene.traverse((o) => {
     if (o.isMesh) piezas[o.name] = o
@@ -512,23 +518,20 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
     gl.render(escena, camara)
   }
 
-  // Si el equipo no alcanza, baja la nitidez; si ni así puede, deja la escena quieta
-  const ritmo = { suma: 0, n: 0 }
-  function medirRitmo(dt) {
-    if (dt > 0.4) return
-    ritmo.suma += dt
-    if (++ritmo.n < 45) return
-    const media = ritmo.suma / ritmo.n
-    ritmo.suma = ritmo.n = 0
-    if (media < 0.027) return
-    if (vista.dpr > 0.8) {
-      vista.dpr = Math.max(0.75, vista.dpr * 0.8)
-      gl.setPixelRatio(vista.dpr)
-      gl.setSize(vista.w, vista.h, false)
-    } else if (gl.shadowMap.enabled) {
-      sol.castShadow = false
-      gl.shadowMap.enabled = false
-    } else if (media > 0.14) {
+  // Si el equipo no alcanza, baja la nitidez y luego las sombras; si ni así puede, deja la escena quieta
+  const nitidez = (k) => () => {
+    vista.dpr = Math.max(0.75, Math.min(vista.dpr, 1.5) * k)
+    gl.setPixelRatio(vista.dpr)
+    gl.setSize(vista.w, vista.h, false)
+  }
+  const sinSombras = () => {
+    sol.castShadow = false
+    gl.shadowMap.enabled = false
+  }
+  const medirRitmo = vigilar({
+    limite: modesto ? 0.045 : 0.027,
+    rebajas: ligero ? [nitidez(0.8), nitidez(0.7)] : [nitidez(0.8), sinSombras, nitidez(0.8), nitidez(0.7)],
+    rendirse() {
       quieto = true
       viaje.t = viaje.etapa = -1
       escamas.visible = pellets.visible = false
@@ -537,11 +540,13 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
         residuo.g.scale.setScalar(residuo.escala)
       }
       avisar({ etapa: -1, material: 0 })
-    }
-  }
+    },
+  })
 
   function paso(ahora) {
     raf = 0
+    // En equipos modestos basta con 30 cuadros por segundo
+    if (modesto && antes && ahora - antes < 28) return pedir()
     const real = antes ? (ahora - antes) / 1000 : 0.016
     const dt = Math.min(0.1, real)
     antes = ahora

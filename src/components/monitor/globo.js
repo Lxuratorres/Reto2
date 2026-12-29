@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { ligero, modesto } from '../../utils/equipo'
+import { exigirTarjeta, vigilar } from '../../utils/ritmo'
 
 const RAD = Math.PI / 180
 const FOV = 30
@@ -139,12 +141,12 @@ const fsAire = /* glsl */ `
 
 const suave = { transparent: true, depthWrite: false }
 
-export function crearGlobo({ canvas, marco, etiqueta, paises, mundo, texturas, quieto, onElegir, onPasar }) {
+export function crearGlobo({ canvas, marco, etiqueta, paises, mundo, texturas, quieto, onElegir, onPasar, onListo, onLento }) {
   const formas = abrir(mundo)
   const porId = new Map(paises.map((p) => [p.id, p]))
-  const movil = window.innerWidth < 900
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
+  exigirTarjeta(renderer)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, modesto ? 1.1 : ligero ? 1.5 : 1.75))
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace
   const escena = new THREE.Scene()
   const camara = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60)
@@ -162,8 +164,8 @@ export function crearGlobo({ canvas, marco, etiqueta, paises, mundo, texturas, q
     t.anisotropy = 4
     return { c, t, g: c.getContext('2d') }
   }
-  const datos = lienzo(movil ? 2048 : 4096)
-  const marca = lienzo(2048)
+  const datos = lienzo(ligero ? 2048 : 4096)
+  const marca = lienzo(ligero ? 1024 : 2048)
 
   const trazar = (g, forma, k) => {
     g.beginPath()
@@ -199,7 +201,7 @@ export function crearGlobo({ canvas, marco, etiqueta, paises, mundo, texturas, q
       uListo: { value: 0 },
     },
   })
-  globo.add(new THREE.Mesh(new THREE.SphereGeometry(1, 128, 80), matMundo))
+  globo.add(new THREE.Mesh(new THREE.SphereGeometry(1, ligero ? 80 : 128, ligero ? 50 : 80), matMundo))
 
   const aire = new THREE.Mesh(
     new THREE.SphereGeometry(1.17, 64, 48),
@@ -452,9 +454,18 @@ export function crearGlobo({ canvas, marco, etiqueta, paises, mundo, texturas, q
   canvas.style.cursor = 'grab'
 
   /* ---------- Bucle ---------- */
+  const nitidez = (k) => () => {
+    renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * k))
+    medir()
+  }
+  const ritmo = vigilar({ limite: modesto ? 0.045 : 0.027, rebajas: [nitidez(0.8), nitidez(0.7)], rendirse: onLento })
+  let avisado = false
   function cuadro(ahora) {
     if (!vivo) return
     raf = requestAnimationFrame(cuadro)
+    // En equipos modestos basta con 30 cuadros por segundo
+    if (modesto && ahora - antes < 28) return
+    ritmo((ahora - antes) / 1000)
     const dt = Math.min(0.05, (ahora - antes) / 1000)
     antes = ahora
     const ir = (v) => 1 - Math.exp(-dt * v)
@@ -513,6 +524,11 @@ export function crearGlobo({ canvas, marco, etiqueta, paises, mundo, texturas, q
       etiqueta.style.opacity = visible ? 1 : 0
     } else etiqueta.style.opacity = 0
     renderer.render(escena, camara)
+    // La foto se va cuando el globo ya tiene su mapa y sus colores
+    if (!avisado && uVer.value > 0.5) {
+      avisado = true
+      onListo()
+    }
   }
   raf = requestAnimationFrame(cuadro)
 

@@ -51,11 +51,8 @@
   grid-area: 1 / 2;
 }
 
-.mon-fallo {
-  max-width: 34ch;
-  margin: 30vh auto 0;
-  text-align: center;
-  color: var(--suave);
+.mon-zoom[hidden] {
+  visibility: hidden;
 }
 
 .monitor h2 {
