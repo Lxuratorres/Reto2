@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
 
-from app.models.enums import TipoCodigoQR, TipoZona
+from app.models.enums import Grado, Material, TipoCodigoQR, TipoZona
 from app.schemas.auth import RegistroComunidad, _solo_digitos
 from app.services.comun import digito_nit
 
@@ -131,5 +131,23 @@ class TagVincular(BaseModel):
 class DestinoCrear(BaseModel):
     nombre: _texto(3, 60)
     tipo: TipoZona
+    nivel: int | None = Field(default=None, ge=1, le=5)
     latitud: Decimal | None = Field(default=None, ge=-90, le=90)
     longitud: Decimal | None = Field(default=None, ge=-180, le=180)
+
+
+class PrecioCentro(BaseModel):
+    material: Material
+    grado: Grado
+    precio_kg: int = Field(gt=0, le=100_000)
+
+
+class PreciosCentro(BaseModel):
+    precios: list[PrecioCentro] = Field(min_length=1, max_length=20)
+
+
+class ZonaDelCentro(BaseModel):
+    """Solo se cambia lo que se envía. bono vacío (null) = volver a la regla general."""
+
+    nivel: int | None = Field(default=None, ge=1, le=5)
+    bono: int | None = Field(default=None, ge=0, le=100_000)

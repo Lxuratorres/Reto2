@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { materials } from '../../data/admin'
 import { savePrices } from '../../data/territorioApi'
 
-function Price({ label, value, saved, onChange }) {
-  const wrong = !(Number(value) > 0)
+export function Price({ label, value, saved, onChange, free }) {
+  const wrong = !(Number(value) > 0) && !free
   return (
     <label className={`ges-price ${value !== saved ? 'changed' : ''}`}>
       <span aria-hidden="true">$</span>

@@ -245,3 +245,58 @@ def test_tags_y_destinos(cliente, admin_headers):
     assert (p["entradas"][0]["reciclador"], p["entradas"][0]["saco"], p["entradas"][0]["kg"]) == ("Ana", saco, 7)
     cliente.post(f"{API}/acopio/lotes", headers=h, json={"material": "PET", "grado": "B", "kg": 5})
     assert cliente.get(f"{API}/acopio/panel", headers=h).json()["entradas"][0]["kg"] == 2
+
+
+def _viaje(cliente, h, saco, zona_id, kg, carnet="ID-REC-001"):
+    assert cliente.post(f"{API}/acopio/sacos/entregar", headers=h, json={
+        "carnet": carnet, "saco": saco, "zona_id": zona_id}).status_code == 201
+    r = cliente.post(f"{API}/acopio/entregas", headers=h, data={
+        "saco": saco, "origen": "playa", "grado": "B", "lineas": json.dumps([{"material": "PET", "kg": kg}])})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def test_precios_niveles_y_beneficio_por_saco(cliente, admin_headers):
+    h, _ = _aprobado(cliente, admin_headers)
+    _crear_usuario("acopio", "otro@prueba.co", "3004445566", "22222222", "acopio")
+    otro = _token(cliente, "otro@prueba.co")
+    cliente.post(f"{API}/acopio/codigos", headers=h, json={"tipo": "carnet", "cantidad": 1})
+    saco = cliente.post(f"{API}/acopio/codigos", headers=h, json={"tipo": "saco", "cantidad": 1}).json()[0]
+    cliente.post(f"{API}/acopio/recicladores", headers=h, data={"nombre": "Ana", "carnet": "ID-REC-001"})
+    zonas = {z["nombre"]: z for z in cliente.get(f"{API}/acopio/panel", headers=h).json()["zonas"]}
+    cano = zonas["Caño Juan Angola"]
+    assert cano["nivel"] == 5 and cano["bono"] == 200 and zonas["Bocagrande"]["bono"] == 0
+
+    # Precio propio: solo cambia en este centro
+    assert cliente.put(f"{API}/acopio/precios", headers=h, json={
+        "precios": [{"material": "PET", "grado": "B", "precio_kg": 0}]}).status_code == 422
+    assert cliente.put(f"{API}/acopio/precios", headers=h, json={
+        "precios": [{"material": "PET", "grado": "B", "precio_kg": 1600}]}).json()["PET"] == {"a": 1530, "b": 1600}
+    assert cliente.get(f"{API}/acopio/panel", headers=otro).json()["precios"]["PET"]["b"] == 1530
+
+    # Baja el nivel: deja de pagar el bono general. Con bono propio paga lo que diga el centro
+    url = f"{API}/acopio/zonas/{cano['id']}"
+    assert cliente.patch(url, headers=h, json={"nivel": 6}).status_code == 422
+    assert cliente.patch(url, headers=h, json={"nivel": 2}).json()["bono"] == 0
+    assert _viaje(cliente, h, saco, cano["id"], 10)["total_pagado"] == 16000
+    assert cliente.patch(url, headers=h, json={"bono": 350}).json() == {
+        "id": cano["id"], "nombre": "Caño Juan Angola", "nivel": 2, "bono": 350}
+    assert _viaje(cliente, h, saco, cano["id"], 10)["total_pagado"] == 19500
+    en_otro = {z["nombre"]: z for z in cliente.get(f"{API}/acopio/panel", headers=otro).json()["zonas"]}
+    assert en_otro["Caño Juan Angola"]["nivel"] == 2 and en_otro["Caño Juan Angola"]["bono"] == 0
+    assert cliente.patch(url, headers=h, json={"bono": None}).json()["bono"] == 0
+
+    # Un saco muy pesado no da dos veces el mismo beneficio
+    _crear_usuario("empresa", "empresa@prueba.co", "3004445577", "33333333", "empresa_aliada")
+    emp = _token(cliente, "empresa@prueba.co")
+    kit = cliente.post(f"{API}/empresa/beneficios", headers=emp, json={
+        "tipo": "dinero", "nombre": "Apoyo de $50.000", "kg": 25, "cupos": 9, "hasta": "2099-01-01"}).json()["id"]
+    _viaje(cliente, h, saco, cano["id"], 180)
+    entregar = f"{API}/acopio/recicladores/ID-REC-001/beneficios/{kit}"
+    assert cliente.post(entregar, headers=h).status_code == 201
+    r = cliente.post(entregar, headers=h)
+    assert r.status_code == 409 and "último saco" in r.json()["detail"]
+    assert cliente.get(f"{API}/acopio/panel", headers=h).json()["recicladores"][0]["esperan_saco"] == [kit]
+    _viaje(cliente, h, saco, cano["id"], 1)
+    assert cliente.get(f"{API}/acopio/panel", headers=h).json()["recicladores"][0]["esperan_saco"] == []
+    assert cliente.post(entregar, headers=h).status_code == 201

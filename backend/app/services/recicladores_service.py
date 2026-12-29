@@ -100,7 +100,7 @@ def panel(db: Session, usuario: Usuario) -> dict:
         "centros": list(centros.values()),
         "saco": sacos_service.salidas(db, SalidaSaco.id == saco.id)[0] if saco else None,
         "resumen": impacto_service.resumen(db, reciclador_id=persona.id),
-        "precios": acopio_service.precios(db),
+        "precios": acopio_service.precios(db, persona.acopio_id),
         "entregas": [
             {"codigo": e.codigo, "fecha": e.creado_en, "centro": acopio, "lugar": zona, "grado": e.grado.value,
              "bono": e.bono_zona, "total": e.total_pagado,

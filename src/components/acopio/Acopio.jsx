@@ -7,6 +7,7 @@ import Grupos from './Grupos'
 import Inicio from './Inicio'
 import Lotes from './Lotes'
 import MiCentro from './MiCentro'
+import PreciosZonas from './PreciosZonas'
 import Recibir from './Recibir'
 import Recicladores from './Recicladores'
 import Sacos from './Sacos'
@@ -76,6 +77,13 @@ const screens = {
     icon: 'truck',
     text: 'Carga lo que ya procesaste, súbele su certificado y véndelo a las empresas.',
     Screen: Lotes,
+  },
+  precios: {
+    label: 'Precios y zonas',
+    short: 'Precios',
+    icon: 'price',
+    text: 'Lo que pagas por kilo, el nivel de cada zona y su bono.',
+    Screen: PreciosZonas,
   },
   transparencia: {
     label: 'Transparencia',

@@ -14,13 +14,12 @@ export let benefitGoals = {}
 export let benefitIds = {}
 export let challengeGoals = {}
 export let challengeIds = {}
-let minBonusLevel = 4
 // Número de tag -> código del carnet o saco
 export let tagCodes = {}
 export const cleanTag = (text) => text.replace(/[\s:.-]/g, '').toUpperCase()
 
 export function setCatalog(catalog) {
-  ;({ prices, zones, cleanPoints, destinations, benefitGoals, benefitIds, challengeGoals, challengeIds, minBonusLevel, tagCodes } = catalog)
+  ;({ prices, zones, cleanPoints, destinations, benefitGoals, benefitIds, challengeGoals, challengeIds, tagCodes } = catalog)
 }
 
 // El origen define el grado: hoteles y comercios entregan limpio
@@ -126,7 +125,9 @@ export const initials = (name) =>
 
 // Beneficios que la persona ya se ganó
 export const readyBenefits = (person) =>
-  Object.keys(benefitGoals).filter((name) => (person.progress[name] ?? 0) >= benefitGoals[name])
+  Object.keys(benefitGoals).filter(
+    (name) => (person.progress[name] ?? 0) >= benefitGoals[name] && !person.waiting?.includes(name),
+  )
 
 const editPerson = (data, code, change) => ({
   ...data,
@@ -153,9 +154,9 @@ export function settle({ lines, grade }, zone) {
     })
   const kg = round(accepted.reduce((sum, l) => sum + l.kg, 0))
   const rejected = round(lines.reduce((sum, l) => sum + l.kg, 0) - kg)
-  const zoneBonus = Number(prices.bonus)
-  const high = findDestination(zone)?.level >= minBonusLevel
-  const bonus = high ? Math.round(zoneBonus * kg) : 0
+  const zoneBonus = zones.find((z) => z.name === zone)?.bonus ?? 0
+  const high = zoneBonus > 0
+  const bonus = Math.round(zoneBonus * kg)
   return { accepted, kg, rejected, high, bonus, zoneBonus, total: accepted.reduce((sum, l) => sum + l.subtotal, bonus) }
 }
 

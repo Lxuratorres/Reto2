@@ -270,6 +270,13 @@ export default function Recibir({ data, run, draft, setDraft }) {
                 </table>
               )}
               {bill.rejected > 0 && <p className="com-help">Rechazado, sin pago: {kilos(bill.rejected)}</p>}
+              <p className="com-help">
+                ¿Cambió el precio?{' '}
+                <a className="com-link" href="#acopio/precios">
+                  Ajústalo en Precios y zonas
+                </a>{' '}
+                y vuelve: este saco queda como lo dejaste.
+              </p>
               <p className="aco-total">
                 <span>Total a pagar</span>
                 <strong>{pesos(bill.total)}</strong>

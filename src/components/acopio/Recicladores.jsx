@@ -179,6 +179,13 @@ function Profile({ person, tag, run, openScreen, onGive, onDocument, onPrint }) 
           <Progress key={name} name={name} value={person.progress[name] ?? 0} goal={goal} />
         ))}
       </ul>
+      {person.waiting
+        .filter((name) => person.progress[name] >= benefitGoals[name])
+        .map((name) => (
+          <p key={name} className="com-help">
+            Ya recibió {name.toLowerCase()} con su último saco. Podrá ganarlo otra vez con el siguiente.
+          </p>
+        ))}
       {readyBenefits(person).map((name) => (
         <button key={name} type="button" className="ges-btn" onClick={() => onGive(name)}>
           <Icon name="gift" size={18} /> Entregar {name.toLowerCase()}

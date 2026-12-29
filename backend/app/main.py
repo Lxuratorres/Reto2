@@ -17,7 +17,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_nombre,
-    version="0.4.0",   # 0.4: acopio, empresa aliada, lotes, transformadora, alcaldía, beneficios y Carey
+    version="0.7.0",   # sube con cada migración: sirve para saber en /health qué versión está corriendo
     description="Backend de Heroica Verde · CODNOVA · Reto 2 «Reciclo y gano».",
 )
 

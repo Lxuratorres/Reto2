@@ -133,6 +133,31 @@ class PrecioMaterial(Base):
     actualizado_en: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+class AcopioPrecio(Base):
+    """Precio propio de un centro. Si no hay, vale el general (PrecioMaterial)."""
+
+    __tablename__ = "acopio_precios"
+
+    acopio_id: Mapped[UUID] = mapped_column(ForeignKey("organizaciones.id"), primary_key=True)
+    material: Mapped[Material] = mapped_column(pg_enum(Material, "material_plastico"), primary_key=True)
+    grado: Mapped[Grado] = mapped_column(pg_enum(Grado, "grado_material"), primary_key=True)
+    precio_kg: Mapped[int]
+    actualizado_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
+    actualizado_en: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class AcopioBono(Base):
+    """Bono propio de un centro para una zona. Si no hay, vale la regla general por nivel."""
+
+    __tablename__ = "acopio_bonos"
+
+    acopio_id: Mapped[UUID] = mapped_column(ForeignKey("organizaciones.id"), primary_key=True)
+    zona_id: Mapped[UUID] = mapped_column(ForeignKey("zonas.id"), primary_key=True)
+    bono_kg: Mapped[int]
+    actualizado_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
+    actualizado_en: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
 class Parametro(Base):
     __tablename__ = "parametros"
 

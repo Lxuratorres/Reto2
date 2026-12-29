@@ -9,7 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.core.deps import DB, Acopio, CentroInscrito
 from app.models.enums import Grado, OrigenMaterial
-from app.schemas.centros import AceptarReciclador, CodigosDelCentro, DatosReciclador, DestinoCrear, EstadoCodigoCentro, RastreoCrear, TagVincular
+from app.schemas.centros import AceptarReciclador, CodigosDelCentro, DatosReciclador, DestinoCrear, EstadoCodigoCentro, PreciosCentro, RastreoCrear, TagVincular, ZonaDelCentro
 from app.schemas.operacion import CambioGrupo, GrupoCrear, LineaPeso, LoteCrear, SacoEntregar
 from app.services import (
     acopio_service, centros_service, documentos, impacto_service, lotes_service, recicladores_service, sacos_service,
@@ -208,9 +208,21 @@ def vincular_tag(codigo: str, datos: TagVincular, db: DB, usuario: Acopio) -> di
 
 
 @router.post("/destinos", status_code=status.HTTP_201_CREATED)
-def crear_destino(datos: DestinoCrear, db: DB, _: Acopio) -> dict:
+def crear_destino(datos: DestinoCrear, db: DB, usuario: Acopio) -> dict:
     """Agrega un lugar a la lista de destinos."""
-    return sacos_service.crear_destino(db, datos)
+    return sacos_service.crear_destino(db, usuario, datos)
+
+
+@router.put("/precios")
+def guardar_precios(datos: PreciosCentro, db: DB, usuario: Acopio) -> dict:
+    """Precio por kilo que paga este centro. No cambia los de otros centros ni los pagos ya hechos."""
+    return acopio_service.guardar_precios(db, usuario, datos)
+
+
+@router.patch("/zonas/{zona_id}")
+def actualizar_zona(zona_id: UUID, datos: ZonaDelCentro, db: DB, usuario: Acopio) -> dict:
+    """Cambia el nivel de una zona y el bono que paga este centro."""
+    return acopio_service.actualizar_zona(db, usuario, zona_id, datos)
 
 
 @router.get("/sacos/{codigo}")
