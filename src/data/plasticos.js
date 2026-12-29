@@ -82,7 +82,7 @@ export const actores = [
     hace: 'Recoge el plástico en las zonas críticas de la ciudad y lo lleva al centro de acopio.',
     clave: 'Qué gana',
     detalle: 'Pago por lo que recoge y beneficios de los aliados: alimentación, bonos, ropa y conectividad.',
-    enlace: { href: '#registro', texto: 'Únete como reciclador' },
+    enlace: { href: '#registro/reciclador', texto: 'Únete como reciclador' },
   },
   {
     id: 'acopio',

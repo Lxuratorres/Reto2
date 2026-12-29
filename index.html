@@ -11,15 +11,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@500;600&amp;family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,700&amp;family=Outfit:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@500;600&amp;family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,700&amp;family=Outfit:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" /></noscript>
-    <!-- La foto de portada empieza a bajar de una vez, solo si se entra por el inicio -->
+    <!-- Las fotos de la portada empiezan a bajar de una vez, solo si se entra por el inicio -->
     <script>
       if (!location.hash || location.hash === '#inicio') {
-        const l = document.createElement('link')
-        l.rel = 'preload'
-        l.as = 'image'
-        l.fetchPriority = 'high'
-        l.href = matchMedia('(max-aspect-ratio: 1/1)').matches ? '/portada3d/alta.webp' : '/portada3d/ancha.webp'
-        document.head.append(l)
+        for (const foto of ['planeta', 'actores']) {
+          const l = document.createElement('link')
+          l.rel = 'preload'
+          l.as = 'image'
+          l.href = `/portada3d/${foto}.webp`
+          document.head.append(l)
+        }
       }
     </script>
     <title>Heroica Verde | Una Cartagena más limpia</title>

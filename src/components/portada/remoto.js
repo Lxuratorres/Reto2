@@ -1,5 +1,5 @@
 // Lado de la página: crea el lienzo, se lo entrega al hilo del 3D y le pasa órdenes
-export async function abrirRemoto(alPerder) {
+export async function abrirRemoto({ ligero, alPerder }) {
   const canvas = document.createElement('canvas')
   if (!canvas.transferControlToOffscreen) throw new Error('este navegador no dibuja 3D en un hilo aparte')
   const hilo = new Worker(new URL('./hilo.js', import.meta.url), { type: 'module' })
@@ -28,7 +28,7 @@ export async function abrirRemoto(alPerder) {
     })
   const fuera = canvas.transferControlToOffscreen()
   try {
-    await pedir('abrir', { canvas: fuera }, [fuera])
+    await pedir('abrir', { canvas: fuera, ligero }, [fuera])
   } catch (e) {
     cerrar(e)
     throw e
@@ -38,7 +38,8 @@ export async function abrirRemoto(alPerder) {
     canvas,
     firma: '',
     medir: (d) => pedir('medir', d),
-    elegir: (i, sinAnimar) => suelta('elegir', { i, sinAnimar }),
+    elegir: (i) => suelta('elegir', i),
+    mirar: (x, y) => suelta('mirar', { x, y }),
     pausar: () => suelta('pausar'),
     seguir: () => suelta('seguir'),
   }

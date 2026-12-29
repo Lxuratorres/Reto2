@@ -1,195 +1,160 @@
 import * as THREE from 'three'
 
-// Ruido 3D: manchas, rayones y arrugas sin descargar texturas.
-// Cada punto guarda la pendiente (xyz) y la altura (w), y se repite sin costura
-function texturaRuido(N = 64) {
-  const alto = new Float32Array(N ** 3)
-  let s = 11
-  const azar = () => (s = (s * 16807) % 2147483647) / 2147483647
-  for (const [celdas, peso] of [[8, 0.62], [16, 0.38]]) {
-    const red = Float32Array.from({ length: celdas ** 3 }, azar)
-    const c = Array.from({ length: N }, (_, i) => {
-      const x = (i / N) * celdas
-      const f = x % 1
-      const a = Math.floor(x)
-      return [a, (a + 1) % celdas, f * f * f * (f * (f * 6 - 15) + 10)]
-    })
-    for (let z = 0, o = 0; z < N; z++)
-      for (let y = 0; y < N; y++)
-        for (let x = 0; x < N; x++, o++) {
-          const [x0, x1, u] = c[x]
-          const [y0, y1, v] = c[y]
-          const [z0, z1, w] = c[z]
-          const r = (i, j, k) => red[i + celdas * (j + celdas * k)]
-          const capa = (k) => {
-            const a = r(x0, y0, k) + (r(x1, y0, k) - r(x0, y0, k)) * u
-            return a + (r(x0, y1, k) + (r(x1, y1, k) - r(x0, y1, k)) * u - a) * v
-          }
-          const a = capa(z0)
-          alto[o] += (a + (capa(z1) - a) * w) * peso
-        }
-  }
-  const datos = new Uint16Array(N ** 3 * 4)
-  const en = (x, y, z) => alto[((x + N) % N) + N * (((y + N) % N) + N * ((z + N) % N))]
-  const h = THREE.DataUtils.toHalfFloat
-  for (let z = 0, o = 0; z < N; z++)
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++, o += 4) {
-        // Pendiente medida en celdas grandes del ruido
-        datos[o] = h((en(x + 1, y, z) - en(x - 1, y, z)) * 4)
-        datos[o + 1] = h((en(x, y + 1, z) - en(x, y - 1, z)) * 4)
-        datos[o + 2] = h((en(x, y, z + 1) - en(x, y, z - 1)) * 4)
-        datos[o + 3] = h(en(x, y, z))
-      }
-  const t = new THREE.Data3DTexture(datos, N, N, N)
-  t.format = THREE.RGBAFormat
-  t.type = THREE.HalfFloatType
-  t.minFilter = t.magFilter = THREE.LinearFilter
-  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping
-  t.needsUpdate = true
-  return t
-}
-let tejido = null
-
 const RUIDO = /* glsl */ `
-varying vec3 vObj;
-varying vec2 vOc;
-uniform highp sampler3D uRuido;
-float capas(vec3 p) { return texture(uRuido, p / 8.).w; }
-// Pendiente de una capa de relieve con frecuencia f
-vec3 pend(vec3 p, vec3 f) { return texture(uRuido, p * f / 8.).xyz * f; }
-`
+float azar(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float ruido(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(azar(i), azar(i + vec3(1,0,0)), f.x), mix(azar(i + vec3(0,1,0)), azar(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(azar(i + vec3(0,0,1)), azar(i + vec3(1,0,1)), f.x), mix(azar(i + vec3(0,1,1)), azar(i + vec3(1,1,1)), f.x), f.y), f.z);
+}`
 
-/* relieve: pendiente(p) en GLSL · color: retoca diffuseColor y roughnessFactor
-   pasaLuz: cuánta luz deja pasar la pared · filo: el plástico se ve más oscuro de canto */
-function material(datos, { relieve, fuerza = 0, color = '', pasaLuz = 0, filo = 0, dentro = 0.4 } = {}) {
-  const m = new THREE.MeshPhysicalMaterial(datos)
+// La sombra propia viene horneada en uv.x y lo áspero de cada pieza en uv.y
+export function maqueta(datos, brillo = { value: 0 }) {
+  const m = new THREE.MeshStandardMaterial(datos)
   m.onBeforeCompile = (s) => {
-    s.uniforms.uRuido = { value: tejido }
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;\nvarying vec2 vOc;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = (modelMatrix * vec4(position, 1.)).xyz; vOc = uv;')
+    s.uniforms.uBrillo = brillo
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vDato;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDato = uv;')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${RUIDO}\n${relieve ? `vec3 relieve(vec3 p) { ${relieve} }` : ''}`)
-      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n{ vec3 p = vObj; ${color} }`)
+      .replace('#include <common>', '#include <common>\nvarying vec2 vDato;\nuniform float uBrillo;')
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness${datos.roughness === undefined ? ' * vDato.y' : ''};`)
       .replace(
-        '#include <clearcoat_normal_fragment_begin>',
-        `#include <clearcoat_normal_fragment_begin>
-        ${relieve ? `{
-          vec3 g = (viewMatrix * vec4(relieve(vObj), 0.)).xyz * ${fuerza.toFixed(5)};
-          normal = normalize(normal - (g - dot(g, normal) * normal));
-          #ifdef USE_CLEARCOAT
-          clearcoatNormal = normal;
-          #endif
-        }` : ''}
-        ${filo ? `diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1. + ${filo.toFixed(2)} * (1. / max(.16, abs(dot(normal, normalize(vViewPosition)))) - 1.)));` : ''}`,
-      )
-      .replace(
-        '#include <lights_fragment_maps>',
-        `#include <lights_fragment_maps>
-        {
-          // La luz del entorno entra solo donde el objeto no se tapa a sí mismo
-          float oc = gl_FrontFacing ? vOc.x : ${dentro.toFixed(2)};
-          float br = clamp(oc * oc * 1.25 - .06, 0., 1.);
-          irradiance = irradiance * oc * .34 ${pasaLuz ? `+ getIBLIrradiance(-geometryNormal) * ${pasaLuz.toFixed(2)} * (.4 + .6 * oc)` : ''};
-          radiance *= br;
-          #ifdef USE_CLEARCOAT
-          clearcoatRadiance *= br;
-          #endif
-        }`,
-      )
-      // Los brillos vienen de las cajas de luz del estudio, no de las luces de sombra
-      .replace(
-        '#include <lights_fragment_end>',
-        `#include <lights_fragment_end>
-        reflectedLight.directSpecular = vec3(0.);
-        #ifdef USE_CLEARCOAT
-        clearcoatSpecularDirect = vec3(0.);
-        #endif`,
+        '#include <aomap_fragment>',
+        `float oc = smoothstep(.02, .98, vDato.x);
+        reflectedLight.indirectDiffuse *= oc * mix(vec3(.86, 1.04, .84), vec3(1.), oc);
+        reflectedLight.indirectSpecular *= oc * oc;
+        reflectedLight.directDiffuse *= .45 + .55 * oc;
+        totalEmissiveRadiance += diffuseColor.rgb * uBrillo * oc;`,
       )
   }
-  m.customProgramCacheKey = () => JSON.stringify([relieve, fuerza, color, pasaLuz, filo, dentro])
+  m.customProgramCacheKey = () => `maqueta${datos.roughness}`
   return m
 }
 
-export function crearMateriales() {
-  tejido ??= texturaRuido()
-  const pvc = material(
-    { color: '#119be0', roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.17, ior: 1.53 },
-    {
-      relieve: 'return pend(p, vec3(5.)) + pend(p, vec3(38.)) * .1;',
-      fuerza: 0.004,
-      // Uso real: tono desigual, roces claros y suciedad en puntos, como en la foto
-      color: `
-        float n = capas(p * 2.3);
-        diffuseColor.rgb *= .86 + .28 * n;
-        float roce = smoothstep(.6, .78, capas(p * vec3(9., 26., 11.) + 4.));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.33, .62, .82), roce * .13);
-        float mugre = smoothstep(.54, .72, capas(p * 1.9 + 11.)) * smoothstep(.5, .74, capas(p * 19.));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .075, .05), mugre * .5);
-        roughnessFactor = clamp(roughnessFactor + (n - .5) * .3 + mugre * .3 + roce * .12, .12, 1.);`,
-      pasaLuz: 0.05,
-      dentro: 0.3,
-    },
-  )
-  const pead = material(
-    { color: '#fbfcfc', roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.24, ior: 1.54 },
-    {
-      relieve: 'return pend(p, vec3(3.)) * 2. + pend(p, vec3(46.)) * .3;',
-      fuerza: 0.0026,
-      color: 'roughnessFactor += (capas(p * 6.) - .5) * .14;',
-      pasaLuz: 0.5,
-    },
-  )
-  const peadTapa = material({ color: '#fbfcfc', roughness: 0.3, clearcoat: 0.3, clearcoatRoughness: 0.25 }, { pasaLuz: 0.3 })
-  const pet = material(
-    {
-      color: '#f3f8fe', roughness: 0.03, transmission: 1, thickness: 0.07, ior: 1.5, specularIntensity: 1,
-      side: THREE.DoubleSide, envMapIntensity: 1.7,
-    },
-    { relieve: 'return pend(p, vec3(4.));', fuerza: 0.006, filo: 2.6, dentro: 0.75 },
-  )
-  const petTapa = material({ color: '#0f5fc4', roughness: 0.3, clearcoat: 0.45, clearcoatRoughness: 0.16 }, { pasaLuz: 0.05 })
-  const bolsa = material(
-    {
-      color: '#86bdf4', roughness: 0.27, transmission: 0.74, thickness: 0.02, ior: 1.3, clearcoat: 0.55, clearcoatRoughness: 0.2,
-      side: THREE.DoubleSide, envMapIntensity: 1.1,
-    },
-    {
-      relieve: 'vec3 q = p + vec3(p.y * .12, 0., 0.); return pend(q, vec3(8., 1.5, 8.)) * 1.3 + pend(p + 3., vec3(15., 7., 15.)) * .45 + pend(p, vec3(40., 26., 40.)) * .05;',
-      fuerza: 0.022,
-      color: 'if (vOc.y < .5) discard;',
-      pasaLuz: 0.6,
-      filo: 0.4,
-      dentro: 0.55,
-    },
-  )
-  return { 'pvc-': pvc, 'pead-cuerpo': pead, 'pead-tapa': peadTapa, 'pet-cuerpo': pet, 'pet-tapa': petTapa, 'bolsa-': bolsa }
+// Plástico transparente sin pasada extra: de frente deja ver, de canto se marca
+export function transparente(color, dentro = 0.3) {
+  const m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.06, transparent: true, side: THREE.DoubleSide, envMapIntensity: 1.5, depthWrite: false })
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `float canto = 1. - abs(dot(normal, normalize(vViewPosition)));
+      float luz = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+      diffuseColor.a = clamp(${dentro.toFixed(2)} + .75 * pow(canto, 2.2) + .5 * smoothstep(.85, 2.2, luz), 0., .97);
+      #include <opaque_fragment>`,
+    )
+  }
+  m.customProgramCacheKey = () => `transparente${dentro}`
+  return m
 }
+
+export function planeta(mapa) {
+  const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.14 })
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uMapa = { value: mapa }
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uMapa; varying vec3 vObj; varying vec2 vM; varying mat3 vGiro;')
+      .replace('#include <begin_vertex>', `vObj = position; vM = uv; vGiro = normalMatrix;
+        vec3 transformed = position * (1. + .022 * smoothstep(.3, .8, texture2D(uMapa, uv).r));`)
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nuniform sampler2D uMapa; varying vec3 vObj; varying vec2 vM; varying mat3 vGiro; float tierra; ${RUIDO}
+        float relieve(vec2 u) { return smoothstep(.15, .85, texture2D(uMapa, u).r) * .03; }
+        float hilo(float v) { float w = fwidth(v); return 1. - smoothstep(w * .5, w * 1.6, abs(fract(v - .5) - .5)); }`)
+      .replace('#include <color_fragment>', `
+        vec4 mm = texture2D(uMapa, vM);
+        tierra = smoothstep(.42, .58, mm.g);
+        float n = ruido(vObj * 5.) * .6 + ruido(vObj * 13.) * .3 + ruido(vObj * 37.) * .1;
+        float lat = abs(vObj.y);
+        vec3 mar = mix(vec3(.006, .13, .042), vec3(.02, .27, .09), smoothstep(.25, .8, n) * .7 + .3 * mm.r);
+        // Costa clara: el agua se aclara al llegar a la orilla
+        mar = mix(mar, vec3(.09, .42, .2), smoothstep(.04, .45, mm.r) * .55);
+        float red = max(hilo(vM.x * 24.), hilo(vM.y * 12.)) * (1. - smoothstep(.8, .95, lat));
+        mar += vec3(.06, .2, .09) * red * .5;
+        vec3 seco = mix(vec3(.3, .52, .16), vec3(.62, .74, .4), smoothstep(.3, .72, n));
+        seco = mix(seco, vec3(.84, .9, .76), smoothstep(.8, .93, lat + n * .08));
+        diffuseColor.rgb = mix(mar, seco, tierra);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.24, .82, tierra);')
+      .replace('#include <normal_fragment_maps>', `
+        {
+          // Pendiente de la costa, medida sobre el mapa en este y norte
+          vec2 e = vec2(1. / 1024., 1. / 512.);
+          float dx = relieve(vM + vec2(e.x, 0.)) - relieve(vM - vec2(e.x, 0.));
+          float dy = relieve(vM + vec2(0., e.y)) - relieve(vM - vec2(0., e.y));
+          vec3 o = normalize(vObj);
+          float c = max(.12, length(o.xz));
+          vec3 este = vec3(o.z, 0., -o.x) / c;
+          vec3 sur = cross(este, o);
+          vec3 g = este * dx / (e.x * 12.566 * c) - sur * dy / (e.y * 6.283);
+          g += (vec3(ruido(vObj * 26. + 7.), ruido(vObj * 26. + 19.), ruido(vObj * 26. + 31.)) - .5) * .3 * tierra;
+          normal = normalize(normal - vGiro * g * 1.3);
+        }`)
+      .replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>\n material_agua = 1. - tierra;')
+      .replace('float tierra;', 'float tierra; float material_agua;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= material_agua;')
+  }
+  return m
+}
+
+// Halo de aire alrededor del planeta
+export const aire = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  vertexShader: 'varying vec3 vN, vP; void main() { vN = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * p; }',
+  fragmentShader: /* glsl */ `varying vec3 vN, vP; void main() {
+    vec3 n = normalize(vN); float c = 1. - max(0., dot(n, normalize(-vP)));
+    float a = pow(c, 4.) * .62 + pow(c, 2.) * .03;
+    float luz = smoothstep(-.4, 1., dot(n, normalize(vec3(-.5, .75, .5))));
+    a *= .35 + .65 * luz;
+    gl_FragColor = vec4(vec3(.93, 1., .88), a);
+    #include <premultiplied_alpha_fragment>
+  }`,
+})
+
+// Línea de luz: pulsos que viajan de un actor al siguiente. uSel enciende los tramos de cada uno
+export function corriente(uniformes, { halo = false, cortes = [0.353, 0.647], pulsos = 9 } = {}) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: uniformes,
+    vertexShader: 'varying float vU; varying vec3 vN, vP; void main() { vU = uv.x; vN = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: /* glsl */ `
+      uniform float uT; uniform vec3 uSel; varying float vU; varying vec3 vN, vP;
+      float cerca(float u, float c) { float d = abs(u - c); d = min(d, 1. - d); return exp(-d * d * 42.); }
+      void main() {
+        float d = max(0., dot(normalize(vN), normalize(-vP)));
+        float f = fract(vU * ${pulsos.toFixed(1)} - uT * .55);
+        float pulso = pow(f, 6.) * smoothstep(1., .965, f);
+        float sel = clamp(uSel.x * cerca(vU, 0.) + uSel.y * cerca(vU, ${cortes[0].toFixed(3)}) + uSel.z * cerca(vU, ${cortes[1].toFixed(3)}), 0., 1.);
+        ${halo
+          ? 'float a = pow(d, 2.6) * (.3 + .4 * pulso + .4 * sel); gl_FragColor = vec4(vec3(.62, .96, .3), a);'
+          : 'vec3 c = mix(vec3(.52, .9, .2), vec3(.97, 1., .84), clamp(pow(d, 2.) * .6 + pulso + sel * .5, 0., 1.)); gl_FragColor = vec4(c, .95);'}
+        #include <premultiplied_alpha_fragment>
+      }`,
+  })
+}
+
+// Mancha suave: sombra en el piso o resplandor
+export const mancha = (color, fuerza, borde = 1.6) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uF: { value: fuerza }, uC: { value: new THREE.Color().setStyle(color, '') } },
+  vertexShader: 'varying vec2 v; void main() { v = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform float uF; uniform vec3 uC; varying vec2 v; void main() { float d = max(0., 1. - dot(v, v)); gl_FragColor = vec4(uC, pow(d, ${borde.toFixed(1)}) * uF);\n#include <premultiplied_alpha_fragment>\n }`,
+})
 
 // Estudio de fotografía: cajas de luz grandes sobre un fondo verde suave
 export function crearEntorno(gl) {
   const sala = new THREE.Scene()
-  sala.background = new THREE.Color('#7f9279')
+  sala.background = new THREE.Color('#8fa585')
   const caja = (w, h, x, y, z, fuerza, tono = '#ffffff') => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(tono).multiplyScalar(fuerza), side: THREE.DoubleSide }))
     m.position.set(x, y, z)
     m.lookAt(0, 0, 0)
     sala.add(m)
   }
-  caja(9, 6, -2, 9, 2.5, 5.2)
-  caja(3.2, 9, -9, 2.5, 3.5, 5.5, '#fffaf0')
-  caja(1.5, 9, 9, 1.5, 1.5, 6)
-  caja(7, 1.3, 1.5, 3.6, 10, 1.9)
-  caja(8, 4, 2, 3, -10, 2.2)
-  caja(22, 22, 0, -8, 0, 0.42, '#c5dbbe')
-  // Banderas negras: dibujan el contorno en lo blanco y lo transparente
-  caja(1.6, 10, 6.6, 0, 6.6, 0.03)
-  caja(1.6, 10, -5.2, 0, 8.4, 0.05)
-  caja(2, 10, 7.6, 0, -5.4, 0.04)
-  caja(2, 10, -7.6, 0, -5.4, 0.04)
+  caja(9, 6, -2, 9, 2.5, 4.6)
+  caja(3.2, 8, -9, 3, 4, 5, '#fffaf0')
+  caja(1.5, 9, 9, 1.5, 1.5, 4.5)
+  caja(8, 4, 2, 3, -10, 2.4)
+  caja(22, 22, 0, -8, 0, 0.5, '#b9d6ab')
+  caja(1.6, 10, 6.6, 0, 6.6, 0.06)
   const pm = new THREE.PMREMGenerator(gl)
-  const mapa = pm.fromScene(sala, 0.012, 0.1, 60, { size: 512 })
+  const mapa = pm.fromScene(sala, 0.02, 0.1, 60, { size: 256 })
   sala.traverse((o) => {
     o.geometry?.dispose()
     o.material?.dispose()

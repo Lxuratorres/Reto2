@@ -1,7 +1,7 @@
-// Los cuatro objetos de la portada, medidos sobre las fotos de referencia.
+// La botella y el galón de la portada, medidos sobre las fotos de referencia.
 // 1 unidad = 10 cm en la botella y el galón.
 import * as THREE from 'three'
-import { comun, deCampo, hornear, perfil, quita, rejilla, suave, torno, une } from './formas.mjs'
+import { comun, deCampo, hornear, perfil, rejilla, suave, torno, une } from './formas.mjs'
 
 const TAU = Math.PI * 2
 const linea = (a, b, n) => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1))
@@ -138,84 +138,4 @@ export function galon() {
   const t = tapa({ r: 0.262, h: 0.33, estrias: 44, hondo: 0.014, banda: 0.06 }).translate(-0.36, 2.235, 0)
   const aro = torno(perfil([[0.19, 2.175], [0.25, 2.175], [0.25, 2.215], [0.19, 2.215]], 0.012), 96).translate(-0.36, 0, 0)
   return { 'pead-cuerpo': g, 'pead-tapa': hornear(t, { otras: [g] }), 'pead-tapa-aro': hornear(aro, { otras: [g, t] }) }
-}
-
-/* ---------- Tubos y accesorios de PVC ---------- */
-const TUBO = 0.3
-const PARED = 0.036
-const COPA = 0.372
-
-function tubo(largo) {
-  const l = largo / 2
-  const i = TUBO - PARED
-  return torno(perfil([[i, l], [i, -l], [TUBO, -l], [TUBO, l], [i, l]].map(([x, y]) => [x, y, 0.009])), 144)
-}
-
-function union(largo) {
-  const l = largo / 2
-  const b = TUBO + 0.004
-  return torno(
-    perfil([
-      [b - 0.03, 0.03], [b, 0.02], [b, -l + 0.02], [b + 0.012, -l], [COPA + 0.008, -l, 0.014], [COPA + 0.008, -l + 0.13, 0.012], [COPA - 0.012, -l + 0.16, 0.02],
-      [COPA - 0.012, l - 0.16, 0.02], [COPA + 0.008, l - 0.13, 0.012], [COPA + 0.008, l, 0.014], [b + 0.012, l], [b, l - 0.02], [b, 0.04], [b - 0.03, 0.03],
-    ]),
-    144,
-  )
-}
-
-// Codo: arco con una copa recta en cada extremo
-function codo(grados) {
-  const A = (grados * Math.PI) / 180
-  const R = grados > 60 ? 0.46 : 0.62
-  const L = 0.4
-  // Coordenadas sobre el eje: distancia al eje y recorrido (0 en el centro del arco)
-  const eje = (x, y, z) => {
-    const px = x + R
-    let a = Math.atan2(y, px)
-    if (a < -Math.PI / 2 - 0.4) a += TAU
-    if (a >= 0 && a <= A) return [Math.hypot(Math.hypot(px, y) - R, z), a > A / 2 ? (a - A) * R : -a * R]
-    const c1 = [Math.hypot(x, z), -y]
-    const [ca, sa] = [Math.cos(A), Math.sin(A)]
-    const c2 = [Math.hypot(px * ca + y * sa - R, z), -px * sa + y * ca]
-    if (a < 0 && c1[0] < R) return c1
-    if (c2[1] > 0 && (c1[1] <= 0 || c2[0] < c1[0])) return c2
-    return c1
-  }
-  const campo = (x, y, z) => {
-    const [d, s] = eje(x, y, z)
-    const cuerpo = comun(d - 0.338, s - L, 0.024)
-    const copa = comun(comun(d - COPA - 0.006, s - L, 0.03), -0.015 - s, 0.03)
-    let f = une(cuerpo, copa, 0.03)
-    f = quita(f, d - 0.262, 0.024)
-    f = quita(f, Math.max(d - TUBO - 0.004, 0.06 - s), 0.024)
-    return f
-  }
-  const m = 0.5
-  const ex = [0, -R + R * Math.cos(A) - L * Math.sin(A)]
-  const ey = [-L, R * Math.sin(A) + L * Math.cos(A)]
-  return deCampo(campo, [Math.min(...ex) - m, ey[0] - 0.06, -0.42], [m, Math.max(...ey) + (grados > 60 ? m : 0.36), 0.42], 0.0145)
-}
-
-function te() {
-  const L = 0.74
-  const campo = (x, y, z) => {
-    const a = Math.hypot(y, z)
-    const b = Math.hypot(x, z)
-    const s = Math.abs(x)
-    let f = Math.max(a - 0.338, s - L)
-    f = une(f, Math.max(b - 0.338, y - L, -y), 0.05)
-    f = une(f, comun(comun(a - COPA - 0.006, s - L, 0.03), L - 0.34 - s, 0.03), 0.03)
-    f = une(f, comun(comun(b - COPA - 0.006, y - L, 0.03), L - 0.3 - y, 0.03), 0.03)
-    f = quita(f, a - 0.262, 0.024)
-    f = quita(f, Math.max(b - 0.262, -y), 0.024)
-    f = quita(f, Math.max(a - TUBO - 0.004, L - 0.3 - s), 0.024)
-    return quita(f, Math.max(b - TUBO - 0.004, L - 0.3 - y), 0.024)
-  }
-  return deCampo(campo, [-0.8, -0.42, -0.42], [0.8, 0.8, 0.42], 0.0145)
-}
-
-export function pvc() {
-  const r = { 'pvc-tubo': tubo(2.6), 'pvc-union': union(0.78), 'pvc-codo90': codo(90), 'pvc-codo45': codo(45), 'pvc-te': te() }
-  for (const g of Object.values(r)) hornear(g, { alcance: 1.6 })
-  return r
 }

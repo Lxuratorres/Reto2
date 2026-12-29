@@ -1,86 +1,86 @@
-// Modela los objetos y los guarda comprimidos en public/portada3d/objetos.glb
-// Uso: node scripts/portada3d/crear.mjs
+// Modela la escena de la portada y la guarda comprimida en public/portada3d/ecosistema.glb,
+// junto con el mapa de relieve del planeta (tierra.webp).
+// Uso: node scripts/portada3d/crear.mjs            (todo)
+//      node scripts/portada3d/crear.mjs empresas   (rehace solo una pieza)
 import { fork } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'
 import { dedup, prune, quantize, reorder, simplifyPrimitive, weld, weldPrimitive } from '@gltf-transform/functions'
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
-import { bolsa } from './bolsa.mjs'
-import { botella, galon, pvc } from './piezas.mjs'
+import { comunidad, empresas, recicladores } from './maquetas.mjs'
+import { bosque, carton, hojita } from './planeta.mjs'
+import { botella, galon } from './piezas.mjs'
 
-const taller = { botella, galon, pvc, bolsa }
-const mesa = 'node_modules/.cache/portada3d'
+const uno = (nombre, f) => () => ({ [nombre]: f() })
+const taller = {
+  comunidad: uno('comunidad', comunidad),
+  recicladores: uno('recicladores', recicladores),
+  empresas: uno('empresas', empresas),
+  bosque: uno('bosque', bosque),
+  carton: uno('carton', carton),
+  hojita: uno('hojita', hojita),
+  botella,
+  galon,
+}
+// La botella y el galón traen mucho detalle y aquí se ven pequeños: basta una parte de los triángulos [cuántos quedan, cuánto puede moverse la forma]
+const RATIO = {
+  'pet-cuerpo': [0.05, 0.004], 'pet-tapa': [0.12, 0.004], 'pead-cuerpo': [0.05, 0.004], 'pead-tapa': [0.12, 0.004], 'pead-tapa-aro': [0.3, 0.004],
+}
+const mesa = 'node_modules/.cache/portada3d-ecosistema'
 mkdirSync(mesa, { recursive: true })
 
-// Cada objeto se modela en su propio proceso; «crear.mjs bolsa» rehace solo uno
 const [cual, soloHacer] = process.argv.slice(2)
 if (soloHacer) {
   const antes = Date.now()
   for (const [nombre, g] of Object.entries(taller[cual]())) {
-    const lista = [g.attributes.position.array, g.attributes.normal.array, g.attributes.uv.array].map((x) => new Float32Array(x))
+    const a = g.attributes
+    const lista = [a.position, a.normal, a.uv, a.color].map((x) => new Float32Array(x?.array ?? 0))
     writeFileSync(`${mesa}/${cual}.${nombre}.json`, JSON.stringify([...lista, new Uint32Array(g.index.array)].map((x) => Buffer.from(x.buffer).toString('base64'))))
-    g.computeBoundingBox()
-    const { min, max } = g.boundingBox
-    console.log(nombre, g.attributes.position.count, 'puntos', [min, max].map((v) => v.toArray().map((x) => x.toFixed(2)).join(' ')).join(' | '))
+    console.log(nombre, a.position.count, 'puntos', Date.now() - antes, 'ms')
   }
-  console.log(cual, Date.now() - antes, 'ms')
   process.exit()
 }
-await Promise.all(
-  (cual ? [cual] : Object.keys(taller)).map(
-    (t) => new Promise((si, no) => fork(process.argv[1], [t, 'hacer']).on('exit', (c) => (c ? no(new Error(t)) : si()))),
-  ),
-)
+for (const t of cual ? [cual] : Object.keys(taller))
+  await new Promise((si, no) => fork(process.argv[1], [t, 'hacer']).on('exit', (c) => (c ? no(new Error(t)) : si())))
 
 const doc = new Document()
 const buf = doc.createBuffer()
 const escena = doc.createScene()
 for (const archivo of readdirSync(mesa)) {
   const nombre = archivo.split('.')[1]
-  const [p, n, uv, idx] = JSON.parse(readFileSync(`${mesa}/${archivo}`, 'utf8')).map((x) => new Uint8Array(Buffer.from(x, 'base64')).buffer)
-  // La sombra horneada se suaviza entre vecinos para que no marque los triángulos
-  const luz = new Float32Array(uv)
-  const lados = new Uint32Array(idx)
-  for (let k = 0; k < 5; k++) {
-    const s = new Float32Array(luz.length / 2)
-    const c = new Uint8Array(luz.length / 2)
-    for (let t = 0; t < lados.length; t++) {
-      const a = lados[t]
-      const b = lados[t % 3 === 2 ? t - 2 : t + 1]
-      s[a] += luz[b * 2]
-      s[b] += luz[a * 2]
-      c[a]++
-      c[b]++
-    }
-    for (let i = 0; i < s.length; i++) if (c[i]) luz[i * 2] = luz[i * 2] * 0.35 + (s[i] / c[i]) * 0.65
-  }
+  const [p, n, uv, color, idx] = JSON.parse(readFileSync(`${mesa}/${archivo}`, 'utf8')).map((x) => new Uint8Array(Buffer.from(x, 'base64')).buffer)
   const dato = (a, tipo) => doc.createAccessor().setType(tipo).setArray(a).setBuffer(buf)
   const prim = doc
     .createPrimitive()
     .setAttribute('POSITION', dato(new Float32Array(p), 'VEC3'))
     .setAttribute('NORMAL', dato(new Float32Array(n), 'VEC3'))
-    .setAttribute('TEXCOORD_0', dato(luz, 'VEC2'))
+    .setAttribute('TEXCOORD_0', dato(new Float32Array(uv), 'VEC2'))
     .setIndices(dato(new Uint32Array(idx), 'SCALAR'))
+  if (color.byteLength) {
+    const c8 = Uint8Array.from(new Float32Array(color), (v) => Math.round(Math.min(1, v) * 255))
+    prim.setAttribute('COLOR_0', dato(c8, 'VEC3').setNormalized(true))
+  }
   escena.addChild(doc.createNode(nombre).setMesh(doc.createMesh(nombre).addPrimitive(prim)))
 }
 await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready])
-// Las tapas ya vienen justas: simplificarlas rompe las estrías
 for (const m of doc.getRoot().listMeshes()) {
+  const [ratio, error] = RATIO[m.getName()] ?? []
+  if (!ratio) continue
   const [p] = m.listPrimitives()
   weldPrimitive(p)
-  if (!m.getName().includes('tapa')) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 0.36, error: 0.0004 })
+  simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error })
 }
 await doc.transform(
   weld(),
   dedup(),
   prune(),
   reorder({ encoder: MeshoptEncoder }),
-  quantize({ quantizePosition: 14, quantizeNormal: 12, quantizeTexcoord: 10 }),
+  quantize({ quantizePosition: 13, quantizeNormal: 8, quantizeTexcoord: 8 }),
 )
-doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE })
+doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER })
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 const glb = await io.writeBinary(doc)
-writeFileSync('public/portada3d/objetos.glb', glb)
-const tri = doc.getRoot().listMeshes().reduce((s, m) => s + m.listPrimitives()[0].getIndices().getCount() / 3, 0)
-console.log('objetos.glb', Math.round(glb.length / 1024), 'KB', tri, 'triángulos')
+writeFileSync('public/portada3d/ecosistema.glb', glb)
+for (const m of doc.getRoot().listMeshes()) console.log(m.getName(), m.listPrimitives()[0].getIndices().getCount() / 3, 'triángulos')
+console.log('ecosistema.glb', Math.round(glb.length / 1024), 'KB')
