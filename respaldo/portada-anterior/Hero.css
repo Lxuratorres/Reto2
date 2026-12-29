@@ -1,0 +1,251 @@
+.hero {
+  /* El título se escala para que la «o» final se esconda tras la caja */
+  --letra: min(14.4vw, 28.8svh);
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #29231e;
+  color: var(--white);
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+/* La foto y el recorte comparten medidas para que coincidan siempre */
+.hero-photo,
+.hero-people {
+  position: absolute;
+  top: var(--notice-height);
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--notice-height));
+}
+
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-photo img,
+.hero-people {
+  object-fit: cover;
+  object-position: var(--focus, 42%) 0;
+}
+
+.hero-people {
+  pointer-events: none;
+}
+
+/* Sombra suave detrás del texto, a la izquierda, sin tocar a la persona */
+.hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(41 35 30 / 0.5) 0%, rgb(41 35 30 / 0.28) 38%, rgb(41 35 30 / 0) 56%);
+}
+
+/* Sombra bajo el menú: pasa por encima de la camisa blanca */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--notice-height) + 120px);
+  background: linear-gradient(180deg, rgb(41 35 30 / 0.45) 25%, rgb(41 35 30 / 0.3) 60%, rgb(41 35 30 / 0) 100%);
+  pointer-events: none;
+}
+
+.hero h1 {
+  position: absolute;
+  top: max(128px, 19.5svh);
+  left: 5%;
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--letra);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--cream);
+}
+
+.hero h1 span {
+  display: block;
+  animation: hero-entra 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero h1 .hero-less {
+  height: 0.8em;
+  font-size: 0.56em;
+  line-height: 0.79;
+}
+
+.hero h1 .hero-word {
+  height: 1em;
+}
+
+/* La última frase ocupa el hueco junto al palo de la «p» */
+.hero h1 .hero-world {
+  margin: -0.22em 0 0 2.05em;
+  font-size: 0.29em;
+  letter-spacing: -0.025em;
+  animation-delay: 0.2s;
+}
+
+/* El título sale de detrás de la caja */
+@keyframes hero-entra {
+  from {
+    opacity: 0;
+    transform: translateX(0.5em);
+  }
+}
+
+.hero-notice {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: var(--notice-height);
+  margin: 0;
+  padding: 0 16px;
+  background: var(--dark);
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.hero-content {
+  position: absolute;
+  bottom: clamp(20px, 5svh, 52px);
+  left: 5%;
+  z-index: 1;
+  width: min(46%, 680px);
+}
+
+.hero-content p {
+  margin: 0 0 clamp(12px, 2.4svh, 22px);
+  font-size: clamp(0.9rem, 1.04vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.hero-button {
+  padding: 13px 28px;
+  border: 2px solid var(--cream);
+  border-radius: 100px;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.hero-button--start {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--dark);
+}
+
+.hero-button:hover {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--dark);
+}
+
+.hero-button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+/* Ventanas bajas: todo un poco más junto para que el párrafo no toque el título */
+@media (max-height: 680px) and (min-aspect-ratio: 1 / 1) {
+  .hero {
+    --letra: min(14.5vw, 29.2svh);
+  }
+
+  .hero h1 {
+    top: 112px;
+  }
+
+  .hero-content p {
+    margin-bottom: 12px;
+  }
+
+  .hero-button {
+    padding-block: 10px;
+  }
+}
+
+/* Vertical: la foto queda arriba y se funde con el fondo, donde va el título */
+@media (max-aspect-ratio: 1 / 1) {
+  .hero {
+    --letra: min(24vw, 15svh);
+    --focus: 74%;
+  }
+
+  .hero-photo {
+    height: 58svh;
+  }
+
+  .hero-photo::after {
+    background: linear-gradient(180deg, rgb(41 35 30 / 0) 45%, #29231e 100%);
+  }
+
+  .hero-people {
+    display: none;
+  }
+
+  .hero h1 {
+    top: auto;
+    bottom: calc(clamp(20px, 5svh, 52px) + 186px);
+  }
+
+  .hero-content {
+    right: 5%;
+    width: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero-notice {
+    padding: 0 8px;
+    font-size: clamp(0.62rem, 3.1vw, 0.8rem);
+  }
+
+  .hero-button {
+    flex: 1;
+    padding: 13px 12px;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero h1 span {
+    animation: none;
+  }
+}
+
+/* Celular acostado: no hay alto para todo, quedan el título y los botones */
+@media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
+  .hero {
+    --letra: min(14.5vw, 26.4svh);
+  }
+
+  .hero h1 {
+    top: 108px;
+  }
+
+  .hero-content {
+    bottom: 14px;
+  }
+
+  .hero-content p {
+    display: none;
+  }
+}

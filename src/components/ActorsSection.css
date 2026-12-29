@@ -1,0 +1,238 @@
+.act {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(260px, 25%) 1fr minmax(260px, 23%);
+  grid-template-rows: 1fr auto;
+  gap: 12px clamp(20px, 2.5vw, 44px);
+  padding: 84px 5% clamp(18px, 3.4dvh, 34px);
+  overflow: hidden;
+  color: var(--dark);
+  background: radial-gradient(ellipse 46% 66% at 51% 52%, #ffffff 0%, var(--cream) 62%);
+  font-family: 'Poppins', system-ui, sans-serif;
+  isolation: isolate;
+}
+
+.act-cielo {
+  position: absolute;
+  inset: 0;
+}
+
+.act-cielo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  transition: opacity 0.7s;
+}
+
+.act--lista .act-cielo canvas {
+  opacity: 1;
+}
+
+.act > :not(.act-cielo) {
+  position: relative;
+}
+
+.act-marco {
+  grid-area: 1 / 2;
+  pointer-events: none;
+}
+
+.act-intro {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.act h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2.1rem, min(4vw, 8.4dvh), 3.9rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: #2f5a28;
+}
+
+.act-intro p {
+  max-width: 34ch;
+  margin: clamp(12px, 2.6dvh, 22px) 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.act-ficha {
+  grid-area: 1 / 3;
+  align-self: center;
+}
+
+.act-cambia {
+  animation: act-entra 0.5s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.act-ficha h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-title);
+  font-size: clamp(1.4rem, min(2.1vw, 4.6dvh), 2rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #2f5a28;
+}
+
+.act-ficha h4 {
+  margin: clamp(12px, 2.6dvh, 20px) 0 3px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #3f7332;
+}
+
+.act-ficha p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.act-boton {
+  display: inline-block;
+  margin-top: clamp(14px, 3dvh, 24px);
+  padding: 12px 22px;
+  border-radius: 100px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--yellow);
+  transition: translate 0.2s;
+}
+
+.act-boton:hover {
+  translate: 0 -2px;
+}
+
+/* ---------- Los tres pasos ---------- */
+.act-pasos {
+  grid-area: 2 / 1 / auto / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act-pasos button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 2px solid #d9d3bd;
+  color: inherit;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.act-pasos button:hover {
+  border-color: #7ab06a;
+}
+
+.act-pasos button[aria-pressed='true'] {
+  border-color: #2f5a28;
+}
+
+.act-pasos b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-weight: 600;
+  color: #2f5a28;
+  background: var(--soft);
+  transition: background 0.3s, color 0.3s;
+}
+
+.act-pasos button[aria-pressed='true'] b {
+  color: var(--cream);
+  background: #2f5a28;
+}
+
+.act-pasos span {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.act-pasos strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.act button:focus-visible,
+.act a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+@keyframes act-entra {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-cambia {
+    animation: none;
+  }
+}
+
+/* ---------- Celular y tableta vertical ---------- */
+@media (max-width: 1000px) {
+  .act {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 84px 20px 28px;
+    background: var(--cream);
+  }
+
+  .act-cielo {
+    bottom: auto;
+    height: 620px;
+  }
+
+  .act-intro,
+  .act-ficha {
+    align-self: stretch;
+  }
+
+  .act-intro p {
+    max-width: 52ch;
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+
+  .act-marco {
+    height: 300px;
+  }
+
+  .act-pasos {
+    order: 1;
+  }
+
+  .act-pasos button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-right: 8px;
+  }
+
+  .act-ficha {
+    order: 2;
+    min-height: 260px;
+    padding-top: 8px;
+  }
+}

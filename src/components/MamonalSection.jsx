@@ -41,7 +41,7 @@ export default function MamonalSection() {
       <video
         ref={video}
         className="mamonal-film"
-        poster="/mamonal/portada.jpg"
+        poster="/mamonal/portada.webp"
         width="1920"
         height="1080"
         muted
