@@ -2,6 +2,7 @@
 // La dirección sale de .env.local (VITE_API_URL). Ejemplo:
 //   VITE_API_URL=https://xxxxx-8000.use2.devtunnels.ms
 import { endSession, getToken } from './components/panel/session'
+import { trabajando } from './utils/avisos'
 
 // En Render llega VITE_API_HOST (solo el dominio del backend); en local, VITE_API_URL
 const { VITE_API_URL, VITE_API_HOST } = import.meta.env
@@ -27,9 +28,41 @@ function readMessage(body) {
 
 // Uso: await api('/auth/login', { method: 'POST', body: { usuario, password } })
 // Si body es FormData (fotos), se envía tal cual.
+// Qué se le dice a la persona mientras se guarda cada cosa
+const haciendo = [
+  [/^\/auth\/login/, 'Entrando…'],
+  [/^\/auth\/registro|^\/centros\/inscripcion/, 'Creando la cuenta…'],
+  [/sacos\/entregar/, 'Entregando el saco…'],
+  [/acopio\/entregas/, 'Registrando el pago…'],
+  [/acopio\/recicladores$/, 'Registrando al reciclador…'],
+  [/solicitudes\/.*aceptar/, 'Aceptando la solicitud…'],
+  [/solicitudes\/.*rechazar/, 'Rechazando la solicitud…'],
+  [/\/tag$/, 'Vinculando el tag…'],
+  [/acopio\/destinos/, 'Agregando el destino…'],
+  [/\/codigos$/, 'Creando los códigos…'],
+  [/certificado$|documentos$/, 'Subiendo el archivo…'],
+  [/acopio\/lotes$/, 'Guardando el producto…'],
+  [/despachar$/, 'Despachando el lote…'],
+  [/rastreo$/, 'Marcando el recorrido…'],
+  [/reciclador\/solicitud/, 'Enviando tu solicitud…'],
+  [/decision$/, 'Guardando la decisión…'],
+  [/^\/reportes$/, 'Enviando el reporte…'],
+]
+const etiqueta = (path) => haciendo.find(([ruta]) => ruta.test(path))?.[1] ?? 'Guardando…'
+
 const ESPERA_MS = 90000 // 90 s: alcanza para subir fotos con señal lenta
 
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, options = {}) {
+  if ((options.method ?? 'GET') === 'GET' || path === '/carey') return pedir(path, options)
+  const listo = trabajando(etiqueta(path))
+  try {
+    return await pedir(path, options)
+  } finally {
+    listo()
+  }
+}
+
+async function pedir(path, { method = 'GET', body } = {}) {
   const headers = { 'X-Tunnel-Skip-AntiPhishing-Page': 'true' } // evita la página de aviso del túnel de VS Code
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`

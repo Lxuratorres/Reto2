@@ -95,7 +95,7 @@ def panel(db: Session, usuario: Usuario) -> dict:
 
     return {
         "nombre": persona.nombre, "carnet": persona.carnet.codigo if persona.carnet else None,
-        "desde": persona.creado_en, "grupo": persona.grupo.nombre if persona.grupo else None,
+        "tag": bool(persona.carnet and persona.carnet.tag_uid), "desde": persona.creado_en, "grupo": persona.grupo.nombre if persona.grupo else None,
         "centro": centro(persona.acopio_id), "solicitud": centro(persona.acopio_solicitado_id),
         "centros": list(centros.values()),
         "saco": sacos_service.salidas(db, SalidaSaco.id == saco.id)[0] if saco else None,

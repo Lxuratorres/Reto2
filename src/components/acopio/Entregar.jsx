@@ -5,6 +5,7 @@ import Icon from '../panel/Icon'
 import { Choice, Facts, LevelDot } from '../panel/Piezas'
 import { dateTime } from '../../data/formato'
 import { Etiqueta } from '../panel/Qr'
+import NuevoDestino from './NuevoDestino'
 import { Person, Scanner, Steps } from './Piezas'
 
 const empty = { step: 0, person: '', zone: '', bag: '' }
@@ -12,6 +13,7 @@ const empty = { step: 0, person: '', zone: '', bag: '' }
 export default function Entregar({ data, run, draft: form = empty, setDraft, openScreen }) {
   const { step, zone, bag } = form
   const [printing, setPrinting] = useState(0)
+  const [adding, setAdding] = useState(false)
 
   useEffect(() => {
     if (printing) window.print()
@@ -129,7 +131,21 @@ export default function Entregar({ data, run, draft: form = empty, setDraft, ope
                   ])}
                 />
               </div>
-              <p className="com-help">En zonas de nivel 4 y 5 se paga un bono por cada kilo.</p>
+              {adding ? (
+                <NuevoDestino
+                  run={run}
+                  onCancel={() => setAdding(false)}
+                  onCreated={(name) => {
+                    set({ zone: name })
+                    setAdding(false)
+                  }}
+                />
+              ) : (
+                <button type="button" className="ges-btn ges-btn--line" onClick={() => setAdding(true)}>
+                  <Icon name="plus" size={18} /> Agregar otro destino
+                </button>
+              )}
+              <p className="com-help">En zonas de nivel 4 y 5 se paga un bono por cada kilo. Un destino nuevo empieza sin nivel.</p>
             </>
           )}
           {step === 2 && (

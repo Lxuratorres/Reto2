@@ -31,6 +31,7 @@ class CodigoQR(Base):
     estado: Mapped[EstadoCodigoQR] = mapped_column(
         pg_enum(EstadoCodigoQR, "estado_codigo_qr"), server_default="sin_asignar"
     )
+    tag_uid: Mapped[str | None]   # número del tag NFC/RFID, si tiene
     acopio_id: Mapped[UUID | None] = mapped_column(ForeignKey("organizaciones.id"))
     creado_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creado_en: Mapped[datetime] = mapped_column(server_default=func.now())

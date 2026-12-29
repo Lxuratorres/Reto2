@@ -11,6 +11,7 @@ import FullPage from './components/FullPage'
 import { getSession } from './components/panel/session'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import AvisoMedicion from './components/AvisoMedicion'
+import Avisos, { Cargando } from './components/Avisos'
 import { contarVista } from './utils/medicion'
 import './App.css'
 
@@ -98,10 +99,11 @@ export default function App() {
   if (page !== 'inicio')
     return (
       <>
-        <Suspense fallback={null}>
+        <Suspense fallback={<Cargando />}>
           <Pantalla page={page} view={view} />
         </Suspense>
         <AvisoMedicion />
+        <Avisos />
       </>
     )
 

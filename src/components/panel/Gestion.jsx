@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import Icon from './Icon'
+import { useEffect, useRef, useState } from 'react'
+import { avisar, trabajando } from '../../utils/avisos'
+import { Cargando } from '../Avisos'
 import Panel from './Panel'
 import { Title } from './Piezas'
 import './Gestion.css'
@@ -26,55 +27,76 @@ export function Remoto({ load, children }) {
       .catch((e) => setError(e.message))
   }, [load])
 
-  if (!data) {
+  if (error) {
     return (
-      <p className={error ? 'com-error' : 'com-help'} role="status" style={{ padding: 24 }}>
-        {error ? `No pudimos cargar el panel: ${error}` : 'Cargando el panel…'}
+      <p className="com-error" role="alert" style={{ padding: 24 }}>
+        No pudimos cargar el panel: {error}
       </p>
     )
   }
+  if (!data) return <Cargando>Cargando el panel…</Cargando>
   return children(data)
 }
 
 // reload: si llega, los cambios se guardan en el servidor con run(acción, aviso) y luego se vuelven a traer los datos.
-export default function Gestion({ base, role, screens, initialData, view, reload, shift = true }) {
+export default function Gestion({ base, role, screens, initialData, view, reload, shift = true, news }) {
   const current = Object.hasOwn(screens, view ?? '') ? view : Object.keys(screens)[0]
   const { label, title = label, text, Screen } = screens[current]
   const [data, setData] = useState(initialData)
   const [drafts, setDrafts] = useState({})
-  // Aviso del último cambio; before guarda los datos anteriores para poder deshacer
-  const [notice, setNotice] = useState(null)
-
-  useEffect(() => () => setNotice(null), [current])
+  const [busy, setBusy] = useState(false)
+  // Sube con cada cambio: una actualización automática que venía en camino no pisa datos más nuevos
+  const version = useRef(0)
+  const latest = useRef({ data, busy })
+  useEffect(() => {
+    latest.current = { data, busy }
+  })
 
   const save = (next, message, canUndo) => {
-    setNotice({ message, before: canUndo ? data : null })
+    const before = data
+    version.current++
     setData(next)
+    avisar({ text: message, action: canUndo && { label: 'Deshacer', run: () => setData(before) } })
   }
 
-  // Cambio que se guarda en el servidor. Devuelve true si salió bien, para que la pantalla limpie su formulario.
+  // Cambio que se guarda en el servidor. Mientras dura, el botón gira y sale un aviso de lo que se está haciendo.
+  // Devuelve true si salió bien, para que la pantalla limpie su formulario.
   // message puede ser una función que recibe la respuesta del servidor.
-  const [busy, setBusy] = useState(false)
   const run = async (action, message) => {
     if (busy) return false
     setBusy(true)
+    version.current++
+    const listo = trabajando('Actualizando el panel…')
     try {
       const result = await action()
-      if (reload) setData(await reload())
-      setNotice({ message: typeof message === 'function' ? message(result) : message })
+      // Ya quedó guardado: si falla solo la actualización, no se dice que falló la acción
+      const fresh = reload && (await reload().catch(() => null))
+      if (fresh) setData(fresh)
+      avisar({ text: typeof message === 'function' ? message(result) : message })
+      if (reload && !fresh) avisar({ text: 'Se guardó, pero no pudimos actualizar la pantalla. Recarga la página.', error: true })
       return true
     } catch (error) {
-      setNotice({ message: error.message, error: true })
+      avisar({ text: error.message, error: true })
       return false
     } finally {
+      listo()
       setBusy(false)
     }
   }
 
-  const undo = () => {
-    setData(notice.before)
-    setNotice(null)
-  }
+  // news(antes, ahora): avisos de lo que hizo la otra persona. Se revisa cada 20 segundos con la página a la vista
+  useEffect(() => {
+    if (!news || !reload) return
+    const timer = setInterval(async () => {
+      if (document.hidden || latest.current.busy) return
+      const start = version.current
+      const fresh = await reload().catch(() => null)
+      if (!fresh || start !== version.current) return
+      news(latest.current.data, fresh).forEach((text) => avisar({ text }))
+      setData(fresh)
+    }, 20000)
+    return () => clearInterval(timer)
+  }, [news, reload])
 
   const openScreen = (id, draft) => {
     setDrafts((all) => ({ ...all, [id]: draft }))
@@ -96,21 +118,7 @@ export default function Gestion({ base, role, screens, initialData, view, reload
         {shift && <span className="ges-shift">{currentShift()}</span>}
       </div>
 
-      <div className="ges-notice" role="status">
-        {notice && (
-          <p className={notice.error ? 'com-error' : 'com-sent'}>
-            {!notice.error && <Icon name="check" size={18} />}
-            {notice.message}
-            {notice.before && (
-              <button type="button" className="com-link" onClick={undo}>
-                Deshacer
-              </button>
-            )}
-          </p>
-        )}
-      </div>
-
-      <div aria-busy={busy} style={busy ? { opacity: 0.6, pointerEvents: 'none' } : undefined}>
+      <div aria-busy={busy} style={busy ? { opacity: 0.8, pointerEvents: 'none' } : undefined}>
       <Screen
         data={data}
         save={save}

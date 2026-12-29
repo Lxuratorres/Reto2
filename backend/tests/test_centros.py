@@ -209,3 +209,39 @@ def test_cuenta_con_historial_previo(cliente, admin_headers):
                      data={"nombre": "Luis", "carnet": "ID-REC-003", "documento": "73000444"})
     assert r.status_code == 201, r.text
     assert cliente.get(f"{API}/reciclador/panel", headers=luis).json()["carnet"] == "ID-REC-003"
+
+
+def test_tags_y_destinos(cliente, admin_headers):
+    h, _ = _aprobado(cliente, admin_headers)
+    cliente.post(f"{API}/acopio/codigos", headers=h, json={"tipo": "carnet", "cantidad": 2})
+    url = f"{API}/acopio/codigos/ID-REC-00{{}}/tag"
+    assert cliente.put(url.format(1), headers=h, json={"tag": "04:a1:b2:c3"}).json()["tag"] == "04A1B2C3"
+    assert cliente.put(url.format(2), headers=h, json={"tag": "04-A1-B2-C3"}).status_code == 409   # un tag, una cosa
+    assert cliente.put(url.format(2), headers=h, json={"tag": "ID-REC-002"}).status_code == 422
+    _crear_usuario("acopio", "otro@prueba.co", "3004445566", "22222222", "acopio")
+    otro = _token(cliente, "otro@prueba.co")
+    assert cliente.put(url.format(1), headers=otro, json={"tag": None}).status_code == 404
+    tags = {c["codigo"]: c["tag"] for c in cliente.get(f"{API}/acopio/codigos", headers=h).json()}
+    assert tags == {"ID-REC-001": "04A1B2C3", "ID-REC-002": None}
+    assert cliente.put(url.format(1), headers=h, json={"tag": None}).json()["tag"] is None
+
+    r = cliente.post(f"{API}/acopio/destinos", headers=h, json={"nombre": "Playa de Crespo", "tipo": "playa"})
+    assert r.status_code == 201, r.text
+    assert cliente.post(f"{API}/acopio/destinos", headers=h,
+                        json={"nombre": "playa de crespo", "tipo": "playa"}).status_code == 409
+    zona = next(z for z in cliente.get(f"{API}/acopio/panel", headers=h).json()["zonas"] if z["nombre"] == "Playa de Crespo")
+    assert zona["nivel"] is None and zona["origen"] == "playa"
+
+    # El saco va al destino nuevo y lo que trae aparece como entrada del material sin vender
+    saco = cliente.post(f"{API}/acopio/codigos", headers=h, json={"tipo": "saco", "cantidad": 1}).json()[0]
+    cliente.post(f"{API}/acopio/recicladores", headers=h, data={"nombre": "Ana", "carnet": "ID-REC-001"})
+    assert cliente.post(f"{API}/acopio/sacos/entregar", headers=h, json={
+        "carnet": "ID-REC-001", "saco": saco, "zona_id": zona["id"]}).status_code == 201
+    r = cliente.post(f"{API}/acopio/entregas", headers=h, data={
+        "saco": saco, "origen": "playa", "grado": "B", "lineas": json.dumps([{"material": "PET", "kg": 7}])})
+    assert r.status_code == 201 and r.json()["bono_zona"] == 0, r.text
+    p = cliente.get(f"{API}/acopio/panel", headers=h).json()
+    assert p["inventario"] == [{"material": "PET", "grado": "B", "kg": 7}]
+    assert (p["entradas"][0]["reciclador"], p["entradas"][0]["saco"], p["entradas"][0]["kg"]) == ("Ana", saco, 7)
+    cliente.post(f"{API}/acopio/lotes", headers=h, json={"material": "PET", "grado": "B", "kg": 5})
+    assert cliente.get(f"{API}/acopio/panel", headers=h).json()["entradas"][0]["kg"] == 2

@@ -6,6 +6,7 @@ import Icon from '../panel/Icon'
 import { Facts, Field, PhotoField, Progress } from '../panel/Piezas'
 import { Etiqueta } from '../panel/Qr'
 import { Person, Scanner } from './Piezas'
+import TagForm from './Tag'
 
 const empty = { name: '', photo: '', doc: '', phone: '', code: '' }
 // Sin tildes ni mayúsculas, para buscar
@@ -127,7 +128,7 @@ function Requests({ data, run }) {
   )
 }
 
-function Profile({ person, openScreen, onGive, onDocument, onPrint }) {
+function Profile({ person, tag, run, openScreen, onGive, onDocument, onPrint }) {
   const [doc, setDoc] = useState('')
   return (
     <section className="com-card aco-profile">
@@ -155,6 +156,8 @@ function Profile({ person, openScreen, onGive, onDocument, onPrint }) {
       <button type="button" className="ges-btn ges-btn--line" onClick={onPrint}>
         <Icon name="print" size={18} /> Imprimir carnet
       </button>
+      <p className="com-help">El carnet se puede leer con su QR o con un tag NFC/RFID.</p>
+      <TagForm code={person.code} tag={tag} run={run} />
       {!person.hasDoc && (
         <form
           className="cen-stack"
@@ -265,6 +268,8 @@ export default function Recicladores({ data, run, draft, setDraft, openScreen })
         <Profile
           key={person.code}
           person={person}
+          run={run}
+          tag={data.codes.find((c) => c.codigo === person.code)?.tag}
           onPrint={() => setSheet([person])}
           onDocument={(doc) => run(() => addDocument(person, doc), `Cédula de ${person.name} guardada.`)}
           openScreen={openScreen}

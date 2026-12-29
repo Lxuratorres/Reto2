@@ -73,6 +73,7 @@ export async function loadAcopio() {
     challengeGoals: Object.fromEntries(p.retos.map((r) => [r.nombre, r.kg_objetivo])),
     challengeIds: Object.fromEntries(p.retos.map((r) => [r.nombre, r.id])),
     minBonusLevel: p.nivel_minimo_bono,
+    tagCodes: Object.fromEntries(codes.filter((c) => c.tag).map((c) => [c.tag, c.codigo])),
   })
   return {
     approved: true,
@@ -116,6 +117,7 @@ export async function loadAcopio() {
       origins: Object.fromEntries(Object.entries(p.dia.por_origen).map(([o, kg]) => [originLabel[o], kg])),
     },
     stock: p.inventario.map((s) => ({ type: s.material, grade: s.grado, kg: s.kg })),
+    entries: p.entradas.map((e) => ({ type: e.material, grade: e.grado, kg: e.kg, date: day(e.fecha), person: e.reciclador, bag: e.saco })),
     orders: p.pedidos.map((o) => ({
       id: o.id,
       code: o.codigo,
@@ -220,6 +222,9 @@ export const undoLot = (lot) => api(`/acopio/lotes/${lot.apiId}`, { method: 'DEL
 // ---- Códigos QR, rastro de sacos y solicitudes ---------------------------------
 export const createCodes = (type, quantity) => api('/acopio/codigos', { method: 'POST', body: { tipo: type, cantidad: quantity } })
 export const setCodeState = (code, estado) => api(`/acopio/codigos/${code}`, { method: 'PATCH', body: { estado } })
+export const setTag = (code, tag) => api(`/acopio/codigos/${code}/tag`, { method: 'PUT', body: { tag } })
+export const createDestination = ({ name, type, place }) =>
+  api('/acopio/destinos', { method: 'POST', body: { nombre: name, tipo: type, ...place } })
 export const bagHistory = (code) => api(`/acopio/sacos/${encodeURIComponent(code)}`)
 export const trackBag = (code, point) => api(`/acopio/sacos/${code}/rastreo`, { method: 'POST', body: point })
 export const acceptRequest = (request, card) =>

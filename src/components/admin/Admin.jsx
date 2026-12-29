@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { initialData } from '../../data/admin'
 import { loadSupplies, loadTerritory } from '../../data/territorioApi'
+import { Cargando } from '../Avisos'
 import Gestion from '../panel/Gestion'
 import { loadCenters } from '../../data/centrosApi'
 import Centros from './Centros'
@@ -74,12 +75,13 @@ export default function Admin({ view }) {
       .catch((e) => setError(e.message))
   }, [])
 
-  if (!data) {
+  if (error) {
     return (
-      <p className={error ? 'com-error' : 'com-help'} role="status" style={{ padding: 24 }}>
-        {error ? `No pudimos cargar el panel: ${error}` : 'Cargando el panel…'}
+      <p className="com-error" role="alert" style={{ padding: 24 }}>
+        No pudimos cargar el panel: {error}
       </p>
     )
   }
+  if (!data) return <Cargando>Cargando el panel…</Cargando>
   return <Gestion base="admin" role="Administración" screens={screens} initialData={data} view={view} />
 }

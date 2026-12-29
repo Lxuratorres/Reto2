@@ -45,6 +45,7 @@ function Product({ form, setForm, onCancel, onSave }) {
         <Field
           label="Kilos"
           note={`Hay ${kilos(form.available)}`}
+          placeholder="Cuántos vas a vender"
           inputMode="decimal"
           value={form.kg}
           disabled={Boolean(form.order)}
@@ -52,6 +53,11 @@ function Product({ form, setForm, onCancel, onSave }) {
           maxLength={8}
         />
       </div>
+      {!form.order && (
+        <button type="button" className="com-link" style={{ justifySelf: 'start', alignSelf: 'flex-start' }} onClick={() => set('kg')(String(form.available).replace('.', ','))}>
+          Usar todo: {kilos(form.available)}
+        </button>
+      )}
       <Field label="Precio de venta por kilo" note="Vacío = a convenir" digits value={form.price} onValue={set('price')} maxLength={6} placeholder="2500" />
       <Field label="Descripción" note="Opcional" value={form.text} onValue={set('text')} maxLength={300} placeholder="Color, limpieza, tamaño…" />
       <PhotoField label="Foto del producto" value={form.photo} onValue={set('photo')} onError={setError} />
@@ -119,7 +125,7 @@ export default function Lotes({ data, run, draft, setDraft }) {
   const prepare = ({ type, grade }, available, order) =>
     setDraft({
       type, grade, available, order,
-      name: '', form: 'clasificado', kg: String(order?.kg ?? available).replace('.', ','), price: '', text: '', photo: '',
+      name: '', form: 'clasificado', kg: order ? String(order.kg).replace('.', ',') : '', price: '', text: '', photo: '',
     })
 
   const save = async (form) => {
@@ -136,12 +142,22 @@ export default function Lotes({ data, run, draft, setDraft }) {
       <div className="ges-columns">
         <section className="com-card">
           <h2>Material clasificado sin vender</h2>
+          <p className="com-help">Se suma solo con cada saco que recibes.</p>
           <ul className="ges-rows">
             {stock.map((s) => (
               <li key={s.type + s.grade}>
                 <span>
                   <strong>{kilos(s.kg)}</strong>
                   {s.type}, Grado {s.grade}
+                  {data.entries
+                    .filter((e) => e.type === s.type && e.grade === s.grade)
+                    .slice(0, 3)
+                    .map((e, i) => (
+                      <small key={i}>
+                        {kilos(e.kg)} de {e.person}
+                        {e.bag && `, saco ${e.bag}`} · {e.date}
+                      </small>
+                    ))}
                 </span>
                 <button
                   type="button"
@@ -154,7 +170,7 @@ export default function Lotes({ data, run, draft, setDraft }) {
               </li>
             ))}
           </ul>
-          {!stock.length && <p className="com-help">Todo el material ya está en productos. Recibe más para cargar otro.</p>}
+          {!stock.length && <p className="com-help">No hay material por ahora. Aparece aquí cuando recibes un saco.</p>}
         </section>
 
         <section className="com-card">
