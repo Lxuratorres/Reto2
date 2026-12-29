@@ -13,7 +13,7 @@ export default function VideoSection() {
           diaria, y conecta cada kilo verificado con las empresas y la Alcaldía
           para que el beneficio vuelva al barrio.
         </p>
-        <a className="video-button" href="#mapa">
+        <a className="video-button" href="#plasticos">
           Ver cómo funciona
           <span aria-hidden="true">↓</span>
         </a>
