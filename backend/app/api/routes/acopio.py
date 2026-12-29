@@ -9,7 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.core.deps import DB, Acopio, CentroInscrito
 from app.models.enums import Grado, OrigenMaterial
-from app.schemas.centros import AceptarReciclador, CodigosDelCentro, DatosReciclador, EstadoCodigoCentro, RastreoCrear
+from app.schemas.centros import AceptarReciclador, CodigosDelCentro, DatosReciclador, DestinoCrear, EstadoCodigoCentro, RastreoCrear, TagVincular
 from app.schemas.operacion import CambioGrupo, GrupoCrear, LineaPeso, LoteCrear, SacoEntregar
 from app.services import (
     acopio_service, centros_service, documentos, impacto_service, lotes_service, recicladores_service, sacos_service,
@@ -199,6 +199,18 @@ def generar_codigos(datos: CodigosDelCentro, db: DB, usuario: Acopio) -> list[st
 @router.patch("/codigos/{codigo}")
 def estado_codigo(codigo: str, datos: EstadoCodigoCentro, db: DB, usuario: Acopio) -> dict:
     return sacos_service.cambiar_estado(db, usuario, codigo, datos.estado)
+
+
+@router.put("/codigos/{codigo}/tag")
+def vincular_tag(codigo: str, datos: TagVincular, db: DB, usuario: Acopio) -> dict:
+    """Une (o quita) el tag NFC/RFID de un carnet o un saco."""
+    return sacos_service.vincular_tag(db, usuario, codigo, datos.tag)
+
+
+@router.post("/destinos", status_code=status.HTTP_201_CREATED)
+def crear_destino(datos: DestinoCrear, db: DB, _: Acopio) -> dict:
+    """Agrega un lugar a la lista de destinos."""
+    return sacos_service.crear_destino(db, datos)
 
 
 @router.get("/sacos/{codigo}")

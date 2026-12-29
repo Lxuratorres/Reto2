@@ -7,6 +7,7 @@ import { Field } from '../panel/Piezas'
 import { Etiqueta } from '../panel/Qr'
 import Rastro, { trackNames } from '../panel/Rastro'
 import { Scanner } from './Piezas'
+import TagForm from './Tag'
 
 const kinds = { saco: 'Sacos', carnet: 'Carnets' }
 const status = (c) =>
@@ -25,8 +26,14 @@ export default function Sacos({ data, run, draft, setDraft }) {
   const [sheet, setSheet] = useState([])
   const [bag, setBag] = useState(null)
   const [error, setError] = useState('')
+  const [tagging, setTagging] = useState('')
   const [point, setPoint] = useState({ estado: 'en_camino', zona: '', nota: '' })
   const detail = useRef(null)
+  const tagBox = useRef(null)
+
+  useEffect(() => {
+    if (tagging) tagBox.current?.scrollIntoView({ block: 'center' })
+  }, [tagging])
 
   // La hoja se dibuja primero y luego se abre la ventana de impresión
   useEffect(() => {
@@ -193,7 +200,7 @@ export default function Sacos({ data, run, draft, setDraft }) {
       )}
 
       <section className="com-card ges-table-card">
-        <h2>Inventario de códigos QR</h2>
+        <h2>Inventario de QR y tags</h2>
         <div className="com-filters" role="group" aria-label="Tipo de código">
           {Object.entries(kinds).map(([id, name]) => (
             <button key={id} type="button" aria-pressed={form.kind === id} onClick={() => set({ kind: id, filter: 'Todos' })}>
@@ -208,6 +215,15 @@ export default function Sacos({ data, run, draft, setDraft }) {
             </button>
           ))}
         </div>
+        {tagging && (
+          <div className="cen-state cen-stack" ref={tagBox}>
+            <b>Tag de {tagging}</b>
+            <TagForm key={tagging} code={tagging} tag={data.codes.find((c) => c.codigo === tagging)?.tag} run={run} />
+            <button type="button" className="com-link" onClick={() => setTagging('')}>
+              Cerrar
+            </button>
+          </div>
+        )}
         <div className="ges-scroll" tabIndex={0} role="region" aria-label="Lista de códigos">
           <table className="ges-table">
             <thead>
@@ -217,6 +233,7 @@ export default function Sacos({ data, run, draft, setDraft }) {
                 <th scope="col">Reciclador</th>
                 {form.kind === 'saco' && <th scope="col">Va hacia</th>}
                 {form.kind === 'saco' && <th scope="col">Viajes</th>}
+                <th scope="col">Tag</th>
                 <th scope="col">Acciones</th>
               </tr>
             </thead>
@@ -245,6 +262,11 @@ export default function Sacos({ data, run, draft, setDraft }) {
                       {c.viajes} · {kilos(c.kg)}
                     </td>
                   )}
+                  <td data-label="Tag">
+                    <button type="button" className="com-link" aria-label={`Tag de ${c.codigo}`} onClick={() => setTagging(c.codigo)}>
+                      {c.tag ?? 'Vincular'}
+                    </button>
+                  </td>
                   <td data-label="Acciones">
                     <span className="cen-row">
                       {c.tipo === 'saco' && c.viajes > 0 && (

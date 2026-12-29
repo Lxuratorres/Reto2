@@ -1,5 +1,6 @@
 import { loadAcopio } from '../../data/acopioApi'
 import Gestion, { Remoto } from '../panel/Gestion'
+import { trackNames } from '../panel/Rastro'
 import Cartelera from './Cartelera'
 import Entregar from './Entregar'
 import Grupos from './Grupos'
@@ -12,6 +13,20 @@ import Sacos from './Sacos'
 import Transparencia from './Transparencia'
 import '../panel/Centro.css'
 import './Acopio.css'
+
+// Lo que hicieron los recicladores mientras el panel estaba abierto
+function news(before, now) {
+  if (!now.approved || !before.approved) return []
+  const asked = now.requests.filter((r) => !before.requests.some((b) => b.id === r.id))
+  const moved = now.codes.filter((c) => {
+    const old = before.codes.find((b) => b.codigo === c.codigo)?.ultimo_punto?.fecha
+    return c.ultimo_punto && c.ultimo_punto.fecha !== old
+  })
+  return [
+    ...asked.map((r) => `${r.nombre} quiere entrar a tu centro.`),
+    ...moved.map((c) => `${c.persona}, saco ${c.codigo}: ${trackNames[c.ultimo_punto.estado].toLowerCase()}${c.ultimo_punto.zona ? ` en ${c.ultimo_punto.zona}` : ''}.`),
+  ]
+}
 
 const screens = {
   inicio: {
@@ -88,7 +103,7 @@ export default function Acopio({ view }) {
   return (
     <Remoto load={loadAcopio}>
       {(data) => (
-        <Gestion base="acopio" role={data.center.nombre} screens={data.approved ? screens : { centro: screens.centro }} initialData={data} view={view} reload={loadAcopio} />
+        <Gestion base="acopio" role={data.center.nombre} screens={data.approved ? screens : { centro: screens.centro }} initialData={data} view={view} reload={loadAcopio} news={news} />
       )}
     </Remoto>
   )

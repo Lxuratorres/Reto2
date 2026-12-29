@@ -8,6 +8,7 @@ from collections import defaultdict
 from uuid import UUID
 
 from sqlalchemy import and_, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -23,7 +24,7 @@ from app.models import (
     Zona,
 )
 from app.models.enums import EstadoCodigoQR, TipoCodigoQR
-from app.schemas.centros import RastreoCrear
+from app.schemas.centros import DestinoCrear, RastreoCrear
 from app.services import codigos_service, reportes_service
 from app.services.comun import conflicto, no_existe, num
 
@@ -97,7 +98,7 @@ def inventario(db: Session, usuario: Usuario) -> list[dict]:
         fuera = afuera.get(c.codigo)
         n, kg = viajes.get(c.id, (0, 0))
         lista.append({
-            "codigo": c.codigo, "tipo": c.tipo.value, "estado": c.estado.value, "propio": c.acopio_id is not None,
+            "codigo": c.codigo, "tag": c.tag_uid, "tipo": c.tipo.value, "estado": c.estado.value, "propio": c.acopio_id is not None,
             "persona": duenos.get(c.id) or (fuera and fuera["reciclador"]),
             "destino": fuera and fuera["destino"], "desde": fuera and fuera["entregado_en"],
             "ultimo_punto": fuera["rastreos"][-1] if fuera and fuera["rastreos"] else None,
@@ -120,6 +121,38 @@ def cambiar_estado(db: Session, usuario: Usuario, codigo: str, estado: str) -> d
     qr.estado, qr.acopio_id = EstadoCodigoQR(estado), usuario.organizacion_id
     db.flush()
     return {"codigo": qr.codigo, "estado": qr.estado.value}
+
+
+def vincular_tag(db: Session, usuario: Usuario, codigo: str, tag: str | None) -> dict:
+    """Une un tag al código. Un tag identifica una sola cosa: un carnet o un saco."""
+    qr = db.scalar(select(CodigoQR).where(CodigoQR.codigo == codigo.strip().upper()).with_for_update())
+    if qr is None or qr.acopio_id not in (None, usuario.organizacion_id):
+        raise no_existe("Ese código no está en tu inventario.")
+    if tag is not None:
+        otro = db.scalar(select(CodigoQR).where(CodigoQR.tag_uid == tag, CodigoQR.id != qr.id))
+        if otro is not None:
+            propio = otro.acopio_id in (None, usuario.organizacion_id)
+            raise conflicto(f"Ese tag ya está en {otro.codigo}." if propio else "Ese tag ya lo usa otro centro.")
+    qr.tag_uid, qr.acopio_id = tag, usuario.organizacion_id
+    try:
+        db.flush()
+    except IntegrityError:
+        raise conflicto("Ese tag ya está en uso.") from None
+    return {"codigo": qr.codigo, "tag": qr.tag_uid}
+
+
+def crear_destino(db: Session, datos: DestinoCrear) -> dict:
+    """Lugar nuevo para mandar sacos. Queda sin nivel hasta que se valide un reporte, así que todavía no paga bono."""
+    if db.scalar(select(Zona.id).where(func.lower(Zona.nombre) == datos.nombre.lower())):
+        raise conflicto("Ese destino ya existe.")
+    zona = Zona(nombre=datos.nombre, tipo=datos.tipo, latitud=datos.latitud, longitud=datos.longitud,
+                kg_linea_base=0, kg_actuales=0)
+    db.add(zona)
+    try:
+        db.flush()
+    except IntegrityError:
+        raise conflicto("Ese destino ya existe.") from None
+    return {"id": zona.id, "nombre": zona.nombre}
 
 
 def ficha(db: Session, usuario: Usuario, codigo: str) -> dict:

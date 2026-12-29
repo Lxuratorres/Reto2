@@ -105,7 +105,7 @@ export default function Recibir({ data, run, draft, setDraft }) {
         ),
       (receipt) =>
         receipt.total_pagado
-          ? `Pagaste ${pesos(receipt.total_pagado)} a ${name}.${receipt.retos_cumplidos.length ? ` ¡Su grupo cumplió el reto ${receipt.retos_cumplidos.join(', ')}!` : ''}`
+          ? `Pagaste ${pesos(receipt.total_pagado)} a ${name}. Se sumaron ${kilos(receipt.kg_aceptados)} al material sin vender.${receipt.retos_cumplidos.length ? ` ¡Su grupo cumplió el reto ${receipt.retos_cumplidos.join(', ')}!` : ''}`
           : `Saco ${form.bag} devuelto, sin pago.`,
     )
     if (ok) setDraft(undefined)

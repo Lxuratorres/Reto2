@@ -31,15 +31,6 @@
   padding-top: 52px;
 }
 
-.ges-notice:empty {
-  display: none;
-}
-
-.ges-notice .com-link {
-  margin-left: auto;
-  padding: 0 4px;
-}
-
 /* Aquí el menú sí se muestra en el celular */
 .com--gestion .com-side {
   flex-wrap: wrap;

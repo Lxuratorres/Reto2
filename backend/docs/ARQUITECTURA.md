@@ -169,3 +169,6 @@ Pendiente: conectar en el front las pantallas de acopio, empresa, transformadora
 - **Lote:** nace `verificado`; al subir su certificado queda `publicado`. Un lote armado para un pedido no se despacha sin certificado.
 - **Impacto:** `services/impacto_service.py` calcula pagos, kilos y CO₂ para el centro, el reciclador y las fichas públicas. Factores de reciclaje de WARM v15 (EPA); el plástico flexible no suma porque no tiene factor publicado.
 - **Reciclador:** `POST /auth/registro-reciclador`. Si un centro ya lo registró, se exige cédula **y** carnet para unir la cuenta con su historial.
+- **Tags (migración 006):** un carnet o saco se lee con su QR o con un tag NFC/RFID (`PUT /acopio/codigos/{codigo}/tag`). El tag solo aporta su número; el front lo cambia por el código.
+- **Destinos:** el centro agrega lugares con `POST /acopio/destinos`. Son zonas sin nivel ni línea base, así que no pagan bono hasta que se valide un reporte.
+- **Avisos del front:** `src/utils/avisos.js` muestra qué se está guardando y cómo terminó. Los paneles de acopio y reciclador se actualizan solos cada 20 segundos.

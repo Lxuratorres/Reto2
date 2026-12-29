@@ -117,7 +117,7 @@ function MiCentro({ data, run }) {
           <>
             <h3>Tu carnet</h3>
             <Etiqueta code={data.carnet} lines={[['Reciclador', data.nombre]]} />
-            <p className="com-help">Muéstralo en el centro para pedir un saco.</p>
+            <p className="com-help">Muéstralo en el centro para pedir un saco.{data.tag && ' También tiene un tag: basta con acercarlo al lector.'}</p>
           </>
         ) : (
           <p className="com-help">El centro te entrega el carnet cuando te acepta.</p>
@@ -161,6 +161,17 @@ function MiCentro({ data, run }) {
   )
 }
 
+// Lo que hizo el centro mientras la persona tenía el panel abierto
+function news(before, now) {
+  const paid = now.entregas.filter((e) => !before.entregas.some((b) => b.codigo === e.codigo))
+  return [
+    now.centro && now.centro.id !== before.centro?.id && `${now.centro.nombre} te aceptó. Tu carnet es ${now.carnet}.`,
+    before.solicitud && !now.solicitud && now.centro?.id === before.centro?.id && `${before.solicitud.nombre} no aceptó tu solicitud.`,
+    now.saco && now.saco.id !== before.saco?.id && `Te entregaron el saco ${now.saco.saco}, hacia ${now.saco.destino}.`,
+    ...paid.map((e) => `${e.centro} te pagó ${pesos(e.total)}.`),
+  ].filter(Boolean)
+}
+
 const screens = {
   resumen: { label: 'Resumen', icon: 'summary', title: 'Lo que has logrado', text: 'Tu dinero, tus kilos y tu huella de carbono.', Screen: Resumen },
   entregas: { label: 'Mis entregas', short: 'Entregas', icon: 'list', text: 'Lo que llevaste y cómo se calculó cada pago.', Screen: Entregas },
@@ -171,7 +182,7 @@ export default function Reciclador({ view }) {
   return (
     <Remoto load={loadReciclador}>
       {(data) => (
-        <Gestion base="reciclador" role="Reciclador" screens={screens} initialData={data} view={view} reload={loadReciclador} shift={false} />
+        <Gestion base="reciclador" role="Reciclador" screens={screens} initialData={data} view={view} reload={loadReciclador} news={news} shift={false} />
       )}
     </Remoto>
   )

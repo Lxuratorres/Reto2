@@ -21,6 +21,7 @@ from app.models import (
     EntregaLinea,
     Grupo,
     Lote,
+    LoteLinea,
     Organizacion,
     Parametro,
     Pedido,
@@ -285,6 +286,20 @@ def panel(db: Session, usuario: Usuario) -> dict:
         text("select material, grado, kg_disponibles from v_inventario_disponible "
              "where acopio_id = :a order by kg_disponibles desc"), {"a": acopio_id}
     ).all()
+    # De qué sacos salió el material que todavía no está en un lote
+    en_lotes = select(LoteLinea.entrega_linea_id, func.sum(LoteLinea.kg).label("kg")).group_by(
+        LoteLinea.entrega_linea_id).subquery()
+    libre = EntregaLinea.kg - func.coalesce(en_lotes.c.kg, 0)
+    entradas = db.execute(
+        select(EntregaLinea.material, Entrega.grado, libre, Entrega.creado_en, Reciclador.nombre, CodigoQR.codigo)
+        .join(Entrega, Entrega.id == EntregaLinea.entrega_id)
+        .join(Reciclador, Reciclador.id == Entrega.reciclador_id)
+        .outerjoin(SalidaSaco, SalidaSaco.id == Entrega.salida_saco_id)
+        .outerjoin(CodigoQR, CodigoQR.id == SalidaSaco.saco_id)
+        .outerjoin(en_lotes, en_lotes.c.entrega_linea_id == EntregaLinea.id)
+        .where(Entrega.acopio_id == acopio_id, EntregaLinea.aceptado, libre > 0)
+        .order_by(Entrega.creado_en.desc()).limit(100)
+    ).all()
     pedidos = db.execute(
         select(Pedido, Organizacion.nombre).join(Organizacion, Organizacion.id == Pedido.transformadora_id)
         .where(Pedido.estado.in_((EstadoPedido.enviado, EstadoPedido.en_preparacion)),
@@ -349,6 +364,10 @@ def panel(db: Session, usuario: Usuario) -> dict:
                                        Reciclador.creado_en >= ahora() - timedelta(days=7))
         ) or 0,
         "inventario": [{"material": m, "grado": g, "kg": num(kg)} for m, g, kg in inventario],
+        "entradas": [
+            {"material": m.value, "grado": g.value, "kg": num(kg), "fecha": fecha, "reciclador": nombre, "saco": saco}
+            for m, g, kg, fecha, nombre, saco in entradas
+        ],
         "pedidos": [
             {"id": p.id, "codigo": p.codigo, "empresa": empresa, "material": p.material.value,
              "grado": p.grado.value, "kg": num(p.kg), "fecha": p.fecha_deseada, "estado": p.estado.value}

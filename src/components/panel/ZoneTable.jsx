@@ -16,7 +16,7 @@ export default function ZoneTable({ zones, reports }) {
       </thead>
       <tbody>
         {zones.map((z) => {
-          const less = Math.round((1 - z.now / z.base) * 100)
+          const less = z.base ? Math.round((1 - z.now / z.base) * 100) : null
           return (
             <tr key={z.name}>
               <th scope="row">
@@ -36,12 +36,16 @@ export default function ZoneTable({ zones, reports }) {
               <td data-label="Antes">{z.base} kg</td>
               <td data-label="Ahora">{z.now} kg</td>
               <td data-label="Reducción">
-                <span className="ges-less">
-                  <i aria-hidden="true">
-                    <b style={{ width: `${less}%` }} />
-                  </i>
-                  {less} %
-                </span>
+                {less === null ? (
+                  'Sin medir'
+                ) : (
+                  <span className="ges-less">
+                    <i aria-hidden="true">
+                      <b style={{ width: `${less}%` }} />
+                    </i>
+                    {less} %
+                  </span>
+                )}
               </td>
               {reports && (
                 <td data-label="Reportes, 7 días">

@@ -1,0 +1,141 @@
+.avisos {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 3000;
+  display: grid;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.avisos > div {
+  display: grid;
+  gap: 10px;
+}
+
+.avisos > div:empty {
+  display: none;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 13px 14px 13px 16px;
+  border-radius: 14px;
+  background: #24452b;
+  box-shadow: 0 10px 30px rgb(20 40 20 / 28%);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  pointer-events: auto;
+  animation: aviso-entra 0.22s ease-out;
+}
+
+.aviso > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aviso svg {
+  flex: none;
+}
+
+.aviso button {
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.aviso button:hover {
+  background: rgb(255 255 255 / 16%);
+}
+
+.aviso--trabajo {
+  background: #f3ca4a;
+  color: #333331;
+}
+
+.aviso--error {
+  background: #a5281d;
+}
+
+/* Rueda de carga: avisos, pantallas que abren y el botón oprimido */
+.aviso--trabajo > i,
+.cargando > i,
+button[data-cargando]::after {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: aviso-gira 0.8s linear infinite;
+}
+
+button[data-cargando] {
+  position: relative;
+  color: transparent !important;
+}
+
+button[data-cargando] > * {
+  visibility: hidden;
+}
+
+button[data-cargando]::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 9px);
+  left: calc(50% - 9px);
+  color: #333331;
+}
+
+.cargando {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 24px;
+  color: #446b39;
+  font-weight: 600;
+}
+
+@keyframes aviso-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso {
+    animation: none;
+  }
+
+  .aviso--trabajo > i,
+  .cargando > i,
+  button[data-cargando]::after {
+    animation-duration: 2.4s;
+  }
+}
+
+@media print {
+  .avisos {
+    display: none;
+  }
+}

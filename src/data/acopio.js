@@ -15,9 +15,12 @@ export let benefitIds = {}
 export let challengeGoals = {}
 export let challengeIds = {}
 let minBonusLevel = 4
+// Número de tag -> código del carnet o saco
+export let tagCodes = {}
+export const cleanTag = (text) => text.replace(/[\s:.-]/g, '').toUpperCase()
 
 export function setCatalog(catalog) {
-  ;({ prices, zones, cleanPoints, destinations, benefitGoals, benefitIds, challengeGoals, challengeIds, minBonusLevel } = catalog)
+  ;({ prices, zones, cleanPoints, destinations, benefitGoals, benefitIds, challengeGoals, challengeIds, minBonusLevel, tagCodes } = catalog)
 }
 
 // El origen define el grado: hoteles y comercios entregan limpio

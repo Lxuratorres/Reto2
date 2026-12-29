@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { initials } from '../../data/acopio'
+import { cleanTag, initials, tagCodes } from '../../data/acopio'
 import Icon from '../panel/Icon'
+import { TagButton } from './Tag'
 
 // Piezas que se repiten en varias pantallas de acopio
 
@@ -96,7 +97,8 @@ function Camera({ onCode, onFail }) {
   return <video ref={video} className="aco-video" muted playsInline aria-label="Cámara para leer el código QR" />
 }
 
-// Lee un código con la cámara, escrito (o con lector USB, que escribe y pulsa Enter) o elegido de la lista.
+// Lee un QR con la cámara, un tag con el celular, o cualquiera de los dos con lector USB (escribe y pulsa Enter).
+// También se puede escribir el código o elegirlo de la lista.
 // options: [{ code, text }]. onCode devuelve un mensaje si el código no sirve
 export function Scanner({ label, placeholder, options, listLabel, onCode }) {
   const [text, setText] = useState('')
@@ -104,7 +106,8 @@ export function Scanner({ label, placeholder, options, listLabel, onCode }) {
   const [error, setError] = useState('')
 
   const read = (value) => {
-    const code = value.trim().toUpperCase()
+    // Si es el número de un tag, se cambia por el código de su carnet o saco
+    const code = tagCodes[cleanTag(value)] ?? value.trim().toUpperCase()
     setCamera(false)
     if (!code) return setError('Escribe el código.')
     const problem = onCode(code)
@@ -138,7 +141,7 @@ export function Scanner({ label, placeholder, options, listLabel, onCode }) {
             type="text"
             value={text}
             placeholder={placeholder}
-            maxLength={20}
+            maxLength={40}
             autoComplete="off"
             aria-invalid={Boolean(error)}
             onChange={(e) => {
@@ -156,8 +159,9 @@ export function Scanner({ label, placeholder, options, listLabel, onCode }) {
           Usar
         </button>
         <button type="button" className="ges-btn" onClick={toggleCamera}>
-          <Icon name="camera" size={18} /> {camera ? 'Cerrar cámara' : 'Escanear'}
+          <Icon name="camera" size={18} /> {camera ? 'Cerrar cámara' : 'Escanear QR'}
         </button>
+        <TagButton onTag={read} onError={setError} />
       </div>
       <p className="com-error" role="alert">
         {error}

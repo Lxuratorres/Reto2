@@ -1,12 +1,13 @@
 """Entradas de los centros de aprovechamiento y de los recicladores con cuenta."""
 
+import re
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, StringConstraints, field_validator
 
-from app.models.enums import TipoCodigoQR
+from app.models.enums import TipoCodigoQR, TipoZona
 from app.schemas.auth import RegistroComunidad, _solo_digitos
 from app.services.comun import digito_nit
 
@@ -107,3 +108,28 @@ class CodigosDelCentro(BaseModel):
 
 class EstadoCodigoCentro(BaseModel):
     estado: Literal["sin_asignar", "danado"]
+
+
+class TagVincular(BaseModel):
+    """Número del tag NFC/RFID. Los lectores lo escriben distinto (04:A1:B2, 04-a1-b2): se guarda sin separadores."""
+
+    tag: str | None = Field(default=None, max_length=64, description="Vacío = quitar el tag")
+
+    @field_validator("tag")
+    @classmethod
+    def limpiar(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = re.sub(r"[\s:.\-]", "", v).upper()
+        if v.startswith(("IDREC", "CTGSAC")):
+            raise ValueError("Ese es el código QR, no el número del tag.")
+        if not re.fullmatch(r"[0-9A-Z]{4,32}", v):
+            raise ValueError("Ese número de tag no es válido.")
+        return v
+
+
+class DestinoCrear(BaseModel):
+    nombre: _texto(3, 60)
+    tipo: TipoZona
+    latitud: Decimal | None = Field(default=None, ge=-90, le=90)
+    longitud: Decimal | None = Field(default=None, ge=-180, le=180)
