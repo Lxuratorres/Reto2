@@ -1,5 +1,5 @@
 // Lado de la página: crea el lienzo, se lo entrega al hilo del 3D y le pasa órdenes
-export async function abrirRemoto({ ligero, alPerder }) {
+export async function abrirRemoto({ ligero, alPerder, alCambiarEtapa }) {
   const canvas = document.createElement('canvas')
   if (!canvas.transferControlToOffscreen) throw new Error('este navegador no dibuja 3D en un hilo aparte')
   const hilo = new Worker(new URL('./hilo.js', import.meta.url), { type: 'module' })
@@ -15,6 +15,7 @@ export async function abrirRemoto({ ligero, alPerder }) {
       cerrar(new Error('se perdió la tarjeta gráfica'))
       return alPerder(canvas)
     }
+    if (data.etapa !== undefined) return alCambiarEtapa(data.etapa)
     const [si, no] = espera.get(data.id) ?? []
     espera.delete(data.id)
     if (data.error) no?.(new Error(data.error))
@@ -40,6 +41,7 @@ export async function abrirRemoto({ ligero, alPerder }) {
     medir: (d) => pedir('medir', d),
     elegir: (i) => suelta('elegir', i),
     mirar: (x, y) => suelta('mirar', { x, y }),
+    viajar: () => suelta('viajar'),
     pausar: () => suelta('pausar'),
     seguir: () => suelta('seguir'),
   }

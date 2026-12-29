@@ -19,11 +19,13 @@ export function maqueta(datos, brillo = { value: 0 }) {
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness${datos.roughness === undefined ? ' * vDato.y' : ''};`)
       .replace(
         '#include <aomap_fragment>',
-        `float oc = smoothstep(.02, .98, vDato.x);
+        `float oc = smoothstep(.04, .94, vDato.x);
         reflectedLight.indirectDiffuse *= oc * mix(vec3(.86, 1.04, .84), vec3(1.), oc);
         reflectedLight.indirectSpecular *= oc * oc;
         reflectedLight.directDiffuse *= .45 + .55 * oc;
-        totalEmissiveRadiance += diffuseColor.rgb * uBrillo * oc;`,
+        totalEmissiveRadiance += diffuseColor.rgb * max(uBrillo, 0.) * oc;
+        reflectedLight.indirectDiffuse *= 1. + min(uBrillo, 0.) * 1.6;
+        reflectedLight.directDiffuse *= 1. + min(uBrillo, 0.) * 1.6;`,
       )
   }
   m.customProgramCacheKey = () => `maqueta${datos.roughness}`
@@ -121,9 +123,10 @@ export function corriente(uniformes, { halo = false, cortes = [0.353, 0.647], pu
         float f = fract(vU * ${pulsos.toFixed(1)} - uT * .55);
         float pulso = pow(f, 6.) * smoothstep(1., .965, f);
         float sel = clamp(uSel.x * cerca(vU, 0.) + uSel.y * cerca(vU, ${cortes[0].toFixed(3)}) + uSel.z * cerca(vU, ${cortes[1].toFixed(3)}), 0., 1.);
+        float hay = max(uSel.x, max(uSel.y, uSel.z));
         ${halo
-          ? 'float a = pow(d, 2.6) * (.3 + .4 * pulso + .4 * sel); gl_FragColor = vec4(vec3(.62, .96, .3), a);'
-          : 'vec3 c = mix(vec3(.52, .9, .2), vec3(.97, 1., .84), clamp(pow(d, 2.) * .6 + pulso + sel * .5, 0., 1.)); gl_FragColor = vec4(c, .95);'}
+          ? 'float a = pow(d, 2.6) * (.3 + .4 * pulso + .62 * sel) * (1. - .35 * hay * (1. - sel)); gl_FragColor = vec4(vec3(.62, .96, .3), a);'
+          : 'vec3 c = mix(vec3(.52, .9, .2), vec3(.97, 1., .84), clamp(pow(d, 2.) * .6 + pulso + sel * .6, 0., 1.)); gl_FragColor = vec4(c, .95 - .45 * hay * (1. - sel));'}
         #include <premultiplied_alpha_fragment>
       }`,
   })

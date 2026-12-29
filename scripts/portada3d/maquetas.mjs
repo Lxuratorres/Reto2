@@ -44,6 +44,15 @@ export class Taller {
   fundir(opciones) {
     const g = mergeGeometries(this.partes)
     hornear(g, opciones)
+    // Lo que queda encerrado o mira hacia abajo no se ve nunca: se quita
+    const [I, luz, N] = [g.index.array, g.attributes.uv, g.attributes.normal]
+    const visibles = []
+    for (let i = 0; i < I.length; i += 3) {
+      const v = [I[i], I[i + 1], I[i + 2]]
+      if (Math.max(...v.map((k) => luz.getX(k))) < 0.004 || Math.max(...v.map((k) => N.getY(k))) < -0.9) continue
+      visibles.push(...v)
+    }
+    g.setIndex(visibles)
     let o = 0
     for (const p of this.partes) for (let i = 0; i < p.attributes.position.count; i++) g.attributes.uv.setY(o++, p.userData.aspero)
     return g
@@ -113,13 +122,17 @@ function barra(t, a, b, r, color, aspero, r2 = r) {
   t.pon(g, color, aspero, a)
 }
 
-/* ---------- Base redonda ---------- */
-function plataforma(t, pasto = '#cfe3bd') {
+/* ---------- Base redonda: cada actor tiene su piso y su color de franja ---------- */
+function plataforma(t, { piso = '#cfe3bd', franja = '#f5ce4b', costado = '#4f9a45' } = {}) {
   // Muchos anillos: ahí se hornea la sombra que deja cada cosa en el piso
-  t.pon(disco(Array.from({ length: 22 }, (_, i) => [0.955 * (1 - i / 21) + 0.001, 0]), 96, 0.0001), pasto, 0.75)
-  t.pon(disco([[0.93, -0.14], [0.99, -0.14], [1, -0.1], [1, -0.015], [0.99, 0.012], [0.955, 0.012], [0.95, -0.01]], 96, 0.012), '#f3f2df', 0.38)
-  t.pon(disco([[0.001, -0.36], [0.8, -0.36], [0.94, -0.33], [0.965, -0.28], [0.965, -0.165], [0.93, -0.15]], 96, 0.03), '#4f9a45', 0.42)
+  t.pon(disco(Array.from({ length: 24 }, (_, i) => [0.955 * (1 - i / 23) + 0.001, 0]), 80, 0.0001), piso, 0.78)
+  t.pon(disco([[0.945, -0.05], [0.985, -0.045], [0.996, -0.02], [0.99, 0.008], [0.965, 0.014], [0.95, -0.01]], 84, 0.01), '#fbfaf0', 0.3)
+  t.pon(disco([[0.94, -0.088], [1.002, -0.088], [1.004, -0.07], [1.002, -0.052], [0.94, -0.052]], 84, 0.006), franja, 0.34)
+  t.pon(disco([[0.93, -0.142], [0.985, -0.142], [0.996, -0.122], [0.99, -0.09], [0.94, -0.088]], 84, 0.01), '#fbfaf0', 0.3)
+  t.pon(disco([[0.001, -0.34], [0.72, -0.34], [0.89, -0.32], [0.95, -0.26], [0.965, -0.17], [0.93, -0.15]], 84, 0.045), costado, 0.4)
 }
+// Placas del piso, apenas levantadas
+const losa = (t, w, d, color, pos, giro = 0, aspero = 0.8) => t.pon(caja(w, 0.012, d, 0.004, 0.06), color, aspero, [pos[0], 0.004, pos[1]], [0, giro, 0])
 
 /* ---------- Plantas ---------- */
 function hojaPlana(largo, ancho, cae, n = 6) {
@@ -177,7 +190,7 @@ function arbol(t, x, z, alto, semilla) {
     }
   }
 }
-const arbusto = (t, x, z, s, semilla) => t.en({ pos: [x, -0.42 * s, z] }, () => arbol(t, 0, 0, s, semilla))
+const arbusto = (t, x, z, s, semilla) => t.en({ pos: [x, -0.3 * s, z] }, () => arbol(t, 0, 0, s, semilla))
 
 /* ---------- Personas de un metro de alto; miran hacia +z ---------- */
 function persona(t, { pos, giro = 0, alto = 1, piel, arriba, abajo, pelo, falda, chaleco, casco, gorra, manos, paso = 0.05 }) {
@@ -200,7 +213,20 @@ function persona(t, { pos, giro = 0, alto = 1, piel, arriba, abajo, pelo, falda,
     const cabeza = bola(0.088, 26, 20)
     cabeza.scale(0.92, 1.1, 0.98)
     t.pon(cabeza, piel, 0.48, [0, 0.925, 0])
-    t.pon(bola(0.013, 8, 6), piel, 0.5, [0, 0.915, 0.088])
+    t.pon(bola(0.0125, 8, 6), piel, 0.5, [0, 0.914, 0.087])
+    for (const x of [-1, 1]) {
+      const oreja = bola(0.019, 10, 8)
+      oreja.scale(0.5, 1, 0.8)
+      t.pon(oreja, piel, 0.5, [x * 0.081, 0.918, 0.002])
+      const ojo = bola(0.0088, 8, 6)
+      ojo.scale(1, 1.25, 0.5)
+      t.pon(ojo, '#1d1512', 0.15, [x * 0.03, 0.934, 0.0825])
+      t.pon(caja(0.024, 0.005, 0.008, 0.002, 0.2), '#241813', 0.8, [x * 0.031, 0.956, 0.081], [0, x * 0.25, x * -0.08])
+    }
+    // Sonrisa
+    t.pon(tubo([[-0.021, 0.893, 0.0785], [0, 0.886, 0.0835], [0.021, 0.893, 0.0785]], 0.0032, 5, 6), '#5e2b22', 0.6)
+    t.pon(new THREE.TorusGeometry(0.046, 0.012, 8, 20).rotateX(Math.PI / 2).scale(1, 1, 0.9), chaleco ? '#17463a' : arriba, 0.7, [0, 0.822, 0])
+    if (!falda) t.pon(cuerpo([[0.435, 0.099, 0.074], [0.462, 0.1015, 0.0755]], { seg: 28, pasos: 1 }), '#4a3423', 0.5)
     if (pelo) {
       const g = new THREE.SphereGeometry(0.096, 26, 14, 0, TAU, 0, 1.75)
       g.scale(0.95, 1.08, 1)
@@ -228,7 +254,7 @@ function persona(t, { pos, giro = 0, alto = 1, piel, arriba, abajo, pelo, falda,
     }
     manos.forEach(([codo, mano], i) => {
       const x = i ? 0.137 : -0.137
-      barra(t, [x, 0.755, 0], codo, 0.041, chaleco ? arriba : arriba, 0.7, 0.034)
+      barra(t, [x, 0.755, 0], codo, 0.043, arriba, 0.7, 0.037)
       barra(t, codo, mano, 0.03, piel, 0.5, 0.025)
       t.pon(bola(0.034, 12, 10), chaleco ? '#e9e4cf' : piel, 0.55, mano)
     })
@@ -306,7 +332,9 @@ export function cajaCarton(t, s = 1) {
 /* ---------- 1. Comunidad: una familia separa frente a su casa ---------- */
 export function comunidad() {
   const t = new Taller()
-  plataforma(t)
+  plataforma(t, { franja: '#f5c431' })
+  // Andén de losas frente a la casa
+  for (let i = -3; i <= 3; i++) for (let j = 0; j < 2; j++) losa(t, 0.19, 0.17, (i + j) % 2 ? '#efe3c8' : '#e3cfa8', [i * 0.2 - 0.06, 0.3 + j * 0.18])
   // Casa de balcón, como las del centro de Cartagena
   t.en({ pos: [-0.1, 0, -0.44], giro: [0, 0.1, 0] }, () => {
     const muro = '#f2c84f'
@@ -346,13 +374,13 @@ export function comunidad() {
   caneca(t, [0.83, 0, -0.16], -0.5, '#363c38', '#2a2f2c', 0.8)
 
   persona(t, {
-    pos: [0.02, 0, 0.42], giro: 0.75, alto: 0.72, piel: '#8a5636', arriba: '#f8f6ea', abajo: '#3d6a80', pelo: { color: '#2a1d17' },
+    pos: [0.02, 0, 0.42], giro: 0.75, alto: 0.72, piel: '#9a6340', arriba: '#f8f6ea', abajo: '#3d6a80', pelo: { color: '#2a1d17' },
     manos: [[[-0.2, 0.6, 0.06], [-0.17, 0.46, 0.13]], [[0.19, 0.62, 0.1], [0.14, 0.66, 0.24]]],
   })
   t.pon(frasco(18), '#a9d8ea', 0.12, [0.215, 0.42, 0.5], [0.5, 0, -0.55], 1.15)
   t.pon(new THREE.CylinderGeometry(0.019, 0.019, 0.026, 14), '#1f6fc2', 0.35, [0.298, 0.55, 0.575], [0.5, 0, -0.55])
   persona(t, {
-    pos: [-0.5, 0, 0.3], giro: 0.15, alto: 0.7, piel: '#6f4229', arriba: '#3f9446', falda: '#3f9446', pelo: { color: '#1f1613', rizos: 7 },
+    pos: [-0.5, 0, 0.3], giro: 0.15, alto: 0.7, piel: '#84502f', arriba: '#3f9446', falda: '#3f9446', pelo: { color: '#1f1613', rizos: 7 },
     manos: [[[-0.2, 0.62, 0.05], [-0.12, 0.6, 0.18]], [[0.2, 0.62, 0.05], [0.12, 0.6, 0.18]]], paso: 0.02,
   })
   t.en({ pos: [-0.475, 0.385, 0.465], giro: [0, 0.15, 0] }, () => cajaCarton(t, 0.4))
@@ -361,13 +389,15 @@ export function comunidad() {
     manos: [[[-0.2, 0.62, 0.06], [-0.22, 0.5, 0.12]], [[0.21, 0.82, 0.04], [0.24, 0.98, 0.08]]],
   })
   t.pon(frasco(14), '#e9f5f2', 0.15, [-0.085, 0.48, 0.575], [0.2, 0, -0.2], 0.8)
-  return t.fundir({ rayos: 56, alcance: 0.55 })
+  return t.fundir({ rayos: 64, alcance: 0.45 })
 }
 
 /* ---------- 2. Recicladores: el centro de acopio ---------- */
 export function recicladores() {
   const t = new Taller()
-  plataforma(t, '#dcdfcf')
+  plataforma(t, { piso: '#d3d8cb', franja: '#ff9d2e' })
+  // Zona de trabajo marcada en el piso
+  for (const [w, d, p] of [[1.26, 0.028, [0, 0.12]], [1.0, 0.028, [0, 0.7]], [0.028, 0.6, [-0.63, 0.41]]]) losa(t, w, d, '#f5c431', p, 0, 0.6)
   const poste = '#2f6d3a'
   for (const [x, h] of [[-0.62, 1.06], [0.5, 1.06]]) {
     t.pon(new THREE.CylinderGeometry(0.022, 0.022, h, 12), poste, 0.5, [x, h / 2, -0.62])
@@ -392,15 +422,22 @@ export function recicladores() {
   paca(t, [-0.27, 0.45, -0.43], 0.03, verde, 17)
 
   // Gran saco con botellas
-  t.pon(cuerpo([[0, 0.001], [0, 0.17, 0.17, 5], [0.08, 0.2, 0.2, 5], [0.34, 0.2, 0.2, 5], [0.42, 0.185, 0.185, 5]], { seg: 48, pasos: 4, arruga: (u, y) => 0.025 * Math.sin(u * TAU * 9 + y * 16) }), '#f6f2e2', 0.85, [0.4, 0, -0.3])
-  monton(t, 30, ['#cfeaf0', '#a6d5e2', '#eef8f6', '#5fae47'], (r) => [0.4 + (r() - 0.5) * 0.26, 0.4 + r() * 0.07, -0.3 + (r() - 0.5) * 0.26], 41, 0.85)
+  t.pon(cuerpo([[0, 0.001], [0, 0.17, 0.17, 5], [0.08, 0.2, 0.2, 5], [0.34, 0.2, 0.2, 5], [0.42, 0.185, 0.185, 5]], { seg: 48, pasos: 4, arruga: (u, y) => 0.025 * Math.sin(u * TAU * 9 + y * 16) }), '#f6f2e2', 0.85, [0.36, 0, -0.34])
+  monton(t, 30, ['#cfeaf0', '#a6d5e2', '#eef8f6', '#5fae47'], (r) => [0.36 + (r() - 0.5) * 0.26, 0.4 + r() * 0.07, -0.34 + (r() - 0.5) * 0.26], 41, 0.85)
 
-  arbol(t, -0.82, 0.08, 0.5, 23)
-  arbol(t, 0.82, -0.12, 0.6, 31)
+  // Báscula: aquí se pesa y se registra cada entrega
+  t.en({ pos: [0.72, 0, 0.12], giro: [0, -0.5, 0] }, () => {
+    t.pon(caja(0.27, 0.045, 0.24, 0.012, 0.08), '#59655d', 0.35, [0, 0.026, 0.02])
+    t.pon(new THREE.CylinderGeometry(0.013, 0.013, 0.5, 10), '#59655d', 0.35, [0, 0.28, -0.08])
+    t.pon(caja(0.19, 0.12, 0.045, 0.018, 0.08), '#1f5a4a', 0.35, [0, 0.55, -0.07], [-0.2, 0, 0])
+    t.pon(caja(0.145, 0.062, 0.01, 0.004, 0.08), '#d8f7a0', 0.2, [0, 0.558, -0.045], [-0.2, 0, 0])
+    t.pon(cuerpo([[0, 0.001], [0, 0.085], [0.05, 0.108], [0.17, 0.1], [0.225, 0.045], [0.245, 0.028], [0.285, 0.05]], { seg: 30, pasos: 3, arruga: (u, y) => 0.05 * Math.sin(u * TAU * 7 + y * 20) }), '#8fc97c', 0.8, [0, 0.048, 0.04])
+  })
+  arbol(t, -0.84, 0.06, 0.5, 23)
 
   const chaleco = '#c6e23a'
   persona(t, {
-    pos: [-0.38, 0, 0.32], giro: 0.42, alto: 0.84, piel: '#7b4a2e', arriba: '#1f5a4a', abajo: '#24483f', chaleco, casco: '#3fa34a',
+    pos: [-0.38, 0, 0.32], giro: 0.42, alto: 0.84, piel: '#8e5836', arriba: '#1f5a4a', abajo: '#24483f', chaleco, casco: '#3fa34a',
     manos: [[[-0.21, 0.6, 0.04], [-0.17, 0.44, 0.12]], [[0.21, 0.64, 0.1], [0.2, 0.62, 0.26]]],
   })
   persona(t, {
@@ -414,13 +451,17 @@ export function recicladores() {
     monton(t, 20, ['#cfeaf0', '#a6d5e2', '#f3c02f', '#ffffff'], (r) => [(r() - 0.5) * 0.2, 0.4 + r() * 0.05, (r() - 0.5) * 0.18], 57, 0.8)
   })
   t.pon(frasco(16), '#a9d8ea', 0.12, [0.2, 0.585, 0.475], [0.2, 0, 0.9], 1.1)
-  return t.fundir({ rayos: 56, alcance: 0.55 })
+  return t.fundir({ rayos: 64, alcance: 0.45 })
 }
 
 /* ---------- 3. Empresas: la planta que transforma ---------- */
 export function empresas() {
   const t = new Taller()
-  plataforma(t)
+  plataforma(t, { franja: '#2f9fc4', piso: '#d6e4cd' })
+  // Patio de carga
+  t.en({ pos: [0.02, 0, 0.3], giro: [0, -0.18, 0] }, () => {
+    for (let i = -2; i <= 2; i++) for (let j = 0; j < 2; j++) losa(t, 0.255, 0.25, (i + j) % 2 ? '#e8ebe3' : '#dbe0d6', [i * 0.262, j * 0.257 + 0.07])
+  })
   const blanco = '#f6f5ec'
   const vidrio = '#1f7f73'
   const ventanal = (x, y, z, w, h, n, filas = 1, giro = 0) => {
@@ -474,5 +515,79 @@ export function empresas() {
   arbol(t, -0.83, 0.12, 0.42, 73)
   arbusto(t, -0.18, 0.36, 0.3, 79)
   palmera(t, 0.72, -0.5, 0.86, 83)
-  return t.fundir({ rayos: 56, alcance: 0.55 })
+  return t.fundir({ rayos: 64, alcance: 0.45 })
+}
+
+/* ---------- Reciclador en la playa, con su carreta (sección de actores) ---------- */
+export function playa() {
+  const t = new Taller()
+  plataforma(t, { piso: '#ecd8a6', franja: '#ff9d2e' })
+  // El mar entra por la derecha
+  const mar = new THREE.Shape()
+  mar.absarc(0, 0, 0.944, -1.15, 0.95, false)
+  mar.bezierCurveTo(0.42, 0.5, 0.62, 0.22, 0.44, -0.06)
+  mar.bezierCurveTo(0.26, -0.36, 0.5, -0.6, 0.386, -0.862)
+  const agua = indexar(new THREE.ExtrudeGeometry(mar, { depth: 0.014, bevelEnabled: false, curveSegments: 40 })).rotateX(-Math.PI / 2)
+  t.pon(agua, '#4db4b0', 0.08)
+  const espuma = [[0.55, 0.012, -0.75], [0.5, 0.012, -0.42], [0.55, 0.012, -0.15], [0.42, 0.012, 0.12], [0.36, 0.012, 0.38], [0.42, 0.012, 0.66], [0.385, 0.012, 0.85]]
+  t.pon(tubo(espuma, 0.014, 6, 40), '#ffffff', 0.6)
+  palmera(t, -0.66, -0.42, 1.15, 91)
+  palmera(t, -0.36, -0.7, 0.86, 97)
+
+  t.en({ pos: [-0.02, 0, 0.08], giro: [0, 0.32, 0] }, () => {
+    const madera = '#b07a45'
+    persona(t, {
+      pos: [-0.5, 0, 0], giro: Math.PI / 2 - 0.35, alto: 0.94, piel: '#8e5836', arriba: '#f8f6ea', abajo: '#2f5d73', chaleco: '#c6e23a', gorra: '#f5c431',
+      manos: [[[-0.21, 0.62, 0.08], [-0.17, 0.58, 0.25]], [[0.21, 0.62, 0.08], [0.17, 0.58, 0.25]]], paso: 0.08,
+    })
+    t.en({ pos: [0.2, 0, 0] }, () => {
+      t.pon(caja(0.6, 0.03, 0.4, 0.008, 0.07), madera, 0.75, [0, 0.25, 0])
+      for (const z of [-0.2, 0.2]) for (const y of [0.31, 0.385]) t.pon(caja(0.62, 0.058, 0.02, 0.006, 0.08), madera, 0.75, [0, y, z])
+      for (const x of [-0.3, 0.3]) for (const y of [0.31, 0.385]) t.pon(caja(0.02, 0.058, 0.4, 0.006, 0.08), madera, 0.75, [x, y, 0])
+      for (const z of [-0.14, 0.14]) barra(t, [-0.28, 0.28, z], [-0.52, 0.52, z], 0.014, '#59655d', 0.4)
+      for (const z of [-0.245, 0.245]) {
+        t.pon(new THREE.TorusGeometry(0.15, 0.024, 12, 36), '#2b332d', 0.7, [0.06, 0.174, z])
+        t.pon(new THREE.CylinderGeometry(0.028, 0.028, 0.04, 14).rotateX(Math.PI / 2), '#59655d', 0.4, [0.06, 0.174, z])
+        for (let i = 0; i < 4; i++) t.pon(new THREE.CylinderGeometry(0.006, 0.006, 0.29, 6), '#59655d', 0.4, [0.06, 0.174, z], [0, 0, (i * Math.PI) / 4])
+      }
+      monton(t, 95, ['#cfeaf0', '#a6d5e2', '#eef8f6', '#5fae47', '#f3c02f', '#e8663f'], (r) => {
+        const [x, z] = [(r() - 0.5) * 0.48, (r() - 0.5) * 0.3]
+        return [x, 0.31 + r() * 0.26 * (1 - (x / 0.3) ** 2) * (1 - (z / 0.24) ** 2), z]
+      }, 101, 0.95)
+    })
+  })
+  // Lo que todavía falta por recoger
+  monton(t, 13, ['#cfeaf0', '#eef8f6', '#5fae47', '#e8663f'], (r) => [-0.1 + r() * 0.5, 0.03, 0.5 + r() * 0.3], 107, 0.9)
+  t.pon(cuerpo([[0, 0.001], [0, 0.11], [0.05, 0.145], [0.24, 0.135], [0.31, 0.06], [0.34, 0.035], [0.39, 0.07]], { seg: 34, pasos: 3, arruga: (u, y) => 0.05 * Math.sin(u * TAU * 7 + y * 16) }), '#f6f2e2', 0.85, [-0.62, 0, 0.42])
+  return t.fundir({ rayos: 64, alcance: 0.45 })
+}
+
+/* ---------- Productos nuevos: un parque con lo que salió del material recuperado ---------- */
+export function nuevos() {
+  const t = new Taller()
+  plataforma(t, { franja: '#5cc24a' })
+  for (let i = 0; i < 9; i++) losa(t, 0.2, 0.26, i % 2 ? '#efe3c8' : '#e3cfa8', [-0.78 + i * 0.195, 0.5 - Math.sin(i * 0.4) * 0.06], 0.1 * Math.cos(i * 0.4))
+  // Banca de madera plástica
+  t.en({ pos: [-0.18, 0, 0.02], giro: [0, 0.16, 0] }, () => {
+    for (const x of [-0.34, 0.34]) {
+      t.pon(caja(0.045, 0.24, 0.27, 0.014, 0.08), '#2f7d5c', 0.5, [x, 0.12, 0.02])
+      t.pon(caja(0.045, 0.3, 0.04, 0.014, 0.08), '#2f7d5c', 0.5, [x, 0.36, -0.13], [-0.18, 0, 0])
+    }
+    for (let i = 0; i < 4; i++) t.pon(caja(0.86, 0.034, 0.066, 0.012, 0.08), ['#4aa357', '#3f9a50'][i % 2], 0.55, [0, 0.255, -0.08 + i * 0.076])
+    for (let i = 0; i < 3; i++) t.pon(caja(0.86, 0.062, 0.03, 0.012, 0.08), ['#4aa357', '#3f9a50'][i % 2], 0.55, [0, 0.345 + i * 0.078, -0.113 - i * 0.014], [-0.18, 0, 0])
+  })
+  persona(t, {
+    pos: [0.5, 0, 0.22], giro: -0.35, alto: 0.74, piel: '#9c633f', arriba: '#f5c431', abajo: '#2f5d73', pelo: { color: '#2a1d17', mono: true },
+    manos: [[[-0.21, 0.64, 0.1], [-0.13, 0.68, 0.22]], [[0.2, 0.6, 0.04], [0.18, 0.46, 0.1]]],
+  })
+  t.pon(frasco(20), '#3fa34a', 0.2, [0.375, 0.47, 0.41], [0.1, 0, 0.1], 1.25)
+  // Materas con plantas y caneca nueva
+  for (const [x, z, s, c] of [[-0.68, 0.36, 1, '#f5ce4b'], [0.2, -0.42, 1.2, '#2f9fc4']]) {
+    t.pon(cuerpo([[0, 0.001], [0, 0.085 * s], [0.17 * s, 0.115 * s], [0.19 * s, 0.125 * s], [0.2 * s, 0.12 * s]], { seg: 32, pasos: 4 }), c, 0.4, [x, 0, z])
+    arbusto(t, x, z, 0.44 * s, Math.round(200 + x * 50))
+  }
+  caneca(t, [0.76, 0, -0.14], -0.5, '#f7f8f4', '#e4e8de', 0.86, '#2f8a3d')
+  arbol(t, -0.6, -0.42, 0.98, 131)
+  palmera(t, 0.55, -0.56, 1.14, 137)
+  return t.fundir({ rayos: 64, alcance: 0.45 })
 }

@@ -7,7 +7,7 @@
   padding: 84px 5% clamp(18px, 3.4dvh, 34px);
   overflow: hidden;
   color: var(--dark);
-  background: radial-gradient(ellipse 46% 66% at 51% 52%, #ffffff 0%, var(--cream) 62%);
+  background: radial-gradient(ellipse 46% 60% at 51% 50%, #eef6e8 0%, transparent 72%), linear-gradient(155deg, #dcebd4, #d6e8cb 50%, #bcd7ae);
   font-family: 'Poppins', system-ui, sans-serif;
   isolation: isolate;
 }
@@ -48,10 +48,10 @@
   margin: 0;
   font-family: var(--font-title);
   font-size: clamp(2.1rem, min(4vw, 8.4dvh), 3.9rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.035em;
-  color: #2f5a28;
+  color: var(--dark);
 }
 
 .act-intro p {
@@ -77,19 +77,19 @@
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.025em;
-  color: #2f5a28;
+  color: var(--dark);
 }
 
 .act-ficha h4 {
   margin: clamp(12px, 2.6dvh, 20px) 0 3px;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #3f7332;
+  color: var(--green);
 }
 
 .act-ficha p {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: clamp(0.92rem, 0.98vw, 1.15rem);
   line-height: 1.55;
 }
 
@@ -108,11 +108,11 @@
   translate: 0 -2px;
 }
 
-/* ---------- Los tres pasos ---------- */
+/* ---------- Los cuatro pasos ---------- */
 .act-pasos {
   grid-area: 2 / 1 / auto / -1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -125,7 +125,7 @@
   width: 100%;
   padding: 14px 0 0;
   border: 0;
-  border-top: 2px solid #d9d3bd;
+  border-top: 2px solid rgb(18 63 38 / 0.2);
   color: inherit;
   background: none;
   text-align: left;
@@ -134,11 +134,11 @@
 }
 
 .act-pasos button:hover {
-  border-color: #7ab06a;
+  border-color: var(--green);
 }
 
 .act-pasos button[aria-pressed='true'] {
-  border-color: #2f5a28;
+  border-color: var(--dark);
 }
 
 .act-pasos b {
@@ -149,14 +149,14 @@
   height: 38px;
   border-radius: 50%;
   font-weight: 600;
-  color: #2f5a28;
-  background: var(--soft);
+  color: var(--dark);
+  background: rgb(246 248 240 / 0.8);
   transition: background 0.3s, color 0.3s;
 }
 
 .act-pasos button[aria-pressed='true'] b {
   color: var(--cream);
-  background: #2f5a28;
+  background: var(--dark);
 }
 
 .act-pasos span {
@@ -196,7 +196,7 @@
     flex-direction: column;
     gap: 14px;
     padding: 84px 20px 28px;
-    background: var(--cream);
+    background: linear-gradient(170deg, #dcebd4, #c4dcb7);
   }
 
   .act-cielo {
@@ -228,6 +228,14 @@
     align-items: flex-start;
     gap: 8px;
     padding-right: 8px;
+  }
+
+  .act-pasos strong {
+    font-size: 0.86rem;
+  }
+
+  .act-pasos span {
+    font-size: 0.72rem;
   }
 
   .act-ficha {

@@ -4,7 +4,7 @@ export const actores = [
     id: 'comunidad',
     nombre: 'Comunidad',
     etiqueta: 'Participación ciudadana',
-    texto: 'Las familias separan los residuos y reportan los puntos que necesitan atención.',
+    texto: 'Separa, reporta los puntos críticos y canjea beneficios por participar.',
     href: '#premios',
     enlace: 'Ver los beneficios',
   },
@@ -12,7 +12,7 @@ export const actores = [
     id: 'recicladores',
     nombre: 'Recicladores',
     etiqueta: 'Recuperación de materiales',
-    texto: 'Recogen, pesan y clasifican lo aprovechable con los centros de acopio.',
+    texto: 'Cada kilo se pesa, se paga y queda registrado: un trabajo reconocido y con más oportunidades.',
     href: '#actores',
     enlace: 'Conocer su trabajo',
   },
@@ -20,8 +20,16 @@ export const actores = [
     id: 'empresas',
     nombre: 'Empresas',
     etiqueta: 'Transformación y oportunidades',
-    texto: 'Convierten el material recuperado en materia prima para productos nuevos.',
+    texto: 'Consiguen material local, clasificado y con origen verificable para fabricar de nuevo.',
     href: '#mamonal',
-    enlace: 'Ver el recorrido a Mamonal',
+    enlace: 'Ver las oportunidades',
   },
+]
+
+// El viaje de un residuo: lo cuenta el 3D una sola vez, al terminar la entrada (portada/composicion.js)
+export const viaje = [
+  { nombre: 'Comunidad', texto: 'Una botella se separa porque todavía sirve.' },
+  { nombre: 'Recuperación', texto: 'Se recoge, se clasifica y se tritura en escamas.' },
+  { nombre: 'Transformación', texto: 'Las escamas se funden y ya son materia prima.' },
+  { nombre: 'Nueva oportunidad', texto: 'Vuelve a la ciudad como un producto nuevo.' },
 ]

@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react'
 import './MamonalSection.css'
 
+// Lo que ya permite el panel de empresas de la plataforma
+const valores = [
+  ['Material recuperado', 'Lotes clasificados por tipo y calidad, con código QR y su historial.'],
+  ['Centros de acopio', 'Compra a quienes pesan y clasifican el material en la ciudad.'],
+  ['Retos ambientales', 'Metas de recolección con grupos de la ciudad y premios de tu marca.'],
+  ['Residuos aprovechados', 'Menos material en rellenos y más materia prima local.'],
+  ['Colaboración', 'Beneficios para los recicladores, creados y entregados por tu empresa.'],
+]
+
 export default function MamonalSection() {
   const video = useRef(null)
 
@@ -19,22 +28,24 @@ export default function MamonalSection() {
   return (
     <section id="mamonal" className="mamonal" aria-labelledby="mamonal-title">
       <div className="mamonal-heading">
-        <h2 id="mamonal-title">
-          Del residuo al recurso: Cartagena conecta con Mamonal.
-        </h2>
-        <div className="mamonal-intro">
-          <p>
-            En Cartagena, los residuos plásticos representan una oportunidad para
-            construir una industria más sostenible. Buscamos conectar la
-            recolección, clasificación y transporte de materiales recuperados con
-            empresas transformadoras que pueden incorporarlos en sus procesos
-            productivos.
-          </p>
-          <p>
-            Desde las calles de Cartagena hasta la zona industrial de Mamonal,
-            cada material aprovechable puede tener una nueva oportunidad.
-          </p>
-          <p className="mamonal-motto">El plástico no termina. Se transforma.</p>
+        <h2 id="mamonal-title">Tu próxima materia prima ya está en Cartagena.</h2>
+        <p>
+          Conectamos lo que se recupera en calles, playas y caños con las empresas que pueden volver a fabricar con ello,
+          de los barrios a la zona industrial de Mamonal.
+        </p>
+        <ul className="mamonal-valores">
+          {valores.map(([nombre, texto]) => (
+            <li key={nombre}>
+              <strong>{nombre}</strong>
+              {texto}
+            </li>
+          ))}
+        </ul>
+        <div className="mamonal-entrar">
+          <a className="land-boton" href="#login">
+            Entrar como empresa
+          </a>
+          <p>Las cuentas de empresas aliadas las habilita el equipo de Heroica Verde.</p>
         </div>
       </div>
 

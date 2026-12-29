@@ -4,66 +4,90 @@ const rewards = [
   {
     img: '/premio-bici.webp',
     alt: 'Bicicleta amarilla apoyada en una casa de ladrillo',
-    tag: 'Para moverte',
     title: 'Una nueva ruta',
-    desc: 'Una bicicleta para recorrer tu ciudad de una manera más sostenible.',
+    desc: 'Una bicicleta para recorrer la ciudad.',
   },
   {
     img: '/premio-mercado.webp',
     alt: 'Canasta de mimbre con tomates, zanahoria y hierbas frescas',
-    tag: 'Para compartir',
     title: 'Un mercado para casa',
-    desc: 'Productos frescos para disfrutar en familia y apoyar lo local.',
+    desc: 'Productos frescos y locales.',
   },
   {
     img: '/premio-huerto.webp',
     alt: 'Jardinera de madera llena de plantas en un patio',
-    tag: 'Para cultivar',
     title: 'Un huerto en casa',
-    desc: 'Un pequeño espacio verde que crece contigo, todos los días.',
+    desc: 'Una jardinera para sembrar.',
   },
 ]
+
+const recicladores = [
+  ['Pago por cada kilo', 'según el material y su calidad'],
+  ['Bono en zonas críticas', 'por recoger donde más se necesita'],
+  ['Mercados, ropa y conectividad', 'de las empresas y centros aliados'],
+  ['Historial verificable', 'de todo lo que ha entregado'],
+]
+
+const empresas = [
+  ['Suministro local', 'material clasificado y con origen conocido'],
+  ['Impacto que se puede probar', 'kilos y huella con certificado por lote'],
+  ['Presencia en la ciudad', 'con retos y beneficios de su marca'],
+]
+
+const Lista = ({ datos }) => (
+  <ul>
+    {datos.map(([gana, detalle]) => (
+      <li key={gana}>
+        <strong>{gana}</strong>
+        {detalle}
+      </li>
+    ))}
+  </ul>
+)
 
 export default function RewardsSection() {
   return (
     <section className="rewards" id="premios" aria-labelledby="rewards-title">
-      <div className="rewards-head">
-        <div>
-          <div className="eyebrow dark">Reciclar trae cosas buenas</div>
-          <h2 id="rewards-title">
-            Lo bueno vuelve
-            <br />
-            <em>cuando reciclas.</em>
-          </h2>
-        </div>
-        <p className="rewards-intro">
-          Cada botella que recuperamos abre la puerta a nuevas oportunidades
-          para ti y para tu comunidad.
-        </p>
-      </div>
+      <h2 id="rewards-title">¿Qué ganas al participar?</h2>
 
-      <div className="reward-list">
-        {rewards.map((r) => (
-          <article className="reward" key={r.title}>
-            <div className="reward-bubble">
-              <img src={r.img} alt={r.alt} />
-              <span className="reward-tag">{r.tag}</span>
-            </div>
-            <h3>{r.title}</h3>
-            <p>{r.desc}</p>
-          </article>
-        ))}
-      </div>
+      <div className="rewards-grupos">
+        <article className="gana gana--comunidad">
+          <h3>La comunidad</h3>
+          <p>Reporta un punto con residuos. Cada reporte verificado te acerca a un beneficio, y tu barrio queda más limpio.</p>
+          <div className="reward-list">
+            {rewards.map((r) => (
+              <figure className="reward" key={r.title}>
+                <img src={r.img} alt={r.alt} loading="lazy" />
+                <figcaption>
+                  <strong>{r.title}</strong>
+                  {r.desc}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="gana-pie">
+            <a className="land-boton" href="#registro">
+              Quiero reciclar
+            </a>
+            <small>Premios de ejemplo: las condiciones y la disponibilidad se definirán más adelante.</small>
+          </div>
+        </article>
 
-      <div className="reward-footer">
-        <p>
-          Estos premios son ejemplos visuales; las condiciones y disponibilidad
-          se definirán más adelante.
-        </p>
-        <a href="#mapa">
-          Explora el mapa de zonas
-          <span aria-hidden="true"> ↗</span>
-        </a>
+        <article className="gana">
+          <h3>Los recicladores</h3>
+          <Lista datos={recicladores} />
+          <a className="land-boton land-boton--linea" href="#registro/reciclador">
+            Soy reciclador
+          </a>
+        </article>
+
+        <article className="gana gana--empresas">
+          <h3>Las empresas aliadas</h3>
+          <Lista datos={empresas} />
+          <a className="land-boton land-boton--claro" href="#mamonal">
+            Ver las oportunidades
+          </a>
+        </article>
       </div>
     </section>
   )

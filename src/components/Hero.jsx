@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { actores } from '../data/portada'
-import { ACTORES, MEDIO, proyectar } from './portada/composicion'
+import { actores, viaje } from '../data/portada'
+import { ACTORES, MEDIO, proyectar, VIAJE } from './portada/composicion'
 import { abrirRemoto } from './portada/remoto'
 import './Hero.css'
 
@@ -20,9 +20,12 @@ const ligero = () => tactil.matches || (navigator.hardwareConcurrency ?? 8) <= 4
 // El estudio 3D se arma una vez y se guarda: al volver al inicio ya está listo
 let estudio = null
 let yaEntro = false
+let yaViajo = false
+let contarEtapa = () => {}
 function abrirEstudio() {
   estudio ??= abrirRemoto({
     ligero: ligero(),
+    alCambiarEtapa: (etapa) => contarEtapa(etapa),
     alPerder(canvas) {
       canvas.closest('.hero')?.classList.remove('con-3d')
       canvas.remove()
@@ -43,6 +46,13 @@ const zonas = ACTORES.map(([x, y, z]) => {
   return { left: `${izq}%`, top: `${arriba}%`, width: `${der - izq}%`, height: `${abajo - arriba}%` }
 })
 
+// Casa, flechas y fábrica
+const iconos = [
+  'M3 9.5 10 3.5l7 6M5 8.5v8h10v-8M8.5 16.5v-4.5h3v4.5',
+  'M7.2 7.4 10 3l2.8 4.4M14.6 9.6l2.7 4.9h-5M7.7 14.5H2.8l2.6-4.9',
+  'M3 16.5v-8l4.5 3v-3l4.5 3v-7h4.5v12z',
+]
+
 export default function Hero() {
   const [i, setI] = useState(-1)
   const [entra] = useState(() => !yaEntro)
@@ -50,7 +60,9 @@ export default function Hero() {
   const lienzo = useRef(null)
   const marco = useRef(null)
   const elegido = useRef(-1)
+  const [etapa, setEtapa] = useState(-1)
   const actor = actores[i]
+  const enViaje = etapa >= 0 ? VIAJE[etapa][1] : -1
 
   useEffect(() => {
     let fuera = false
@@ -59,6 +71,7 @@ export default function Hero() {
     const inicio = performance.now()
     const hero = seccion.current
     yaEntro = true
+    contarEtapa = setEtapa
 
     async function medir() {
       const s = hero.getBoundingClientRect()
@@ -93,6 +106,10 @@ export default function Hero() {
       if (fuera) return
       hero.classList.add('con-3d')
       e.seguir()
+      if (!yaViajo) {
+        yaViajo = true
+        e.viajar()
+      }
       observa.observe(hero)
       observa.observe(marco.current)
       hero.addEventListener('pointermove', mirar, { passive: true })
@@ -100,6 +117,7 @@ export default function Hero() {
     abrir().catch((err) => console.warn('La portada se queda con la foto fija:', err))
     return () => {
       fuera = true
+      contarEtapa = () => {}
       clearTimeout(espera)
       observa.disconnect()
       hero.removeEventListener('pointermove', mirar)
@@ -148,23 +166,30 @@ export default function Hero() {
           {actores.map((x, k) => (
             <a
               key={x.id}
-              className={`hero-actor hero-actor--${x.id} ${k === i ? 'activo' : ''}`}
+              className={`hero-actor hero-actor--${x.id} ${k === i ? 'activo' : ''} ${i < 0 && k === enViaje ? 'en-viaje' : ''}`}
               style={zonas[k]}
-              // Con el dedo, el primer toque muestra la información y el segundo entra
-              href={k === i || !tactil.matches ? x.href : undefined}
-              role={k === i || !tactil.matches ? undefined : 'link'}
-              tabIndex={0}
+              href={x.href}
+              aria-describedby={k === i ? 'hero-ficha' : undefined}
               onPointerEnter={(ev) => ev.pointerType === 'mouse' && elegir(k)}
               onPointerLeave={(ev) => ev.pointerType === 'mouse' && elegir(-1)}
+              // Con el dedo, el primer toque muestra la información y el segundo entra (FullPage respeta esta marca)
+              onPointerDown={(ev) => ev.currentTarget.toggleAttribute('data-primer-toque', ev.pointerType !== 'mouse' && k !== elegido.current)}
               onFocus={(ev) => ev.target.matches(':focus-visible') && elegir(k)}
-              onBlur={() => !tactil.matches && elegir(-1)}
+              onBlur={(ev) => !ev.relatedTarget?.closest?.('.hero-ficha') && elegir(-1)}
               onClick={(ev) => {
-                if (k !== i && tactil.matches) ev.preventDefault()
+                if (!ev.currentTarget.hasAttribute('data-primer-toque')) return
+                ev.preventDefault()
+                ev.currentTarget.removeAttribute('data-primer-toque')
                 elegir(k)
               }}
             >
               <span className="hero-chapa">
-                <span>{x.nombre}</span>
+                <span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d={iconos[k]} />
+                  </svg>
+                  {x.nombre}
+                </span>
                 <span aria-hidden={k !== i}>{x.etiqueta}</span>
               </span>
             </a>
@@ -172,15 +197,28 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="hero-ficha" aria-live="polite">
+      <div className="hero-ficha" id="hero-ficha" aria-live="polite">
         {actor ? (
           <p key={actor.id}>
             {actor.texto} <a href={actor.href}>{actor.enlace}</a>
           </p>
         ) : (
-          <p className="hero-pista">Toca un actor para conocer su papel en la cadena.</p>
+          etapa < 0 && <p className="hero-pista">Toca un actor para conocer su papel en la cadena.</p>
         )}
       </div>
+      {!actor && etapa >= 0 && (
+        <div className="hero-viaje" aria-hidden="true">
+          <div>
+            {viaje.map((x, k) => (
+              <i key={x.nombre} className={k <= etapa ? 'va' : ''} />
+            ))}
+          </div>
+          <p key={etapa}>
+            <strong>{viaje[etapa].nombre}</strong>
+            {viaje[etapa].texto}
+          </p>
+        </div>
+      )}
 
       <p className="hero-frase">
         <span>Una ciudad · Una cadena de valor · Un propósito compartido</span>

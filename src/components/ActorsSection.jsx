@@ -8,6 +8,7 @@ export default function ActorsSection() {
   const lienzo = useRef(null)
   const marco = useRef(null)
   const escena = useRef(null)
+  const elegido = useRef(0)
   const a = actores[i]
 
   useEffect(() => {
@@ -16,13 +17,16 @@ export default function ActorsSection() {
       .then(async ([{ crearCadena }, { pantallaQuieta }]) => {
         if (!fuera && lienzo.current) await pantallaQuieta(lienzo.current)
         if (fuera || !lienzo.current) return
-        escena.current = crearCadena({
+        const nueva = await crearCadena({
           canvas: lienzo.current,
           marco: marco.current,
           actor: 0,
           quieto: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           onElegir: setI,
         })
+        if (fuera) return nueva.cerrar()
+        escena.current = nueva
+        nueva.actor(elegido.current)
         const ok = await escena.current.listo
         if (!fuera && ok) setLista(true)
       })
@@ -35,6 +39,7 @@ export default function ActorsSection() {
   }, [])
 
   const ir = (k) => {
+    elegido.current = k
     escena.current?.actor(k)
     setI(k)
   }
@@ -47,8 +52,8 @@ export default function ActorsSection() {
       <div className="act-marco" ref={marco} />
 
       <div className="act-intro">
-        <h2 id="act-title">Los actores principales</h2>
-        <p>Tres actores convierten un residuo en materia prima. Si uno falla, el plástico vuelve a la calle.</p>
+        <h2 id="act-title">Quién mueve la cadena</h2>
+        <p>Cuatro actores mueven la cadena, y cada uno gana algo al hacerlo. Si uno falla, el material vuelve a la calle.</p>
       </div>
 
       <div className="act-ficha" aria-live="polite">

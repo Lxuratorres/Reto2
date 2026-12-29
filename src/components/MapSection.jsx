@@ -17,8 +17,8 @@ function Produccion() {
     <svg className="mon-linea" viewBox="0 0 224 62" preserveAspectRatio="none" role="img" aria-label="La producción mundial de plástico pasó de 2 millones de toneladas en 1950 a 460 millones en 2019">
       <defs>
         <linearGradient id="mon-area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#528844" stopOpacity="0.38" />
-          <stop offset="1" stopColor="#528844" stopOpacity="0" />
+          <stop offset="0" stopColor="#2e783f" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#2e783f" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${linea} L220 58 L0 58 Z`} fill="url(#mon-area)" />
@@ -27,6 +27,16 @@ function Produccion() {
     </svg>
   )
 }
+
+// Del dato mundial a lo que se puede hacer en la propia calle
+const Actua = () => (
+  <div className="mon-actua">
+    <strong>¿Hay residuos acumulados en tu barrio?</strong>
+    Tómale una foto y repórtalo. Al verificarlo, queda en el mapa de zonas de Cartagena.
+    <br />
+    <a href="#registro">Reportar un punto</a>
+  </div>
+)
 
 export default function MapSection() {
   const [capaId, setCapaId] = useState('mar')
@@ -204,9 +214,14 @@ export default function MapSection() {
                   La fuente no publica un dato completo de este indicador para {pais.n}. Prueba con otro indicador.
                 </p>
               )}
+              {id === 'COL' && <Actua />}
             </>
           ) : (
             <>
+              <Actua />
+              <button type="button" className="mon-cerca" onClick={() => setId('COL')}>
+                Ver cómo está Colombia
+              </button>
               <h3>Resumen mundial</h3>
               <ul className="mon-resumen">
                 {mundial.resumen.map((r) => (

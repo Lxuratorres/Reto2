@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { startPages } from '../data/cuentas'
 import './Navbar.css'
 
@@ -22,7 +22,29 @@ export default function Navbar({ current = 'inicio', user = null }) {
   // Con sesión abierta, el botón lleva al panel de su rol
   const panel = user && `#${startPages[user.role] ?? 'login'}`
 
+  const boton = useRef(null)
   const closeMenu = () => setOpen(false)
+
+  // Con el menú abierto, el teclado no se va a la página de atrás y Escape lo cierra
+  useEffect(() => {
+    if (!open) return
+    const pagina = document.querySelector('main')
+    if (pagina) pagina.inert = true
+    const alPulsar = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      boton.current?.focus()
+    }
+    const ancha = window.matchMedia('(min-width: 1000px)')
+    const alCrecer = () => ancha.matches && setOpen(false)
+    window.addEventListener('keydown', alPulsar)
+    ancha.addEventListener('change', alCrecer)
+    return () => {
+      if (pagina) pagina.inert = false
+      window.removeEventListener('keydown', alPulsar)
+      ancha.removeEventListener('change', alCrecer)
+    }
+  }, [open])
   const movePill = (e) =>
     setPill({ x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth, on: true })
   const hidePill = () => setPill((p) => ({ ...p, on: false }))
@@ -95,6 +117,7 @@ export default function Navbar({ current = 'inicio', user = null }) {
       </div>
 
       <button
+        ref={boton}
         className="menu-toggle"
         aria-controls="mobile-nav"
         aria-expanded={open}

@@ -6,6 +6,7 @@ export const plasticos = [
     nombre: 'Tereftalato de polietileno',
     donde: 'Botellas de agua, gaseosa y aceite; bandejas transparentes de comida.',
     efecto: 'Se parte en microplásticos que llegan al mar y pueden volver a nosotros en el pescado, las bebidas y la sal.',
+    vida: 'Fibra para ropa y alfombras, y botellas nuevas.',
     recicla: 'si',
     nota: 'Entrégalo vacío y aplastado',
   },
@@ -15,6 +16,7 @@ export const plasticos = [
     nombre: 'Polietileno de alta densidad',
     donde: 'Galones de leche y jugo; envases de detergente, champú y cloro.',
     efecto: 'Resiste décadas o siglos al sol y al agua: se acumula en rellenos, caños y playas.',
+    vida: 'Tubos, botellas de detergente y muebles de jardín.',
     recicla: 'si',
     nota: 'Enjuágalo antes de entregarlo',
   },
@@ -24,6 +26,7 @@ export const plasticos = [
     nombre: 'Policloruro de vinilo',
     donde: 'Tubos, mangueras, cables, cortinas de baño y algunos empaques.',
     efecto: 'Si se quema a cielo abierto puede liberar dioxinas y gases tóxicos. Sus aditivos pueden pasar al suelo y al agua.',
+    vida: 'Paneles, tarimas y tapetes, aunque se recicla poco.',
     recicla: 'dificil',
     nota: 'No lo mezcles con los demás',
   },
@@ -33,6 +36,7 @@ export const plasticos = [
     nombre: 'Polietileno de baja densidad',
     donde: 'Bolsas de mercado y de pan, plástico para envolver, empaques flexibles.',
     efecto: 'Las tortugas pueden confundir las bolsas con medusas. En la ciudad tapan alcantarillas y empeoran las inundaciones.',
+    vida: 'Papeleras, tuberías y baldosas.',
     recicla: 'limitado',
     nota: 'Debe llegar limpio y seco',
   },
@@ -42,6 +46,7 @@ export const plasticos = [
     nombre: 'Polipropileno',
     donde: 'Tapas, tarrinas, pitillos y recipientes para el microondas.',
     efecto: 'Las piezas pequeñas se pierden en la basura común y terminan convertidas en microplásticos.',
+    vida: 'Escobas, cepillos, baldes y bandejas.',
     recicla: 'si',
     nota: 'Separa las tapas de la botella',
   },
@@ -51,6 +56,7 @@ export const plasticos = [
     nombre: 'Poliestireno (icopor)',
     donde: 'Icopor de comida para llevar, vasos y platos desechables, bandejas de carne.',
     efecto: 'Se desmorona en bolitas que flotan y se esparcen por playas y manglares.',
+    vida: 'Es difícil: casi nunca vuelve como producto nuevo.',
     recicla: 'dificil',
     nota: 'Mejor reemplázalo por reutilizables',
   },
@@ -60,10 +66,14 @@ export const plasticos = [
     nombre: 'Otros y mezclas',
     donde: 'Paquetes de mecato, empaques metalizados, policarbonato y mezclas de capas.',
     efecto: 'Sus capas son difíciles de separar, por eso suele terminar enterrado o quemado.',
+    vida: 'Es el grupo más difícil: casi nunca vuelve.',
     recicla: 'dificil',
     nota: 'Mejor evítalo desde la compra',
   },
 ]
+
+// Usos después del reciclaje, según la Comunidad de Madrid
+export const fuenteVida = 'https://www.comunidad.madrid/node/75726'
 
 export const reciclaje = { si: 'Se recicla', limitado: 'Reciclaje limitado', dificil: 'Difícil de reciclar' }
 
@@ -74,31 +84,42 @@ export const futuro = {
   fuente: 'https://www.unep.org/news-and-stories/press-release/comprehensive-assessment-marine-litter-and-plastic-pollution',
 }
 
+// Mismos actores y mismas maquetas que en la portada; aquí el centro de acopio va aparte del reciclador
 export const actores = [
+  {
+    id: 'comunidad',
+    nombre: 'La comunidad',
+    verbo: 'Separa',
+    hace: 'Aparta en casa lo que todavía sirve y reporta con una foto los puntos donde se acumulan residuos.',
+    clave: 'Qué gana',
+    detalle: 'Un barrio más limpio y beneficios que se canjean con cada reporte verificado.',
+    enlace: { href: '#registro', texto: 'Quiero reciclar' },
+  },
   {
     id: 'reciclador',
     nombre: 'El reciclador',
     verbo: 'Recoge',
-    hace: 'Recoge el plástico en las zonas críticas de la ciudad y lo lleva al centro de acopio.',
+    hace: 'Recoge el material en playas, caños y barrios, y lo lleva al centro de acopio.',
     clave: 'Qué gana',
-    detalle: 'Pago por lo que recoge y beneficios de los aliados: alimentación, bonos, ropa y conectividad.',
+    detalle: 'Pago por cada kilo, bonos en zonas críticas, beneficios y un historial que respalda su trabajo.',
     enlace: { href: '#registro/reciclador', texto: 'Únete como reciclador' },
   },
   {
     id: 'acopio',
     nombre: 'El centro de acopio',
     verbo: 'Clasifica',
-    hace: 'Recibe, pesa y clasifica el plástico por tipo, del 1 al 7, y registra cada entrega.',
-    clave: 'Por qué importa',
-    detalle: 'Mezclado, el plástico pierde valor. Su registro permite seguir el material durante todo el ciclo.',
+    hace: 'Recibe, pesa y clasifica el material por tipo, y registra cada entrega.',
+    clave: 'Qué gana',
+    detalle: 'Lotes con código QR y trazabilidad: material mejor clasificado, más fácil de vender.',
+    enlace: { href: '#registro-centro', texto: 'Inscribir mi centro' },
   },
   {
     id: 'empresa',
     nombre: 'La empresa que compra',
     verbo: 'Transforma',
-    hace: 'Compra el plástico ya clasificado y lo convierte en materia prima para nuevos productos.',
-    clave: 'Qué aporta',
-    detalle: 'Demanda para el material recuperado e incentivos para los recicladores.',
-    enlace: { href: '#mamonal', texto: 'Ver el recorrido' },
+    hace: 'Compra el material clasificado y lo convierte en materia prima para productos nuevos.',
+    clave: 'Qué gana',
+    detalle: 'Suministro local con origen verificable y datos para sustentar su impacto ambiental.',
+    enlace: { href: '#mamonal', texto: 'Ver oportunidades' },
   },
 ]

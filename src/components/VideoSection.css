@@ -1,179 +1,194 @@
-.video {
+/* Los recicladores de verdad arriba; el recorrido del material, sobre el borde de la foto */
+.ciclo {
+  --alto-foto: 57%;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(8px, 2dvh, 24px);
+  padding: 84px 5% clamp(18px, 4dvh, 44px);
   overflow: hidden;
-  min-height: 580px;
-  margin-top: 0;
-  display: flex;
-  align-items: center;
-  color: white;
-  background:
-    linear-gradient(
-      90deg,
-      rgb(24 48 44 / 0.82),
-      rgb(24 48 44 / 0.6) 38%,
-      rgb(24 48 44 / 0.08) 66%
-    ),
-    url('/playa-recicladores.webp') 60% 60% / cover;
-}
-
-.video-content {
-  max-width: 720px;
-  padding: 80px 6%;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 28px;
-  height: 2px;
-  background: var(--green-light);
-  flex-shrink: 0;
-}
-
-.video h2 {
-  font-family: var(--font-title);
-  font-size: clamp(2.2rem, 4.5vw, 3.75rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  margin: 24px 0 20px;
-  font-weight: 700;
-}
-
-.video p {
-  font-size: 1rem;
-  line-height: 1.65;
-  max-width: 540px;
-  color: rgba(255, 255, 255, 0.88);
-  margin: 0;
-}
-
-.video-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 36px;
-  padding: 8px 10px 8px 22px;
-  border-radius: 100px;
-  background: var(--dark);
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--white);
-  transition: transform 0.2s, filter 0.2s;
-}
-
-.video-button:hover {
-  transform: scale(1.03);
-  filter: brightness(1.1);
-}
-
-.video-button span {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--yellow);
+  background: linear-gradient(170deg, var(--soft), #bdd8b0);
   color: var(--dark);
-  font-size: 0.9rem;
+  isolation: isolate;
 }
 
-@media (max-width: 700px) {
-  .video {
-    min-height: 480px;
-  }
-
-  .video-content {
-    padding: 60px 5%;
-  }
+.ciclo-foto {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--alto-foto);
+  background:
+    linear-gradient(100deg, rgb(10 48 30 / 0.92) 8%, rgb(14 60 38 / 0.72) 42%, rgb(18 63 38 / 0.18) 78%),
+    url('/playa-recicladores.webp') 60% 62% / cover;
 }
 
-/* Transición desde la portada: continúa el mismo tono sin corte */
-.video::before {
+.ciclo-intro {
+  display: grid;
+  justify-items: start;
+  gap: clamp(8px, 1.8dvh, 18px);
+  max-width: 46ch;
+  color: var(--cream);
+}
+
+.ciclo h2 {
+  width: max-content;
+  max-width: 90vw;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2.1rem, min(4.6vw, 8.4dvh), 4.2rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.ciclo-intro p {
+  margin: 0;
+  font-size: clamp(0.92rem, 1.1vw, 1.1rem);
+  line-height: 1.55;
+}
+
+.ciclo-pasos {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(12px, 2vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La misma línea de luz de la portada une los cuatro pasos */
+.ciclo-pasos::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 130px;
-  background: linear-gradient(180deg, rgb(32 39 34 / 0.85) 0%, rgba(32, 39, 34, 0) 100%);
-  pointer-events: none;
+  top: calc(min(21vw, 40dvh) * 0.72);
+  right: 11%;
+  left: 11%;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #a6ea5c 0 42%, #f4ffe0 50%, #a6ea5c 58%) 0 0 / 50% 100%;
+  box-shadow: 0 0 16px 2px rgb(166 234 92 / 0.75);
+  animation: ciclo-luz 4s linear infinite;
 }
 
-.video-content {
-  position: relative;
-  z-index: 1;
-}
-
-/* El contenido aparece subiendo mientras haces scroll */
-@keyframes video-reveal {
+@keyframes ciclo-luz {
   from {
-    opacity: 0;
-    transform: translateY(60px);
+    background-position: -100% 0;
   }
+
   to {
-    opacity: 1;
-    transform: translateY(0);
+    background-position: 100% 0;
   }
 }
 
-.video-content {
-  animation: video-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+.ciclo-pasos li {
+  position: relative;
+}
+
+.ciclo-pasos img {
+  display: block;
+  width: min(100%, 21vw, 40dvh);
+  height: auto;
+  margin: 0 auto;
+}
+
+.ciclo-pasos h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: clamp(1.1rem, 1.5vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--dark);
+}
+
+.ciclo-pasos h3 span {
+  font-family: var(--font-title);
+  color: var(--green);
+}
+
+.ciclo-pasos p {
+  max-width: 34ch;
+  margin: 0;
+  font-size: clamp(0.84rem, 0.98vw, 1rem);
+  line-height: 1.45;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .video-content {
+  .ciclo-pasos::before {
     animation: none;
   }
 }
 
-/* En pantallas bajas la letra y los márgenes se ajustan para que quepa entero */
-@media (min-width: 601px) {
-  .video {
-    min-height: 0;
-  }
-
-  .video-content {
-    padding-block: 76px 24px;
-  }
-
-  .video h2 {
-    margin: clamp(12px, 3dvh, 24px) 0 clamp(12px, 2.6dvh, 20px);
-    font-size: clamp(1.9rem, min(4.5vw, 8dvh), 3.75rem);
-  }
-
-  .video-button {
-    margin-top: clamp(18px, 4.4dvh, 36px);
-  }
-}
-
-/* Tableta horizontal: la foto se corre para que nadie quede bajo el texto */
-@media (max-aspect-ratio: 8 / 5) {
-  .video {
-    background-position: center, 0 60%;
-  }
-}
-
-/* Vertical: el reciclador arriba y el texto abajo, sobre fondo liso */
+/* Vertical: los pasos van de dos en dos */
 @media (max-aspect-ratio: 1 / 1) {
-  .video {
-    align-items: flex-end;
-    background:
-      linear-gradient(180deg, rgb(28 50 45 / 0.1) 30%, #1c322d 60%),
-      url('/playa-recicladores-movil.webp') 4% 0 / auto 62% no-repeat,
-      #1c322d;
+  .ciclo {
+    --alto-foto: 47%;
+    gap: 14px;
+    padding: 88px 20px 26px;
   }
 
-  .video-content {
-    padding-block: 24px 76px;
+  .ciclo-foto {
+    background:
+      linear-gradient(180deg, rgb(10 48 30 / 0.86) 20%, rgb(14 60 38 / 0.55)),
+      url('/playa-recicladores-movil.webp') 30% 20% / cover;
+  }
+
+  .ciclo-intro {
+    gap: 14px;
+  }
+
+  .ciclo h2 {
+    margin: 0;
+    font-size: clamp(2rem, 8.6vw, 4rem);
+  }
+
+  .ciclo-pasos {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+  }
+
+  .ciclo-pasos::before {
+    display: none;
+  }
+
+  .ciclo-pasos img {
+    width: min(100%, 26dvh);
+  }
+
+  .ciclo-pasos h3 {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .ciclo-pasos p {
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    line-height: 1.4;
+  }
+}
+
+/* Ventanas muy bajas */
+@media (max-height: 560px) and (min-aspect-ratio: 1 / 1) {
+  .ciclo {
+    padding-top: 66px;
+  }
+
+  .ciclo h2 {
+    font-size: 1.7rem;
+  }
+
+  .ciclo-intro p {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .ciclo-pasos p {
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+
+  .ciclo-pasos h3 {
+    font-size: 0.95rem;
   }
 }

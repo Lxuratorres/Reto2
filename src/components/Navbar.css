@@ -4,7 +4,7 @@
   --nav-strong: #fff;
   --nav-hover: rgb(255 255 255 / 0.15);
   --nav-dot: #a5ec86;
-  --nav-glass: linear-gradient(90deg, rgb(24 28 25 / 0.42), rgb(24 28 25 / 0.2) 50%, rgb(24 28 25 / 0.36));
+  --nav-glass: linear-gradient(90deg, rgb(10 48 30 / 0.62), rgb(10 48 30 / 0.42) 50%, rgb(10 48 30 / 0.58));
   --nav-edge: rgb(255 255 255 / 0.12);
   --nav-boton: var(--soft);
   --nav-boton-texto: #1c241d;
@@ -252,6 +252,7 @@
   background: var(--nav-hover);
   color: inherit;
   cursor: pointer;
+  transition: background 0.2s;
   z-index: 2;
   font-size: 1rem;
 }
@@ -263,21 +264,24 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(32, 39, 34, 0.97);
+  background: rgb(14 52 31 / 0.98);
   backdrop-filter: blur(20px);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: clamp(12px, 3dvh, 28px);
   z-index: 1;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s 0.3s;
 }
 
 .mobile-nav.open {
   opacity: 1;
-  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.3s ease;
 }
 
 .mobile-nav a {
@@ -298,7 +302,28 @@
   border-radius: 100px;
 }
 
+/* Portátiles pequeños: el menú completo cabe con la letra un punto más chica */
 @media (max-width: 1180px) {
+  .navbar {
+    gap: 8px;
+    width: calc(100% - 32px);
+  }
+
+  .navlinks a {
+    padding: 0 9px;
+    font-size: 0.82rem;
+  }
+
+  .auth {
+    gap: 8px;
+  }
+
+  .auth .register {
+    padding: 0 17px;
+  }
+}
+
+@media (max-width: 999px) {
   .navlinks,
   .auth::before {
     display: none;

@@ -158,7 +158,8 @@ export default function FullPage({ screens, onChange }) {
     // Los enlaces #ancla del menú y los botones llevan a su pantalla
     const onClick = (e) => {
       const a = e.target instanceof Element && e.target.closest('a[href^="#"]')
-      if (!a) return
+      // Con el dedo, el primer toque en un actor de la portada solo muestra su información
+      if (!a || a.hasAttribute('data-primer-toque')) return
       const id = a.getAttribute('href').slice(1)
       const i = screens.findIndex((s) => s.ids.includes(id))
       if (i >= 0) {

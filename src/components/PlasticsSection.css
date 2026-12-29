@@ -7,7 +7,7 @@
   padding: 84px 5% clamp(18px, 3.4dvh, 34px);
   overflow: hidden;
   color: var(--cream);
-  background: #23471e;
+  background: var(--dark);
   font-family: 'Poppins', system-ui, sans-serif;
   isolation: isolate;
 }
@@ -45,8 +45,8 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 74% at 6% 48%, rgb(6 42 34 / 0.78) 0%, rgb(6 42 34 / 0.62) 38%, rgb(6 42 34 / 0.26) 72%, transparent 100%),
-    radial-gradient(ellipse 44% 92% at 96% 56%, rgb(6 42 34 / 0.84) 0%, rgb(6 42 34 / 0.68) 42%, rgb(6 42 34 / 0.26) 76%, transparent 100%);
+    radial-gradient(ellipse 46% 74% at 6% 48%, rgb(10 48 30 / 0.78) 0%, rgb(10 48 30 / 0.62) 38%, rgb(10 48 30 / 0.26) 72%, transparent 100%),
+    radial-gradient(ellipse 44% 92% at 96% 56%, rgb(10 48 30 / 0.84) 0%, rgb(10 48 30 / 0.68) 42%, rgb(10 48 30 / 0.26) 76%, transparent 100%);
 }
 
 .pla-cielo canvas {
@@ -85,7 +85,7 @@
   margin: 0;
   font-family: var(--font-title);
   font-size: clamp(2.3rem, min(4.1vw, 9dvh), 4.2rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -119,10 +119,10 @@
   width: clamp(50px, 4.3vw, 66px);
   aspect-ratio: 1;
   padding: 0;
-  border: 1.5px solid rgb(254 247 230 / 0.28);
+  border: 1.5px solid rgb(246 248 240 / 0.28);
   border-radius: 14px;
   color: var(--cream);
-  background: rgb(27 54 23 / 0.55);
+  background: rgb(12 54 32 / 0.55);
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, translate 0.2s;
 }
@@ -134,7 +134,7 @@
 
 .pla-minis button[aria-pressed='true'] {
   border-color: var(--yellow);
-  background: rgb(243 202 74 / 0.26);
+  background: rgb(245 206 75 / 0.26);
 }
 
 .pla-minis img {
@@ -206,6 +206,17 @@
   color: #ffd9a0;
 }
 
+.pla-ficha h4.pla-vida {
+  color: #b6f08a;
+}
+
+.pla-ficha p a {
+  font-size: 0.85em;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  opacity: 0.85;
+}
+
 .pla-ficha p {
   margin: 0 0 clamp(9px, 2dvh, 16px);
   font-size: 0.9rem;
@@ -219,7 +230,7 @@
   gap: 6px 10px;
   margin: 0;
   padding-top: clamp(9px, 2dvh, 16px);
-  border-top: 1px solid rgb(254 247 230 / 0.28);
+  border-top: 1px solid rgb(246 248 240 / 0.28);
   font-size: 0.82rem;
 }
 
@@ -227,7 +238,7 @@
   padding: 4px 11px;
   border-radius: 100px;
   font-weight: 600;
-  color: #23471e;
+  color: var(--dark);
   background: var(--soft);
 }
 
@@ -252,7 +263,7 @@
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   border-radius: 100px;
-  background: rgb(27 54 23 / 0.7);
+  background: rgb(12 54 32 / 0.7);
 }
 
 .pla-clima::before {
@@ -310,7 +321,7 @@
   border-radius: 100px;
   font-size: 0.78rem;
   color: var(--cream);
-  background: rgb(6 42 34 / 0.55);
+  background: rgb(10 48 30 / 0.55);
   pointer-events: none;
 }
 
@@ -343,7 +354,7 @@
   }
 
   .pla {
-    background: #0b3f36;
+    background: var(--dark);
   }
 
   .pla-cielo {
@@ -352,7 +363,7 @@
   }
 
   .pla-cielo::after {
-    background: linear-gradient(transparent 330px, rgb(11 63 54 / 0.72) 430px, rgb(11 63 54 / 0.86) 560px, #0b3f36 700px);
+    background: linear-gradient(transparent 330px, rgb(18 63 38 / 0.72) 430px, rgb(18 63 38 / 0.86) 560px, var(--dark) 700px);
   }
 
   .pla::before,

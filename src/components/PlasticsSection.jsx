@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { futuro, plasticos, reciclaje } from '../data/plasticos'
+import { fuenteVida, futuro, plasticos, reciclaje } from '../data/plasticos'
 import './PlasticsSection.css'
 
 const Escena = lazy(() => import('./plasticos/Escena'))
@@ -93,8 +93,8 @@ export default function PlasticsSection() {
       <div className="pla-intro">
         <h2 id="pla-title">Conoce tu plástico</h2>
         <p>
-          Cada envase lleva un número del 1 al 7. Ese número dice de qué está hecho, si se recicla y qué daño hace cuando
-          termina en la calle, el caño o el mar.
+          Cada envase lleva un número del 1 al 7. Ese número dice de qué está hecho, qué daño hace en la calle o en el mar
+          y en qué puede transformarse si lo recuperas.
         </p>
       </div>
 
@@ -125,6 +125,13 @@ export default function PlasticsSection() {
           <p>{p.donde}</p>
           <h4 className="pla-alerta">Si no se regula</h4>
           <p>{p.efecto}</p>
+          <h4 className="pla-vida">En qué se transforma</h4>
+          <p>
+            {p.vida}{' '}
+            <a href={fuenteVida} target="_blank" rel="noreferrer">
+              Fuente
+            </a>
+          </p>
           <p className="pla-recicla">
             <span className={`pla-sello pla-sello--${p.recicla}`}>{reciclaje[p.recicla]}</span>
             {p.nota}

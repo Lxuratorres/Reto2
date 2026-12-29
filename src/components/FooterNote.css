@@ -1,5 +1,5 @@
 .footer-note {
-  padding: 40px 5% 48px;
+  padding: 28px 5% 32px;
   background: var(--dark);
   color: rgba(255, 255, 255, 0.7);
   text-align: center;
@@ -46,5 +46,20 @@
   .footer-rights {
     justify-self: end;
     text-align: right;
+  }
+}
+
+@media (min-width: 601px) {
+  .rewards ~ .footer-note {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px 28px;
+    padding: 12px 5%;
+    text-align: left;
+  }
+
+  .fullpage-screen > .rewards {
+    flex: 1 0 auto;
+    min-height: 0;
   }
 }
