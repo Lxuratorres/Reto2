@@ -19,7 +19,6 @@ src/
     Landing.jsx         # Scroll de la página y aparición de las secciones
     Navbar.jsx          # Barra fija superior
     Hero.jsx            # Sección principal a pantalla completa
-    VideoSection.jsx    # Cómo funciona
     MapSection.jsx      # Mapa de zonas
     RewardsSection.jsx  # Premios
     StepsSection.jsx    # Cómo participar en 4 pasos

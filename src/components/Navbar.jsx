@@ -7,7 +7,7 @@ const links = [
   { href: '#mapa', label: 'Mapa mundial' },
   { href: '#premios', label: 'Beneficios' },
   { href: '#mamonal', label: 'Empresas' },
-  { href: '#como-funciona', label: 'Nosotros' },
+  { href: '#actores', label: 'Nosotros' },
   { href: '#registro/reciclador', label: 'Únete como reciclador' },
 ]
 

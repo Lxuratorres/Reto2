@@ -6,13 +6,13 @@ const columns = [
     links: [
       { href: '#mapa', label: 'Mapa de zonas' },
       { href: '#premios', label: 'Beneficios' },
-      { href: '#como-funciona', label: 'Empresas' },
+      { href: '#mamonal', label: 'Empresas' },
     ],
   },
   {
     title: 'Comunidad',
     links: [
-      { href: '#como-funciona', label: 'Nosotros' },
+      { href: '#actores', label: 'Nosotros' },
       { href: '#participa', label: 'Cómo participar' },
       { href: '#participa', label: 'Únete como reciclador' },
     ],

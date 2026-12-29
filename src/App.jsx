@@ -1,6 +1,5 @@
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import VideoSection from './components/VideoSection'
 import PlasticsSection from './components/PlasticsSection'
 import ActorsSection from './components/ActorsSection'
 import MapSection from './components/MapSection'
@@ -31,7 +30,6 @@ const Transformadora = lazy(() => import('./components/transformadora/Transforma
 // Recorrido principal: una pantalla por sección
 const screens = [
   { ids: ['inicio'], content: <Hero /> },
-  { ids: ['como-funciona'], content: <VideoSection /> },
   { ids: ['plasticos'], content: <PlasticsSection /> },
   { ids: ['actores'], content: <ActorsSection /> },
   { ids: ['mapa'], content: <MapSection /> },

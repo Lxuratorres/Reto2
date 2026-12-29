@@ -71,7 +71,7 @@ main {
   color: var(--dark);
 }
 
-.app :is(.ciclo, .mamonal, .rewards) a:focus-visible {
+.app :is(.mamonal, .rewards) a:focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 3px;
 }
