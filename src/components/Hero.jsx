@@ -10,10 +10,14 @@ const tactil = window.matchMedia('(hover: none)')
 // Duración de la entrada (Hero.css); el 3D toma el lugar de la foto cuando termina
 const ENTRADA = 2400
 
-// Con ahorro de datos o conexión lenta basta la foto. Con «reducir movimiento», también
-function conviene3D() {
+// Por qué se queda la foto, o null si va el 3D. «3g» no cuenta como lenta:
+// Chrome la calcula por la demora de la red y la marca en conexiones que sí pueden
+function motivoFoto() {
   const red = navigator.connection
-  return !quieto.matches && !red?.saveData && !/2g|3g/.test(red?.effectiveType ?? '')
+  if (quieto.matches) return 'el sistema pide reducir el movimiento'
+  if (red?.saveData) return 'el navegador tiene activo el ahorro de datos'
+  if (/2g/.test(red?.effectiveType ?? '')) return 'la conexión es muy lenta'
+  return null
 }
 const ligero = () => tactil.matches || (navigator.hardwareConcurrency ?? 8) <= 4 || (navigator.deviceMemory ?? 8) <= 4
 
@@ -21,6 +25,7 @@ const ligero = () => tactil.matches || (navigator.hardwareConcurrency ?? 8) <= 4
 let estudio = null
 let yaEntro = false
 let contarEtapa = () => {}
+let alPerder3D = () => {}
 function abrirEstudio() {
   estudio ??= abrirRemoto({
     ligero: ligero(),
@@ -29,6 +34,7 @@ function abrirEstudio() {
       canvas.closest('.hero')?.classList.remove('con-3d')
       canvas.remove()
       estudio = null
+      alPerder3D()
     },
   })
   estudio.catch(() => (estudio = null))
@@ -92,7 +98,8 @@ export default function Hero() {
     }
 
     async function abrir() {
-      if (!conviene3D()) return
+      const motivo = motivoFoto()
+      if (motivo) return console.info(`Portada con foto fija: ${motivo}.`)
       // Primero el texto y la foto; el 3D se descarga cuando la página está desocupada
       if (!estudio) await desocupado()
       while (!fuera && hero.closest('.is-moving')) await pausa(60)
@@ -111,11 +118,28 @@ export default function Hero() {
       observa.observe(marco.current)
       hero.addEventListener('pointermove', mirar, { passive: true })
     }
-    abrir().catch((err) => console.warn('La portada se queda con la foto fija:', err))
+    // Si la descarga o la tarjeta gráfica fallan, se intenta otra vez antes de quedarse con la foto
+    let intentos = 0
+    let reintento = 0
+    const empezar = () =>
+      abrir().catch((err) => {
+        if (fuera) return
+        if (++intentos > 2) return console.warn('La portada se queda con la foto fija:', err)
+        reintento = setTimeout(empezar, 1500 * intentos)
+      })
+    alPerder3D = () => {
+      e = null
+      observa.disconnect()
+      setViaje({ etapa: -1, material: 0 })
+      if (!fuera && ++intentos <= 2) reintento = setTimeout(empezar, 1500 * intentos)
+    }
+    empezar()
     return () => {
       fuera = true
       contarEtapa = () => {}
+      alPerder3D = () => {}
       clearTimeout(espera)
+      clearTimeout(reintento)
       observa.disconnect()
       hero.removeEventListener('pointermove', mirar)
       e?.pausar()

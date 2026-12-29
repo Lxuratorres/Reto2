@@ -528,7 +528,7 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
     } else if (gl.shadowMap.enabled) {
       sol.castShadow = false
       gl.shadowMap.enabled = false
-    } else if (media > 0.07) {
+    } else if (media > 0.14) {
       quieto = true
       viaje.t = viaje.etapa = -1
       escamas.visible = pellets.visible = false
@@ -543,7 +543,7 @@ export async function crearEstudio(canvas, { ligero = false, avisar = () => {} }
   function paso(ahora) {
     raf = 0
     const real = antes ? (ahora - antes) / 1000 : 0.016
-    const dt = Math.min(0.05, real)
+    const dt = Math.min(0.1, real)
     antes = ahora
     // Antes de dibujar: cambiar el tamaño borra el lienzo
     if (!quieto && activo) medirRitmo(real)
