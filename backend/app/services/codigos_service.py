@@ -1,6 +1,7 @@
 """Códigos QR de carnets (ID-REC-###) y sacos (CTG-SAC-###) que imprime el admin."""
 
 import re
+from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import select, text
@@ -17,7 +18,8 @@ def numero(codigo: str) -> int:
     return int(re.search(r"(\d+)$", codigo).group(1))
 
 
-def generar(db: Session, admin: Usuario, tipo: TipoCodigoQR, cantidad: int) -> list[CodigoQR]:
+def generar(db: Session, admin: Usuario, tipo: TipoCodigoQR, cantidad: int,
+            acopio_id: UUID | None = None) -> list[CodigoQR]:
     if not 1 <= cantidad <= MAX_POR_LOTE:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Genera entre 1 y {MAX_POR_LOTE} códigos.")
     # Bloqueo para que dos admins generando a la vez no repitan números
@@ -25,7 +27,7 @@ def generar(db: Session, admin: Usuario, tipo: TipoCodigoQR, cantidad: int) -> l
     existentes = db.scalars(select(CodigoQR.codigo).where(CodigoQR.tipo == tipo)).all()
     siguiente = max((numero(c) for c in existentes), default=0) + 1
     nuevos = [
-        CodigoQR(codigo=f"{PREFIJO[tipo]}-{n:03d}", tipo=tipo, creado_por=admin.id)
+        CodigoQR(codigo=f"{PREFIJO[tipo]}-{n:03d}", tipo=tipo, creado_por=admin.id, acopio_id=acopio_id)
         for n in range(siguiente, siguiente + cantidad)
     ]
     db.add_all(nuevos)

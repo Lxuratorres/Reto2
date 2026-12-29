@@ -15,6 +15,8 @@ import { contarVista } from './utils/medicion'
 import './App.css'
 
 // Los paneles se descargan solo cuando alguien entra a ellos
+const Centro = lazy(() => import('./components/Centro'))
+const CentroRegistro = lazy(() => import('./components/CentroRegistro'))
 const Lote = lazy(() => import('./components/Lote'))
 const Acopio = lazy(() => import('./components/acopio/Acopio'))
 const Admin = lazy(() => import('./components/admin/Admin'))
@@ -22,6 +24,7 @@ const Alcaldia = lazy(() => import('./components/alcaldia/Alcaldia'))
 const AuthPage = lazy(() => import('./components/AuthPage'))
 const Comunidad = lazy(() => import('./components/comunidad/Comunidad'))
 const Empresa = lazy(() => import('./components/empresa/Empresa'))
+const Reciclador = lazy(() => import('./components/reciclador/Reciclador'))
 const Transformadora = lazy(() => import('./components/transformadora/Transformadora'))
 
 // Recorrido principal: una pantalla por sección
@@ -47,7 +50,7 @@ const screens = [
 const authModes = ['login', 'registro']
 
 // Vistas que piden haber pasado por el login. Ejemplos: #comunidad/reportar, #admin/pendientes
-const privatePages = ['comunidad', 'empresa', 'transformadora', 'alcaldia', 'acopio', 'admin']
+const privatePages = ['comunidad', 'empresa', 'transformadora', 'alcaldia', 'acopio', 'admin', 'reciclador']
 
 function readHash() {
   const [page, view] = window.location.hash.slice(1).split('/')
@@ -56,8 +59,9 @@ function readHash() {
     window.history.replaceState(null, '', '#login')
     return { page: 'login' }
   }
-  if (page === 'lote') return { page, view } // historial público del QR de un lote
-  return { page: authModes.includes(page) ? page : 'inicio' }
+  // Sin sesión: historial del QR de un lote, ficha verificable de un centro e inscripción de centros
+  if (['lote', 'centro', 'registro-centro'].includes(page)) return { page, view }
+  return authModes.includes(page) ? { page, view } : { page: 'inicio' }
 }
 
 function Pantalla({ page, view }) {
@@ -68,7 +72,10 @@ function Pantalla({ page, view }) {
   if (page === 'acopio') return <Acopio view={view} />
   if (page === 'admin') return <Admin view={view} />
   if (page === 'lote') return <Lote code={view} />
-  return <AuthPage key={page} mode={page} />
+  if (page === 'reciclador') return <Reciclador view={view} />
+  if (page === 'centro') return <Centro key={view} code={view} />
+  if (page === 'registro-centro') return <CentroRegistro />
+  return <AuthPage key={page} mode={page} view={view} />
 }
 
 export default function App() {

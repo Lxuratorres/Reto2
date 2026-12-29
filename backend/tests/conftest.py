@@ -23,6 +23,7 @@ os.environ["SECRET_KEY"] = "clave-de-pruebas-que-no-se-usa-en-ningun-otro-lado"
 os.environ["ENTORNO"] = "pruebas"
 os.environ["STORAGE_BACKEND"] = "local"
 os.environ.setdefault("STORAGE_DIR_LOCAL", str(RAIZ / ".pytest_cache" / "uploads"))
+os.environ.setdefault("STORAGE_DIR_PRIVADO", str(RAIZ / ".pytest_cache" / "privados"))
 
 # Mismo orden en que se corren en Supabase
 ARCHIVOS_SQL = [
@@ -31,6 +32,7 @@ ARCHIVOS_SQL = [
     "database/migrations/002_acceso.sql",
     "database/migrations/003_territorio.sql",
     "database/migrations/004_beneficios_comunidad.sql",
+    "database/migrations/005_centros_y_recicladores.sql",
 ]
 
 maestro = create_engine(PG_URL, isolation_level="AUTOCOMMIT")

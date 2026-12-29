@@ -37,7 +37,7 @@ export function Remoto({ load, children }) {
 }
 
 // reload: si llega, los cambios se guardan en el servidor con run(acción, aviso) y luego se vuelven a traer los datos.
-export default function Gestion({ base, role, screens, initialData, view, reload }) {
+export default function Gestion({ base, role, screens, initialData, view, reload, shift = true }) {
   const current = Object.hasOwn(screens, view ?? '') ? view : Object.keys(screens)[0]
   const { label, title = label, text, Screen } = screens[current]
   const [data, setData] = useState(initialData)
@@ -93,7 +93,7 @@ export default function Gestion({ base, role, screens, initialData, view, reload
     <Panel base={base} role={role} menu={menu} current={current} className="com--gestion">
       <div className="ges-head">
         <Title text={text}>{title}</Title>
-        <span className="ges-shift">{currentShift()}</span>
+        {shift && <span className="ges-shift">{currentShift()}</span>}
       </div>
 
       <div className="ges-notice" role="status">

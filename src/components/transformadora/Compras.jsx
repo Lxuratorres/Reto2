@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { openFile } from '../../api'
 import { kilos, percent, shortDate } from '../../data/formato'
 import { stateIndex, states } from '../../data/transformadora'
 import { confirmArrival } from '../../data/transformadoraApi'
@@ -126,7 +127,23 @@ export default function Compras({ data, run, draft, setDraft }) {
             items={[
               ['Material', `${kilos(order.kg)} de ${order.type}, Grado ${order.grade}`],
               ['Origen', order.place || 'Se sabe al reservar el lote'],
-              order.lot && ['Lote', `HV-${order.lot}`],
+              order.lot && [
+                'Lote',
+                <a key="l" className="com-link" href={`#lote/HV-${order.lot}`} target="_blank" rel="noreferrer">
+                  HV-{order.lot}, ficha verificable
+                </a>,
+              ],
+              order.certificate && [
+                'Certificado',
+                <button
+                  key="c"
+                  type="button"
+                  className="com-link"
+                  onClick={() => openFile(`/lotes/HV-${order.lot}/certificado`).catch((e) => window.alert(e.message))}
+                >
+                  {order.certificate.numero}
+                </button>,
+              ],
               order.received > 0 && ['Recibido', kilos(order.received)],
               order.received > 0 && ['Aceptado', kilos(order.accepted)],
             ].filter(Boolean)}

@@ -1,13 +1,22 @@
+import { useEffect, useState } from 'react'
 import { destinations, findDestination } from '../../data/acopio'
 import { giveBag } from '../../data/acopioApi'
 import Icon from '../panel/Icon'
 import { Choice, Facts, LevelDot } from '../panel/Piezas'
+import { dateTime } from '../../data/formato'
+import { Etiqueta } from '../panel/Qr'
 import { Person, Scanner, Steps } from './Piezas'
 
 const empty = { step: 0, person: '', zone: '', bag: '' }
 
 export default function Entregar({ data, run, draft: form = empty, setDraft, openScreen }) {
   const { step, zone, bag } = form
+  const [printing, setPrinting] = useState(0)
+
+  useEffect(() => {
+    if (printing) window.print()
+  }, [printing])
+
   const person = data.people.find((p) => p.code === form.person)
   const set = (change) => setDraft({ ...form, ...change })
 
@@ -23,7 +32,49 @@ export default function Entregar({ data, run, draft: form = empty, setDraft, ope
 
   const finish = async () => {
     const ok = await run(() => giveBag(person, bag, findDestination(zone)), `Saco ${bag} entregado a ${person.name}.`)
-    if (ok) setDraft(undefined)
+    // Etiqueta con los datos de esta salida, para pegarla o amarrarla al saco
+    if (ok) {
+      setDraft({
+        ...empty,
+        tag: {
+          code: bag,
+          lines: [
+            ['Reciclador', `${person.name} (${person.code})`],
+            ['Va hacia', zone],
+            ['Salió', dateTime(new Date())],
+            ['Centro', data.center.nombre],
+          ],
+        },
+      })
+    }
+  }
+
+  if (form.tag) {
+    return (
+      <>
+        <section className="com-card cen-stack">
+          <h2>Saco {form.tag.code} entregado</h2>
+          <Etiqueta {...form.tag} />
+          <p className="com-help">
+            Ponle esta etiqueta al saco. Al escanearla sabrás de quién es y a dónde iba.
+          </p>
+          <div className="cen-row">
+            <button type="button" className="ges-btn" onClick={() => setPrinting(printing + 1)}>
+              <Icon name="print" size={18} /> Imprimir etiqueta
+            </button>
+            <button type="button" className="ges-btn ges-btn--line" onClick={() => setDraft(undefined)}>
+              Entregar otro saco
+            </button>
+            <button type="button" className="com-link" onClick={() => openScreen('sacos', { bag: form.tag.code })}>
+              Ver recorrido
+            </button>
+          </div>
+        </section>
+        <div className="ges-sheet ges-sheet--tags" aria-hidden="true">
+          <Etiqueta {...form.tag} />
+        </div>
+      </>
+    )
   }
 
   const ready = [person && !person.bag, zone && findDestination(zone), bag][step]

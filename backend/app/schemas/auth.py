@@ -125,8 +125,8 @@ class UsuarioInternoCrear(BaseModel):
 
     @model_validator(mode="after")
     def validar_rol(self):
-        if self.rol == RolUsuario.comunidad:
-            raise ValueError("Las cuentas de comunidad se crean desde el registro público.")
+        if self.rol in (RolUsuario.comunidad, RolUsuario.reciclador):
+            raise ValueError("Las cuentas de comunidad y de recicladores se crean desde el registro público.")
         if self.rol != RolUsuario.admin and self.organizacion_id is None:
             raise ValueError("Este rol necesita una organización.")
         return self

@@ -61,6 +61,9 @@ class Reciclador(Base):
     acopio_id: Mapped[UUID | None] = mapped_column(ForeignKey("organizaciones.id"))
     zona_habitual_id: Mapped[UUID | None] = mapped_column(ForeignKey("zonas.id"))
     activo: Mapped[bool] = mapped_column(server_default="true")
+    usuario_id: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))   # si creó su propia cuenta
+    acopio_solicitado_id: Mapped[UUID | None] = mapped_column(ForeignKey("organizaciones.id"))
+    solicitado_en: Mapped[datetime | None]
     registrado_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
     actualizado_en: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -101,6 +104,22 @@ class SalidaSaco(Base):
     operador_id: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     entregado_en: Mapped[datetime] = mapped_column(server_default=func.now())
     devuelto_en: Mapped[datetime | None]
+
+
+class SacoRastreo(Base):
+    """Por dónde va un saco mientras está afuera."""
+
+    __tablename__ = "saco_rastreos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    salida_id: Mapped[UUID] = mapped_column(ForeignKey("salidas_saco.id"))
+    estado: Mapped[str]
+    zona_id: Mapped[UUID | None] = mapped_column(ForeignKey("zonas.id"))
+    latitud: Mapped[Decimal | None]
+    longitud: Mapped[Decimal | None]
+    nota: Mapped[str | None]
+    registrado_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
+    creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class PrecioMaterial(Base):

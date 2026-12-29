@@ -5,8 +5,12 @@ import Entregar from './Entregar'
 import Grupos from './Grupos'
 import Inicio from './Inicio'
 import Lotes from './Lotes'
+import MiCentro from './MiCentro'
 import Recibir from './Recibir'
 import Recicladores from './Recicladores'
+import Sacos from './Sacos'
+import Transparencia from './Transparencia'
+import '../panel/Centro.css'
 import './Acopio.css'
 
 const screens = {
@@ -36,6 +40,14 @@ const screens = {
     icon: 'user',
     text: 'Busca a una persona o registra una nueva.',
     Screen: Recicladores,
+    count: (data) => data.requests.length,
+  },
+  sacos: {
+    label: 'Sacos y QR',
+    short: 'QR',
+    icon: 'qr',
+    text: 'De quién es cada saco, por dónde va y qué trajo.',
+    Screen: Sacos,
   },
   grupos: {
     label: 'Grupos',
@@ -44,11 +56,25 @@ const screens = {
     Screen: Grupos,
   },
   lotes: {
-    label: 'Lotes y pedidos',
-    short: 'Lotes',
+    label: 'Productos y lotes',
+    short: 'Productos',
     icon: 'truck',
-    text: 'Arma lotes con el material verificado. Nunca se mezclan Grado A y B.',
+    text: 'Carga lo que ya procesaste, súbele su certificado y véndelo a las empresas.',
     Screen: Lotes,
+  },
+  transparencia: {
+    label: 'Transparencia',
+    short: 'Cuentas',
+    icon: 'leaf',
+    text: 'Lo que se ha pagado, lo que se ha reciclado y la huella de carbono evitada.',
+    Screen: Transparencia,
+  },
+  centro: {
+    label: 'Mi centro',
+    short: 'Centro',
+    icon: 'shield',
+    text: 'Tus documentos y la ficha con la que las empresas te verifican.',
+    Screen: MiCentro,
   },
   cartelera: {
     label: 'Cartelera',
@@ -62,7 +88,7 @@ export default function Acopio({ view }) {
   return (
     <Remoto load={loadAcopio}>
       {(data) => (
-        <Gestion base="acopio" role={data.center} screens={screens} initialData={data} view={view} reload={loadAcopio} />
+        <Gestion base="acopio" role={data.center.nombre} screens={data.approved ? screens : { centro: screens.centro }} initialData={data} view={view} reload={loadAcopio} />
       )}
     </Remoto>
   )

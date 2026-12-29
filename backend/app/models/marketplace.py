@@ -43,12 +43,32 @@ class Lote(Base):
     kg: Mapped[Decimal]
     estado: Mapped[EstadoLote] = mapped_column(pg_enum(EstadoLote, "estado_lote"), server_default="verificado")
     destino_recomendado: Mapped[str] = mapped_column(Computed("''"))
+    nombre: Mapped[str | None]
+    presentacion: Mapped[str] = mapped_column(server_default="clasificado")
+    descripcion: Mapped[str | None]
+    foto_ruta: Mapped[str | None]
+    precio_kg: Mapped[int | None]
     pedido_id: Mapped[UUID | None] = mapped_column(ForeignKey("pedidos.id"))
     creado_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
     actualizado_en: Mapped[datetime] = mapped_column(server_default=func.now())
 
     eventos: Mapped[list["LoteEvento"]] = relationship(lazy="selectin", order_by="LoteEvento.creado_en")
+    certificado: Mapped["LoteCertificado | None"] = relationship(lazy="selectin")
+
+
+class LoteCertificado(Base):
+    __tablename__ = "lote_certificados"
+
+    lote_id: Mapped[UUID] = mapped_column(ForeignKey("lotes.id"), primary_key=True)
+    numero: Mapped[str]
+    emisor: Mapped[str]
+    fecha_emision: Mapped[date]
+    nombre_archivo: Mapped[str]
+    ruta: Mapped[str]
+    huella_sha256: Mapped[str]
+    subido_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
+    creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class LoteLinea(Base):

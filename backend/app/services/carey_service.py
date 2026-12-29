@@ -48,6 +48,7 @@ ROL_CAREY = {
     RolUsuario.acopio: "Acopio",
     RolUsuario.transformadora: "Empresa transformadora",
     RolUsuario.alcaldia: "Alcaldía",
+    RolUsuario.reciclador: "Reciclador",
 }
 
 CONTEXTO_CAREY = """
@@ -184,7 +185,7 @@ def datos_plataforma(db: Session, usuario: Usuario) -> dict:
 def _respaldo(rol: RolUsuario, datos: dict, consulta: str | None) -> CareyResponse:
     zonas = sorted((z for z in datos["zonas"] if z["nivel"]), key=lambda z: -z["nivel"])
     critica = zonas[0] if zonas else None
-    cercano = rol in (RolUsuario.comunidad, RolUsuario.acopio)
+    cercano = rol in (RolUsuario.comunidad, RolUsuario.acopio, RolUsuario.reciclador)
     saludo = "¡Ey, mi llave!" if cercano else "Con toda la energía del Caribe:"
     claves = [f"{z['nombre']}: nivel {z['nivel']}, quedan {z['kg_estimados_actuales']} kg" for z in zonas[:2]]
     emocion: Emocion = "ALERTA" if critica and critica["nivel"] >= 4 else "CONSEJO"

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { zonePoints } from '../data/mapPoints'
 import { api } from '../api'
 import { startSession } from './panel/session'
@@ -7,6 +7,7 @@ import './AuthPage.css'
 const roles = [
   { id: 'comunidad', label: 'Comunidad' },
   { id: 'reciclador', label: 'Reciclador' },
+  { id: 'acopio', label: 'Centro' }, // tiene su propio formulario: #registro-centro
   { id: 'empresa', label: 'Empresa' },
   { id: 'alcaldia', label: 'Alcaldía' },
 ]
@@ -86,15 +87,21 @@ function Field({ name, label, error, wide, children, ...input }) {
   )
 }
 
-export default function AuthPage({ mode }) {
+export default function AuthPage({ mode, view }) {
   const isLogin = mode === 'login'
   const formRef = useRef(null)
-  const [role, setRole] = useState('comunidad')
+  const [role, setRole] = useState(view === 'reciclador' ? 'reciclador' : 'comunidad')
+  const [centers, setCenters] = useState([])
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const text = signupText[role]
+
+  // Centros aprobados, para que la persona recicladora elija el suyo (si falla, puede hacerlo después desde su panel)
+  useEffect(() => {
+    if (!isLogin && role === 'reciclador') api('/centros').then(setCenters).catch(() => {})
+  }, [isLogin, role])
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -109,9 +116,9 @@ export default function AuthPage({ mode }) {
       formRef.current.elements[first].focus()
       return
     }
-    // El registro público solo crea cuentas de comunidad; las demás las crea el administrador
-    if (!isLogin && role !== 'comunidad') {
-      setMessage('Las cuentas de reciclador, empresa y alcaldía las crea el administrador de Heroica Verde.')
+    // El registro público crea cuentas de comunidad y de recicladores; las demás las crea el administrador
+    if (!isLogin && !['comunidad', 'reciclador'].includes(role)) {
+      setMessage('Las cuentas de empresa y alcaldía las crea el administrador de Heroica Verde.')
       return
     }
 
@@ -122,7 +129,7 @@ export default function AuthPage({ mode }) {
             method: 'POST',
             body: { usuario: data.user, password: data.password, recordarme: Boolean(data.remember) },
           })
-        : await api('/auth/registro', {
+        : await api(role === 'reciclador' ? '/auth/registro-reciclador' : '/auth/registro', {
             method: 'POST',
             body: {
               nombre: data.name,
@@ -132,6 +139,7 @@ export default function AuthPage({ mode }) {
               barrio: data.zone,
               password: data.password,
               acepta_terminos: Boolean(data.terms),
+              ...(role === 'reciclador' && { carnet: data.card || null, acopio_id: data.center || null }),
             },
           })
       const { usuario } = sesion
@@ -160,6 +168,10 @@ export default function AuthPage({ mode }) {
   }
 
   const changeRole = (id) => {
+    if (id === 'acopio') {
+      window.location.hash = 'registro-centro'
+      return
+    }
     setRole(id)
     setErrors({})
   }
@@ -314,10 +326,33 @@ export default function AuthPage({ mode }) {
                       {zones.map((z) => (
                         <option key={z}>{z}</option>
                       ))}
-                      <option>Otro</option>
+                      {role === 'reciclador' && <option>Otro</option>}
                     </select>
                   )}
                 </Field>
+                {role === 'reciclador' && (
+                  <>
+                    <Field name="center" label="Centro de acopio (opcional)">
+                      {(a11y) => (
+                        <select {...a11y} defaultValue="">
+                          <option value="">Por mi cuenta, por ahora</option>
+                          {centers.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.nombre}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </Field>
+                    <Field
+                      name="card"
+                      label="Carnet, si ya tienes uno"
+                      placeholder="ID-REC-102"
+                      autoComplete="off"
+                      maxLength={20}
+                    />
+                  </>
+                )}
                 {password}
               </>
             )}

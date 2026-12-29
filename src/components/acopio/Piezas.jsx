@@ -38,6 +38,25 @@ export function Steps({ names, step, onStep }) {
   )
 }
 
+// Chrome en Android y Mac trae su propio lector. En Windows, iPhone y Firefox se usa jsQR
+async function qrReader() {
+  const formats = (await window.BarcodeDetector?.getSupportedFormats?.().catch(() => [])) ?? []
+  if (formats.includes('qr_code')) {
+    const reader = new window.BarcodeDetector({ formats: ['qr_code'] })
+    return async (video) => (await reader.detect(video))[0]?.rawValue
+  }
+  const { default: jsQR } = await import('jsqr')
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  return async (video) => {
+    if (!video.videoWidth) return ''
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    context.drawImage(video, 0, 0)
+    return jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data
+  }
+}
+
 function Camera({ onCode, onFail }) {
   const video = useRef(null)
 
@@ -51,11 +70,12 @@ function Camera({ onCode, onFail }) {
         if (closed) return stream.getTracks().forEach((t) => t.stop())
         video.current.srcObject = stream
         await video.current.play()
-        const reader = new window.BarcodeDetector({ formats: ['qr_code'] })
+        const read = await qrReader()
         const look = async () => {
-          const [found] = await reader.detect(video.current).catch(() => [])
           if (closed) return
-          if (found) onCode(found.rawValue)
+          const code = await read(video.current).catch(() => '')
+          if (closed) return
+          if (code) onCode(code)
           else timer = setTimeout(look, 250)
         }
         look()
@@ -93,8 +113,8 @@ export function Scanner({ label, placeholder, options, listLabel, onCode }) {
   }
 
   const toggleCamera = () => {
-    if (!('BarcodeDetector' in window)) {
-      return setError('Este navegador no puede leer QR con la cámara. Escribe el código o usa un lector USB.')
+    if (!navigator.mediaDevices?.getUserMedia) {
+      return setError('La cámara solo funciona con https o en localhost. Escribe el código o usa un lector USB.')
     }
     setError('')
     setCamera(!camera)

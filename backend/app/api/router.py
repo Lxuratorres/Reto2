@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
-    acopio, admin, alcaldia, auth, carey, catalogos, comunidad, empresa, lotes, lugares, reportes, transformadora, zonas,
+    acopio, admin, alcaldia, auth, carey, catalogos, centros, comunidad, empresa, lotes, lugares, reciclador, reportes,
+    transformadora, zonas,
 )
 
 api_router = APIRouter(prefix="/api/v1")
@@ -18,3 +19,5 @@ api_router.include_router(transformadora.router)
 api_router.include_router(alcaldia.router)
 api_router.include_router(lotes.router)
 api_router.include_router(carey.router)
+api_router.include_router(centros.router)
+api_router.include_router(reciclador.router)

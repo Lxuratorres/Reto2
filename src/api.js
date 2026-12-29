@@ -67,6 +67,24 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data
 }
 
+// Abre en otra pestaña un archivo privado (documento o certificado): necesita la sesión, por eso no es un enlace normal
+export async function openFile(path) {
+  const tab = window.open('', '_blank') // se abre antes de esperar; si no, el navegador la bloquea
+  try {
+    const response = await fetch(`${API_URL}/api/v1${path}`, {
+      headers: { Authorization: `Bearer ${getToken()}`, 'X-Tunnel-Skip-AntiPhishing-Page': 'true' },
+    })
+    if (!response.ok) throw new ApiError(response.status, readMessage(await response.json().catch(() => null)))
+    const url = URL.createObjectURL(await response.blob())
+    if (tab) tab.location.href = url
+    else window.location.href = url
+    setTimeout(() => URL.revokeObjectURL(url), 600000)
+  } catch (error) {
+    tab?.close()
+    throw error instanceof ApiError ? error : new ApiError(0, 'No pudimos abrir el archivo. Intenta de nuevo.')
+  }
+}
+
 // Las fotos guardadas en el backend llegan como /archivos/...; aquí se vuelven dirección completa
 export const fileUrl = (path) => (path && path.startsWith('/') ? `${API_URL}${path}` : path)
 

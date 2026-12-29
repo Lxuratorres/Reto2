@@ -31,6 +31,7 @@ PAGINA_INICIO = {
     RolUsuario.transformadora: "transformadora/resumen",
     RolUsuario.alcaldia: "alcaldia/resumen",
     RolUsuario.comunidad: "comunidad/reportar",
+    RolUsuario.reciclador: "reciclador/resumen",
 }
 
 # Qué tipo de organización exige cada rol interno

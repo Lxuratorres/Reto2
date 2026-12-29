@@ -18,7 +18,15 @@ const day = (iso) => {
 const number = (code) => Number(code.match(/(\d+)$/)[1])
 
 export async function loadAcopio() {
-  const p = await api('/acopio/panel')
+  const center = await api('/acopio/centro')
+  // Sin aprobar solo se abre Mi centro: el resto lo niega el servidor
+  if (center.estado !== 'aprobado') return { approved: false, center }
+  const [p, codes, impact, requests] = await Promise.all([
+    api('/acopio/panel'),
+    api('/acopio/codigos'),
+    api('/acopio/transparencia'),
+    api('/acopio/solicitudes'),
+  ])
   const benefitName = Object.fromEntries(p.beneficios.map((b) => [b.id, b.nombre]))
   const challengeName = Object.fromEntries(p.retos.map((r) => [r.id, r.nombre]))
   const zones = p.zonas.map((z) => ({
@@ -67,12 +75,18 @@ export async function loadAcopio() {
     minBonusLevel: p.nivel_minimo_bono,
   })
   return {
-    center: p.acopio,
+    approved: true,
+    center,
+    codes,
+    impact,
+    requests,
     people: p.recicladores.map((r) => ({
       code: r.carnet,
       name: r.nombre,
       nick: r.apodo ?? '',
       group: r.grupo ?? '',
+      hasDoc: r.tiene_documento,
+      hasAccount: r.tiene_cuenta,
       photo: fileUrl(r.foto),
       bag: r.saco ? { code: r.saco.codigo, since: hour(r.saco.desde), zone: r.saco.destino } : null,
       progress: Object.fromEntries(Object.entries(r.progreso).map(([id, kg]) => [benefitName[id], kg])),
@@ -120,6 +134,10 @@ export async function loadAcopio() {
       kg: l.kg,
       company: l.empresa ?? '',
       state: l.estado,
+      name: l.nombre ?? '',
+      form: l.presentacion,
+      price: l.precio_kg,
+      certificate: l.certificado,
     })),
   }
 }
@@ -142,13 +160,14 @@ export const giveBag = (person, bag, destination) =>
   })
 
 // lines: [{ type, kg, ok }]; benefitIds: beneficios que se entregan en el mismo momento
-export async function receiveBag({ bag, origin, grade, lines, photo }, benefitIds) {
+export async function receiveBag({ bag, origin, grade, lines, photo, zoneId }, benefitIds) {
   const body = new FormData()
   body.append('saco', bag)
   body.append('origen', originValue[origin])
   body.append('grado', grade)
   body.append('lineas', JSON.stringify(lines.map((l) => ({ material: l.type, kg: l.kg, aceptado: l.ok }))))
   benefitIds.forEach((id) => body.append('beneficios', id))
+  if (zoneId) body.append('zona_id', zoneId)
   const file = await photoFile(photo, 'bascula.jpg')
   if (file) body.append('foto', file)
   return api('/acopio/entregas', { method: 'POST', body })
@@ -166,11 +185,48 @@ export const changeGroup = (person, groupId) =>
 export const joinChallenge = (group, challengeId) =>
   api(`/acopio/grupos/${group.id}/retos/${challengeId}`, { method: 'POST' })
 
-export const createLot = ({ type, grade }, order) =>
-  api('/acopio/lotes', {
+// Producto que se vende: sale del inventario (o arma un pedido) y luego recibe su certificado
+export async function createLot({ type, grade, order, name, form, kg, price, text, photo }) {
+  const lot = await api('/acopio/lotes', {
     method: 'POST',
-    body: order ? { pedido_id: order.id } : { material: type, grado: grade },
+    body: {
+      ...(order ? { pedido_id: order.id } : { material: type, grado: grade, kg }),
+      nombre: name.trim(),
+      presentacion: form,
+      descripcion: text.trim() || null,
+      precio_kg: price === '' ? null : Number(price),
+    },
   })
+  const file = await photoFile(photo, 'producto.jpg')
+  if (file) {
+    const body = new FormData()
+    body.append('foto', file)
+    await api(`/acopio/lotes/${lot.id}/foto`, { method: 'POST', body })
+  }
+  return lot
+}
+
+export function uploadCertificate(lot, { number: code, issuer, date, file }) {
+  const body = new FormData()
+  body.append('numero', code.trim())
+  body.append('emisor', issuer.trim())
+  body.append('fecha', date)
+  body.append('archivo', file)
+  return api(`/acopio/lotes/${lot.apiId}/certificado`, { method: 'POST', body })
+}
+
+export const undoLot = (lot) => api(`/acopio/lotes/${lot.apiId}`, { method: 'DELETE' })
+
+// ---- Códigos QR, rastro de sacos y solicitudes ---------------------------------
+export const createCodes = (type, quantity) => api('/acopio/codigos', { method: 'POST', body: { tipo: type, cantidad: quantity } })
+export const setCodeState = (code, estado) => api(`/acopio/codigos/${code}`, { method: 'PATCH', body: { estado } })
+export const bagHistory = (code) => api(`/acopio/sacos/${encodeURIComponent(code)}`)
+export const trackBag = (code, point) => api(`/acopio/sacos/${code}/rastreo`, { method: 'POST', body: point })
+export const acceptRequest = (request, card) =>
+  api(`/acopio/solicitudes/${request.id}/aceptar`, { method: 'POST', body: { carnet: card || null } })
+export const rejectRequest = (request) => api(`/acopio/solicitudes/${request.id}/rechazar`, { method: 'POST' })
+export const addDocument = (person, documento) =>
+  api(`/acopio/recicladores/${person.code}`, { method: 'PATCH', body: { documento } })
 
 export const prepareOrder = (order) => api(`/acopio/pedidos/${order.id}/preparar`, { method: 'POST' })
 

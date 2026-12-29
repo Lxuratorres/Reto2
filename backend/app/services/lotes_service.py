@@ -8,17 +8,18 @@ Camino de un pedido:
 """
 
 from collections import defaultdict
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from app.models import (
     Entrega,
     EntregaLinea,
     Lote,
+    LoteCertificado,
     LoteEvento,
     LoteLinea,
     Organizacion,
@@ -27,8 +28,10 @@ from app.models import (
     Usuario,
     Zona,
 )
-from app.models.enums import EstadoLote, EstadoPedido, Grado, Material
+from app.models.enums import EstadoLote, EstadoPedido, Grado, Material, RolUsuario
 from app.schemas.operacion import PedidoCrear, RecepcionPlanta
+from app.services import documentos, impacto_service
+from app.services.storage import url_publica
 from app.services.comun import ORIGEN_ETIQUETA, ahora, conflicto, dia_local, hoy, invalido, no_existe, num
 
 MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
@@ -43,6 +46,12 @@ def _evento(db: Session, lote: Lote, estado: EstadoLote, lugar: str, actor: str,
     if creado_en is not None:
         evento.creado_en = creado_en
     db.add(evento)
+
+
+def _certificado(lote: Lote) -> dict | None:
+    c = lote.certificado
+    return None if c is None else {"numero": c.numero, "emisor": c.emisor, "fecha": c.fecha_emision,
+                                   "archivo": c.nombre_archivo, "huella": c.huella_sha256}
 
 
 def _unir(nombres: list[str]) -> str:
@@ -82,11 +91,15 @@ def lugar_de(origen: list[dict]) -> str:
 
 
 # ---- Acopio: armar lote y despachar ---------------------------------------------
-def crear_lote(db: Session, usuario: Usuario, *, material: Material, grado: Grado, pedido_id: UUID | None) -> Lote:
+def crear_lote(
+    db: Session, usuario: Usuario, *, material: Material, grado: Grado, pedido_id: UUID | None,
+    kg: Decimal | None = None, nombre: str | None = None, presentacion: str = "clasificado",
+    descripcion: str | None = None, precio_kg: int | None = None, foto_ruta: str | None = None,
+) -> Lote:
     """Saca material verificado del inventario y lo vuelve un lote.
 
-    Sin pedido, el lote se lleva todo el inventario de esa línea y queda publicado.
-    Con pedido, toma los kilos pedidos y queda reservado para esa transformadora.
+    Sin pedido queda verificado y las empresas lo ven cuando se sube su certificado.
+    Con pedido, toma los kilos pedidos y queda reservado; el certificado se exige para despachar.
     """
     acopio = usuario.organizacion
     # Un lote a la vez: dos operadores no reparten los mismos kilos
@@ -118,12 +131,14 @@ def crear_lote(db: Session, usuario: Usuario, *, material: Material, grado: Grad
     hay = sum((kg for _, kg, _ in disponibles), Decimal(0))
     if hay <= 0:
         raise conflicto(f"No hay {material.value}, Grado {grado.value} en el inventario.")
-    meta = pedido.kg if pedido else hay
+    meta = pedido.kg if pedido else (kg or hay)
     if hay < meta:
-        raise conflicto(f"Faltan {num(meta - hay)} kg de {material.value}, Grado {grado.value} para ese pedido.")
+        raise conflicto(f"Faltan {num(meta - hay)} kg de {material.value}, Grado {grado.value} en el inventario.")
 
     lote = Lote(acopio_id=acopio.id, material=material, grado=grado, kg=meta, creado_por=usuario.id,
-                estado=EstadoLote.reservado if pedido else EstadoLote.publicado, pedido_id=pedido_id)
+                estado=EstadoLote.reservado if pedido else EstadoLote.verificado, pedido_id=pedido_id,
+                nombre=nombre or None, presentacion=presentacion, descripcion=descripcion or None,
+                precio_kg=precio_kg, foto_ruta=foto_ruta)
     db.add(lote)
     db.flush()
     falta, primera = meta, None
@@ -139,14 +154,63 @@ def crear_lote(db: Session, usuario: Usuario, *, material: Material, grado: Grad
     lugar = lugar_de(origenes(db, [lote.id]).get(lote.id, []))
     _evento(db, lote, EstadoLote.recolectado, lugar, "Recicladores de oficio", None, creado_en=primera)
     _evento(db, lote, EstadoLote.verificado, acopio.nombre, "Pesado y clasificado en el acopio", usuario)
-    if pedido is None:
-        _evento(db, lote, EstadoLote.publicado, acopio.nombre, "Disponible para transformadoras", usuario)
-    else:
+    if pedido is not None:
         transformadora = db.get(Organizacion, pedido.transformadora_id)
         pedido.estado, pedido.acopio_id = EstadoPedido.reservado, acopio.id
         _evento(db, lote, EstadoLote.reservado, acopio.nombre, f"Apartado para {transformadora.nombre}", usuario)
     db.flush()
     db.refresh(lote)
+    return lote
+
+
+def subir_certificado(
+    db: Session, usuario: Usuario, lote_id: UUID, *, numero: str, emisor: str, fecha: date,
+    archivo: documentos.ArchivoLeido,
+) -> Lote:
+    """Guarda el certificado del lote. Si el lote estaba verificado, queda publicado para las empresas."""
+    lote = _lote_propio(db, usuario, lote_id)
+    if lote.estado not in (EstadoLote.verificado, EstadoLote.publicado, EstadoLote.reservado):
+        raise conflicto("Ese lote ya salió del centro: su certificado no se puede cambiar.")
+    if lote.certificado is not None and lote.estado == EstadoLote.reservado:
+        raise conflicto("Una empresa ya reservó este lote con ese certificado: no se puede cambiar.")
+    if fecha > hoy():
+        raise invalido("La fecha del certificado no puede ser futura.")
+    certificado = lote.certificado or LoteCertificado(lote_id=lote.id)
+    certificado.numero, certificado.emisor, certificado.fecha_emision = numero, emisor, fecha
+    certificado.nombre_archivo, certificado.huella_sha256 = archivo.nombre, archivo.huella
+    certificado.ruta, certificado.subido_por = documentos.guardar(archivo, "certificados"), usuario.id
+    db.add(certificado)
+    if lote.estado == EstadoLote.verificado:
+        lote.estado = EstadoLote.publicado
+        _evento(db, lote, EstadoLote.publicado, usuario.organizacion.nombre, f"Publicado con certificado {numero}", usuario)
+    db.flush()
+    return lote
+
+
+def descargar_certificado(db: Session, usuario: Usuario, codigo: str):
+    """Lo ven el centro dueño, las empresas, la Alcaldía y el admin. No la comunidad ni otros centros."""
+    lote = db.scalar(select(Lote).where(Lote.codigo == codigo.strip().upper()))
+    permitido = lote is not None and (
+        usuario.rol in (RolUsuario.admin, RolUsuario.alcaldia, RolUsuario.transformadora, RolUsuario.empresa)
+        or (usuario.rol == RolUsuario.acopio and usuario.organizacion_id == lote.acopio_id))
+    if not permitido or lote.certificado is None:
+        raise no_existe("Ese lote no tiene certificado disponible.")
+    return documentos.descargar(lote.certificado.ruta, lote.certificado.nombre_archivo)
+
+
+def deshacer_lote(db: Session, usuario: Usuario, lote_id: UUID) -> None:
+    """Un lote sin publicar se puede deshacer: sus kilos vuelven al inventario."""
+    lote = _lote_propio(db, usuario, lote_id)
+    if lote.estado != EstadoLote.verificado:
+        raise conflicto("Solo se deshacen los lotes que no se han publicado.")
+    db.execute(delete(Lote).where(Lote.id == lote.id))
+
+
+def _lote_propio(db: Session, usuario: Usuario, lote_id: UUID) -> Lote:
+    lote = db.scalar(select(Lote).where(Lote.id == lote_id, Lote.acopio_id == usuario.organizacion_id)
+                     .with_for_update())
+    if lote is None:
+        raise no_existe("Ese lote no existe.")
     return lote
 
 
@@ -164,12 +228,11 @@ def preparar_pedido(db: Session, usuario: Usuario, pedido_id: UUID) -> Pedido:
 
 def despachar_lote(db: Session, usuario: Usuario, lote_id: UUID) -> Lote:
     """El lote reservado sale del acopio hacia la planta: queda vendido."""
-    lote = db.scalar(select(Lote).where(Lote.id == lote_id, Lote.acopio_id == usuario.organizacion_id)
-                     .with_for_update())
-    if lote is None:
-        raise no_existe("Ese lote no existe.")
+    lote = _lote_propio(db, usuario, lote_id)
     if lote.estado != EstadoLote.reservado or lote.pedido_id is None:
         raise conflicto("Solo se despachan los lotes reservados.")
+    if lote.certificado is None:
+        raise conflicto("Sube el certificado del lote antes de despacharlo.")
     pedido = db.get(Pedido, lote.pedido_id)
     transformadora = db.get(Organizacion, pedido.transformadora_id)
     lote.estado, pedido.estado = EstadoLote.vendido, EstadoPedido.vendido
@@ -237,7 +300,7 @@ def recibir_en_planta(db: Session, usuario: Usuario, pedido_id: UUID, datos: Rec
 def panel_transformadora(db: Session, usuario: Usuario) -> dict:
     org_id = usuario.organizacion_id
     publicados = db.execute(
-        select(Lote, Organizacion.nombre).join(Organizacion, Organizacion.id == Lote.acopio_id)
+        select(Lote, Organizacion).join(Organizacion, Organizacion.id == Lote.acopio_id)
         .where(Lote.estado == EstadoLote.publicado).order_by(Lote.creado_en.desc())
     ).all()
     pedidos = db.execute(
@@ -276,8 +339,10 @@ def panel_transformadora(db: Session, usuario: Usuario) -> dict:
         "empresa": usuario.organizacion.nombre if usuario.organizacion else "",
         "lotes": [
             {"id": lote.id, "codigo": lote.codigo, "material": lote.material.value, "grado": lote.grado.value,
-             "kg": num(lote.kg), "origen": lugar_de(origen.get(lote.id, [])), "acopio": acopio,
-             "destino_recomendado": lote.destino_recomendado}
+             "kg": num(lote.kg), "origen": lugar_de(origen.get(lote.id, [])), "acopio": acopio.nombre,
+             "acopio_codigo": acopio.codigo, "destino_recomendado": lote.destino_recomendado, "nombre": lote.nombre,
+             "presentacion": lote.presentacion, "descripcion": lote.descripcion, "foto": url_publica(lote.foto_ruta),
+             "precio_kg": lote.precio_kg, "certificado": _certificado(lote)}
             for lote, acopio in publicados
         ],
         "pedidos": [
@@ -285,6 +350,7 @@ def panel_transformadora(db: Session, usuario: Usuario) -> dict:
              "kg": num(p.kg), "estado": p.estado.value, "fecha": p.fecha_deseada,
              "origen": lugar_de(origen[lote.id]) if lote is not None and origen.get(lote.id) else None,
              "lote": lote.codigo if lote is not None else None,
+             "certificado": _certificado(lote) if lote is not None else None,
              "kg_recibidos": num(p.kg_recibidos), "kg_aceptados": num(p.kg_aceptados_planta)}
             for p, lote in pedidos
         ],
@@ -309,6 +375,14 @@ def historial(db: Session, codigo: str) -> dict:
     return {
         "codigo": lote.codigo, "material": lote.material.value, "grado": lote.grado.value, "kg": num(lote.kg),
         "estado": lote.estado.value, "destino_recomendado": lote.destino_recomendado, "acopio": acopio.nombre,
+        "nombre": lote.nombre, "presentacion": lote.presentacion, "descripcion": lote.descripcion,
+        "foto": url_publica(lote.foto_ruta), "certificado": _certificado(lote),
+        "centro": {"codigo": acopio.codigo, "nit": acopio.nit, "direccion": acopio.direccion,
+                   "vigente": acopio.activa and acopio.estado_validacion == "aprobado"},
+        "co2_kg": round(impacto_service.co2(lote.material.value, lote.kg), 1), "metodo_co2": impacto_service.METODO,
+        "pagado_recicladores": round(db.scalar(
+            select(func.coalesce(func.sum(LoteLinea.kg * EntregaLinea.precio_kg), 0))
+            .join(EntregaLinea, EntregaLinea.id == LoteLinea.entrega_linea_id).where(LoteLinea.lote_id == lote.id))),
         "recicladores": sum(o["recicladores"] for o in origen),
         "origenes": [{"lugar": o["lugar"], "tipo": o["tipo"], "kg": o["kg"]} for o in origen],
         "eventos": [

@@ -8,7 +8,7 @@ const links = [
   { href: '#premios', label: 'Beneficios' },
   { href: '#mamonal', label: 'Empresas' },
   { href: '#como-funciona', label: 'Nosotros' },
-  { href: '#registro', label: 'Únete como reciclador' },
+  { href: '#registro/reciclador', label: 'Únete como reciclador' },
 ]
 
 // Apartados de fondo claro: ahí la barra usa letras oscuras

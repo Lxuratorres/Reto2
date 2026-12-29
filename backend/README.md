@@ -13,6 +13,10 @@ La arquitectura, el modelo de datos y lo que falta por hacer están en [`docs/AR
 5. En otra consulta, pega `database/migrations/003_territorio.sql` y dale **Run**.
 6. En **Storage**, crea un bucket llamado `heroica-verde` y márcalo como público (solo lectura).
 
+Del 004 en adelante la API los aplica sola al arrancar.
+
+Los documentos de los centros y los certificados van a un bucket **privado** (`heroica-verde-privado`), que la API crea sola la primera vez. Nunca lo marques como público.
+
 Los archivos se corren **una sola vez**. Los cambios futuros van en archivos nuevos (`002_...sql`) en vez de editar el 001.
 
 ## 2. Correr la API en local

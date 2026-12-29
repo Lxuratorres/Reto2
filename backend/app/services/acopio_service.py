@@ -49,6 +49,7 @@ from app.models.enums import (
 )
 from app.schemas.operacion import GrupoCrear, LineaPeso
 from app.services import beneficios_service
+from app.services.storage import url_publica
 from app.services.comun import (
     ORIGEN_DE_ZONA,
     ORIGEN_ETIQUETA,
@@ -311,8 +312,8 @@ def panel(db: Session, usuario: Usuario) -> dict:
         "recicladores": [
             {
                 "id": r.id, "carnet": r.carnet.codigo if r.carnet else None, "nombre": r.nombre,
-                "apodo": r.apodo, "foto": r.foto_ruta, "grupo": r.grupo.nombre if r.grupo else None,
-                "saco": sacos.get(r.id),
+                "apodo": r.apodo, "foto": url_publica(r.foto_ruta), "grupo": r.grupo.nombre if r.grupo else None,
+                "saco": sacos.get(r.id), "tiene_documento": r.documento is not None, "tiene_cuenta": r.usuario_id is not None,
                 "progreso": {str(b.id): progreso.get((r.id, b.id), 0) for b, _, _ in beneficios},
                 "entregas": ultimas.get(r.id, []),
             }
@@ -355,7 +356,9 @@ def panel(db: Session, usuario: Usuario) -> dict:
         ],
         "lotes": [
             {"id": lote.id, "codigo": lote.codigo, "material": lote.material.value, "grado": lote.grado.value,
-             "kg": num(lote.kg), "estado": lote.estado.value, "empresa": empresa}
+             "kg": num(lote.kg), "estado": lote.estado.value, "empresa": empresa, "nombre": lote.nombre,
+             "presentacion": lote.presentacion, "descripcion": lote.descripcion, "foto": url_publica(lote.foto_ruta),
+             "precio_kg": lote.precio_kg, "certificado": lote.certificado.numero if lote.certificado else None}
             for lote, empresa in lotes
         ],
     }
@@ -375,8 +378,15 @@ def registrar_reciclador(
         raise invalido("La cédula debe tener entre 6 y 10 dígitos.")
     if telefono and len(telefono) != 10:
         raise invalido("Escribe un celular de 10 dígitos.")
-    if documento and db.scalar(select(Reciclador.id).where(Reciclador.documento == documento)):
-        raise conflicto("Ya hay un reciclador registrado con esa cédula.")
+    previa = db.scalar(select(Reciclador).where(Reciclador.documento == documento)) if documento else None
+    if previa is not None:
+        if previa.acopio_id is not None or previa.carnet_id is not None:
+            raise conflicto("Ya hay un reciclador registrado con esa cédula.")
+        # Se había registrado por su cuenta: entra al centro con su misma ficha
+        from app.services import recicladores_service
+        previa.telefono_familiar = telefono or previa.telefono_familiar
+        previa.foto_ruta = foto_ruta or previa.foto_ruta
+        return recicladores_service.entrar(db, usuario, previa, carnet)
     qr = _codigo_libre(db, usuario, carnet, TipoCodigoQR.carnet)
     qr.estado, qr.acopio_id = EstadoCodigoQR.asignado, usuario.organizacion_id
     reciclador = Reciclador(
@@ -482,7 +492,7 @@ def entregar_saco(
 # ---- Recibir material ----------------------------------------------------------
 def recibir_material(
     db: Session, usuario: Usuario, *, saco: str, origen: OrigenMaterial, grado: Grado,
-    lineas: list[LineaPeso], beneficios: list[UUID], foto_ruta: str | None,
+    lineas: list[LineaPeso], beneficios: list[UUID], foto_ruta: str | None, zona_id: UUID | None = None,
 ) -> dict:
     """Pesa lo que trae el saco, calcula el pago y actualiza todo lo que depende de esos kilos."""
     salida = db.scalar(
@@ -499,12 +509,17 @@ def recibir_material(
         raise invalido("Pesa al menos un plástico.")
 
     reciclador = db.get(Reciclador, salida.reciclador_id)
-    zona = db.get(Zona, salida.zona_destino_id) if salida.zona_destino_id else None
+    # El operador puede corregir el lugar: a veces la persona recolecta en una zona distinta a la que iba
+    if zona_id is not None and salida.publicacion_id is not None:
+        raise invalido("Ese saco venía de un punto limpio.")
+    zona = db.get(Zona, zona_id or salida.zona_destino_id) if zona_id or salida.zona_destino_id else None
+    if zona_id is not None and (zona is None or not zona.activa):
+        raise no_existe("Esa zona no existe.")
     tabla = {(p.material, p.grado): p.precio_kg for p in db.scalars(select(PrecioMaterial))}
 
     entrega = Entrega(
         salida_saco_id=salida.id, reciclador_id=reciclador.id, acopio_id=usuario.organizacion_id,
-        operador_id=usuario.id, origen=origen, grado=grado, zona_id=salida.zona_destino_id,
+        operador_id=usuario.id, origen=origen, grado=grado, zona_id=zona.id if zona else None,
         publicacion_id=salida.publicacion_id, grupo_id=reciclador.grupo_id, foto_bascula_ruta=foto_ruta,
         lineas=[
             EntregaLinea(

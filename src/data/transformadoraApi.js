@@ -1,5 +1,5 @@
 // Panel de la transformadora: lotes publicados, pedidos propios y sus cambios en el servidor.
-import { api } from '../api'
+import { api, fileUrl } from '../api'
 
 const number = (code) => Number(code.match(/(\d+)$/)[1])
 const stateFromApi = { en_preparacion: 'preparacion' }
@@ -14,6 +14,14 @@ export async function loadTransformadora() {
       grade: l.grado,
       kg: l.kg,
       place: l.origen,
+      name: l.nombre,
+      form: l.presentacion,
+      text: l.descripcion,
+      photo: fileUrl(l.foto),
+      price: l.precio_kg,
+      certificate: l.certificado,
+      center: l.acopio,
+      centerCode: l.acopio_codigo,
     })),
     orders: p.pedidos.map((o) => ({
       id: number(o.codigo),
@@ -25,6 +33,7 @@ export async function loadTransformadora() {
       date: o.fecha,
       place: o.origen ?? '',
       lot: o.lote ? number(o.lote) : null,
+      certificate: o.certificado,
       received: o.kg_recibidos,
       accepted: o.kg_aceptados,
     })),

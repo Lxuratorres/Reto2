@@ -6,6 +6,7 @@ export const startPages = {
   transformadora: 'transformadora/resumen',
   alcaldia: 'alcaldia/resumen',
   comunidad: 'comunidad/reportar',
+  reciclador: 'reciclador/resumen',
 }
 
 // Las cuentas y contraseñas ahora viven en el backend (POST /api/v1/auth/login).

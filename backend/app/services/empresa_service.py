@@ -39,6 +39,7 @@ from app.models.enums import (
 from app.schemas.operacion import BeneficioCrear, RetoCrear
 from app.services import beneficios_service
 from app.services.acopio_service import progreso_retos
+from app.services.storage import url_publica
 from app.services.comun import conflicto, dia_local, hoy, inicio_del_dia, invalido, no_existe, num
 
 DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
@@ -176,7 +177,7 @@ def panel(db: Session, usuario: Usuario) -> dict:
             {"id": p.id, "lugar": p.direccion, "materiales": [m.value for m in p.materiales],
              "kg": num(p.kg_verificados if p.estado == EstadoPublicacion.recogido else p.kg_aproximados)
              if (p.kg_verificados is not None or p.kg_aproximados is not None) else None,
-             "bolsas": p.bolsas, "horario": p.horario, "estado": p.estado.value, "foto": p.foto_ruta}
+             "bolsas": p.bolsas, "horario": p.horario, "estado": p.estado.value, "foto": url_publica(p.foto_ruta)}
             for p in publicaciones
         ],
         "retos": retos,

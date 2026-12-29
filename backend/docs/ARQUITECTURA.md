@@ -160,3 +160,12 @@ Cómo se conecta todo:
 - Los archivos SQL desde el 004 los aplica la API al arrancar (`app/core/migraciones.py`); deben poder correrse varias veces.
 
 Pendiente: conectar en el front las pantallas de acopio, empresa, transformadora, alcaldía y Comunidad · Beneficios (hoy usan datos de ejemplo) y el widget de Carey.
+
+## Centros de aprovechamiento y recicladores con cuenta (migración 005)
+
+- **Validación del centro:** `POST /centros/inscripcion` lo crea `pendiente`. Hasta que el admin lo aprueba (`POST /admin/centros/{id}/decision`), solo puede usar `/acopio/centro`. RUT, Cámara de Comercio y cédula del representante son obligatorios.
+- **Archivos privados:** documentos y certificados se guardan con `services/documentos.py` y solo se descargan por la API, según el rol.
+- **Saco:** el QR guarda únicamente su código. `GET /acopio/sacos/{codigo}` dice de quién es, a dónde iba, por dónde pasó y qué trajo. Al recibirlo se puede corregir la zona donde de verdad se recolectó.
+- **Lote:** nace `verificado`; al subir su certificado queda `publicado`. Un lote armado para un pedido no se despacha sin certificado.
+- **Impacto:** `services/impacto_service.py` calcula pagos, kilos y CO₂ para el centro, el reciclador y las fichas públicas. Factores de reciclaje de WARM v15 (EPA); el plástico flexible no suma porque no tiene factor publicado.
+- **Reciclador:** `POST /auth/registro-reciclador`. Si un centro ya lo registró, se exige cédula **y** carnet para unir la cuenta con su historial.

@@ -15,3 +15,21 @@ export const shortDate = (date) =>
     .replaceAll(' de ', ' ')
 
 export const timeNow = () => new Date().toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })
+
+export const toneladas = (n) => `${n.toLocaleString('es-CO', { maximumFractionDigits: 3 })} toneladas`
+
+export const co2 = (kg) => `${kg.toLocaleString('es-CO', { maximumFractionDigits: 1 })} kg`
+
+// "28 dic 2026, 8:20 p. m."
+export const dateTime = (iso) =>
+  new Date(iso)
+    .toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+    .replaceAll(' de ', ' ')
+
+export const presentaciones = {
+  clasificado: 'Clasificado',
+  compactado: 'Compactado en pacas',
+  molido: 'Molido u hojuela',
+  pellet: 'Pellet',
+  reutilizable: 'Producto reutilizable',
+}

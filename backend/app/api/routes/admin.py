@@ -16,8 +16,9 @@ from app.schemas.reportes import Rechazo, ReporteSalida, VueloSalida
 from app.schemas.territorio import OrganizacionActualizar, OrganizacionCrear, OrganizacionSalida
 from app.models import CodigoQR
 from app.models.enums import TipoCodigoQR
+from app.schemas.centros import DecisionCentro
 from app.schemas.codigos import CambioEstado, CodigoSalida, GenerarCodigos
-from app.services import auth_service, codigos_service, reportes_service
+from app.services import auth_service, centros_service, codigos_service, reportes_service
 from app.services.storage import guardar_foto
 
 MAX_FOTOS_VUELO = 10
@@ -66,6 +67,18 @@ async def crear_vuelo(
     rutas = [await guardar_foto(f, "dron") for f in fotos]
     vuelo = reportes_service.crear_vuelo(db, admin, zona_id=zona_id, nivel=nivel, rutas_fotos=rutas)
     return next(v for v in reportes_service.listar_vuelos(db) if v["id"] == vuelo.id)
+
+
+# ---- Centros de aprovechamiento --------------------------------------------------
+@router.get("/centros")
+def listar_centros(db: DB, _: Admin) -> list[dict]:
+    """Centros inscritos con sus documentos; primero los que esperan revisión."""
+    return centros_service.listar(db)
+
+
+@router.post("/centros/{centro_id}/decision")
+def decidir_centro(centro_id: UUID, datos: DecisionCentro, db: DB, admin: Admin) -> dict:
+    return centros_service.decidir(db, admin, centro_id, datos.aprobar, datos.motivo)
 
 
 # ---- Organizaciones y usuarios internos ---------------------------------------

@@ -1,15 +1,19 @@
 """Centro de acopio: recicladores, grupos, sacos, recepción de material, lotes y cartelera."""
 
+from datetime import date
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from pydantic import TypeAdapter, ValidationError
 
-from app.core.deps import DB, Acopio
+from app.core.deps import DB, Acopio, CentroInscrito
 from app.models.enums import Grado, OrigenMaterial
+from app.schemas.centros import AceptarReciclador, CodigosDelCentro, DatosReciclador, EstadoCodigoCentro, RastreoCrear
 from app.schemas.operacion import CambioGrupo, GrupoCrear, LineaPeso, LoteCrear, SacoEntregar
-from app.services import acopio_service, lotes_service
+from app.services import (
+    acopio_service, centros_service, documentos, impacto_service, lotes_service, recicladores_service, sacos_service,
+)
 from app.services.storage import guardar_foto
 
 router = APIRouter(prefix="/acopio", tags=["Acopio"])
@@ -89,6 +93,7 @@ async def recibir_material(
     lineas: Annotated[str, Form(description='JSON: [{"material":"PET","kg":4.5,"aceptado":true}]')],
     beneficios: Annotated[list[UUID] | None, Form(description="Beneficios que se entregan ahora")] = None,
     foto: Annotated[UploadFile | None, File(description="Foto de la báscula")] = None,
+    zona_id: Annotated[UUID | None, Form(description="Dónde se recolectó, si no fue en el destino")] = None,
 ) -> dict:
     """Recibe el saco: pesa, paga (precio por kg + bono de zona) y suma a beneficios, retos e inventario.
 
@@ -100,14 +105,16 @@ async def recibir_material(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Revisa los kilos de cada plástico.") from None
     ruta = await guardar_foto(foto, "basculas") if foto is not None and foto.filename else None
     return acopio_service.recibir_material(db, usuario, saco=saco, origen=origen, grado=grado, lineas=pesos,
-                                           beneficios=beneficios or [], foto_ruta=ruta)
+                                           beneficios=beneficios or [], foto_ruta=ruta, zona_id=zona_id)
 
 
 # ---- Lotes y pedidos --------------------------------------------------------------
 @router.post("/lotes", status_code=status.HTTP_201_CREATED)
 def crear_lote(datos: LoteCrear, db: DB, usuario: Acopio) -> dict:
     lote = lotes_service.crear_lote(db, usuario, material=datos.material, grado=datos.grado,
-                                    pedido_id=datos.pedido_id)
+                                    pedido_id=datos.pedido_id, kg=datos.kg, nombre=datos.nombre,
+                                    presentacion=datos.presentacion, descripcion=datos.descripcion,
+                                    precio_kg=datos.precio_kg)
     return {"id": lote.id, "codigo": lote.codigo, "kg": float(lote.kg), "estado": lote.estado.value}
 
 
@@ -122,3 +129,106 @@ def despachar_lote(lote_id: UUID, db: DB, usuario: Acopio) -> dict:
     """El lote reservado sale hacia la planta de la transformadora."""
     lote = lotes_service.despachar_lote(db, usuario, lote_id)
     return {"id": lote.id, "codigo": lote.codigo, "estado": lote.estado.value}
+
+
+@router.post("/lotes/{lote_id}/foto")
+async def foto_lote(lote_id: UUID, db: DB, usuario: Acopio, foto: Annotated[UploadFile, File()]) -> dict:
+    lote = lotes_service._lote_propio(db, usuario, lote_id)
+    lote.foto_ruta = await guardar_foto(foto, "productos")
+    return {"id": lote.id}
+
+
+@router.post("/lotes/{lote_id}/certificado", status_code=status.HTTP_201_CREATED)
+def subir_certificado(
+    lote_id: UUID,
+    db: DB,
+    usuario: Acopio,
+    numero: Annotated[str, Form(min_length=2, max_length=40)],
+    emisor: Annotated[str, Form(min_length=3, max_length=120, description="Quién firma el certificado")],
+    fecha: Annotated[date, Form()],
+    archivo: Annotated[UploadFile, File(description="PDF, JPG o PNG")],
+) -> dict:
+    """Certificado del lote. Al subirlo, el lote queda publicado para las empresas."""
+    lote = lotes_service.subir_certificado(db, usuario, lote_id, numero=numero.strip(), emisor=emisor.strip(),
+                                           fecha=fecha, archivo=documentos.leer(archivo))
+    return {"id": lote.id, "codigo": lote.codigo, "estado": lote.estado.value}
+
+
+@router.delete("/lotes/{lote_id}", status_code=status.HTTP_204_NO_CONTENT)
+def deshacer_lote(lote_id: UUID, db: DB, usuario: Acopio) -> None:
+    lotes_service.deshacer_lote(db, usuario, lote_id)
+
+
+# ---- Mi centro: validación y documentos ----------------------------------------------
+@router.get("/centro")
+def mi_centro(db: DB, usuario: CentroInscrito) -> dict:
+    """Datos, estado de la validación y documentos. Se puede ver aunque el centro no esté aprobado."""
+    return centros_service.ficha(db, usuario.organizacion)
+
+
+@router.post("/centro/documentos", status_code=status.HTTP_201_CREATED)
+def subir_documento(db: DB, usuario: CentroInscrito, tipo: Annotated[str, Form()],
+                    archivo: Annotated[UploadFile, File(description="PDF, JPG o PNG")]) -> dict:
+    return centros_service.subir_documento(db, usuario, tipo, documentos.leer(archivo))
+
+
+@router.post("/centro/revision")
+def pedir_revision(db: DB, usuario: CentroInscrito) -> dict:
+    """Después de corregir lo que pidió el administrador."""
+    return centros_service.pedir_revision(db, usuario)
+
+
+@router.get("/transparencia")
+def transparencia(db: DB, usuario: Acopio) -> dict:
+    """Cuánto se ha pagado, cuánto se ha reciclado y la huella de carbono evitada."""
+    return {**impacto_service.resumen(db, acopio_id=usuario.organizacion_id),
+            "personas": impacto_service.por_reciclador(db, usuario.organizacion_id)}
+
+
+# ---- Inventario de QR y rastro de sacos --------------------------------------------------
+@router.get("/codigos")
+def inventario_codigos(db: DB, usuario: Acopio) -> list[dict]:
+    return sacos_service.inventario(db, usuario)
+
+
+@router.post("/codigos", status_code=status.HTTP_201_CREATED)
+def generar_codigos(datos: CodigosDelCentro, db: DB, usuario: Acopio) -> list[str]:
+    return sacos_service.generar(db, usuario, datos.tipo, datos.cantidad)
+
+
+@router.patch("/codigos/{codigo}")
+def estado_codigo(codigo: str, datos: EstadoCodigoCentro, db: DB, usuario: Acopio) -> dict:
+    return sacos_service.cambiar_estado(db, usuario, codigo, datos.estado)
+
+
+@router.get("/sacos/{codigo}")
+def ficha_saco(codigo: str, db: DB, usuario: Acopio) -> dict:
+    """De quién es el saco, a dónde va, por dónde ha pasado y qué trajo en cada viaje."""
+    return sacos_service.ficha(db, usuario, codigo)
+
+
+@router.post("/sacos/{codigo}/rastreo", status_code=status.HTTP_201_CREATED)
+def rastrear_saco(codigo: str, datos: RastreoCrear, db: DB, usuario: Acopio) -> dict:
+    return sacos_service.rastrear_por_codigo(db, usuario, codigo, datos)
+
+
+# ---- Solicitudes de recicladores -----------------------------------------------------------
+@router.get("/solicitudes")
+def solicitudes(db: DB, usuario: Acopio) -> list[dict]:
+    return recicladores_service.solicitudes(db, usuario.organizacion_id)
+
+
+@router.post("/solicitudes/{reciclador_id}/aceptar")
+def aceptar_solicitud(reciclador_id: UUID, datos: AceptarReciclador, db: DB, usuario: Acopio) -> dict:
+    return recicladores_service.aceptar(db, usuario, reciclador_id, datos.carnet)
+
+
+@router.post("/solicitudes/{reciclador_id}/rechazar", status_code=status.HTTP_204_NO_CONTENT)
+def rechazar_solicitud(reciclador_id: UUID, db: DB, usuario: Acopio) -> None:
+    recicladores_service.rechazar(db, usuario, reciclador_id)
+
+
+@router.patch("/recicladores/{carnet}")
+def completar_reciclador(carnet: str, datos: DatosReciclador, db: DB, usuario: Acopio) -> dict:
+    """Agrega la cédula que faltaba. Con ella la persona puede crear su cuenta."""
+    return recicladores_service.agregar_documento(db, usuario, carnet, datos.documento)

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { initialData } from '../../data/admin'
 import { loadSupplies, loadTerritory } from '../../data/territorioApi'
 import Gestion from '../panel/Gestion'
+import { loadCenters } from '../../data/centrosApi'
+import Centros from './Centros'
 import Codigos from './Codigos'
 import Dron from './Dron'
 import Pendientes from './Pendientes'
@@ -23,6 +25,14 @@ const screens = {
     text: 'Revisa cada reporte y decide si es real.',
     Screen: Pendientes,
     count: (data) => data.pending.length,
+  },
+  centros: {
+    title: 'Centros de aprovechamiento',
+    label: 'Centros',
+    icon: 'shield',
+    text: 'Revisa los documentos y decide quién puede operar.',
+    Screen: Centros,
+    count: (data) => data.centers.filter((c) => c.estado === 'pendiente').length,
   },
   dron: {
     label: 'Imágenes de dron',
@@ -59,8 +69,8 @@ export default function Admin({ view }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([loadTerritory(), loadSupplies()])
-      .then(([territory, supplies]) => setData({ ...initialData, ...territory, ...supplies }))
+    Promise.all([loadTerritory(), loadSupplies(), loadCenters()])
+      .then(([territory, supplies, centers]) => setData({ ...initialData, ...territory, ...supplies, centers }))
       .catch((e) => setError(e.message))
   }, [])
 

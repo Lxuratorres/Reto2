@@ -1147,11 +1147,35 @@
   }
 }
 
+/* ---------- Contenedor de cada pantalla ---------- */
+
+.com--gestion .com-main > [aria-busy] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+}
+
+/* La página crece con el contenido; solo las tablas largas bajan por dentro */
+@media (min-width: 1200px) {
+  .com--gestion .com-main {
+    height: auto;
+    min-height: 100vh;
+    max-height: none;
+  }
+
+  .ges-scroll {
+    max-height: 60vh;
+  }
+}
+
 /* ---------- Hoja de códigos al imprimir ---------- */
 
 @media print {
+  /* La hoja va dentro del contenedor de la pantalla: se esconde todo lo demás */
   .com--gestion .com-side,
-  .com--gestion .com-main > :not(.ges-sheet) {
+  .com--gestion .com-main > :not(:has(.ges-sheet)),
+  .com--gestion .com-main > * > :not(.ges-sheet) {
     display: none;
   }
 
