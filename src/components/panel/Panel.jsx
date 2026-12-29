@@ -11,6 +11,7 @@ const roleLabels = {
   transformadora: 'Empresa transformadora',
   alcaldia: 'Alcaldía',
   comunidad: 'Comunidad',
+  reciclador: 'Reciclador',
 }
 
 // Marco de las vistas que van después del login: menú, usuario y contenido.

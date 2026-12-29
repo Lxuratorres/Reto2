@@ -51,6 +51,12 @@ class LoteCrear(BaseModel):
     material: Material | None = None
     grado: Grado | None = None
     pedido_id: UUID | None = None
+    # Producto que se va a vender
+    kg: Kilos | None = Field(default=None, description="Vacío = todo lo disponible")
+    nombre: _nombre(3, 80) | None = None
+    presentacion: Literal["clasificado", "compactado", "molido", "pellet", "reutilizable"] = "clasificado"
+    descripcion: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] | None = None
+    precio_kg: int | None = Field(default=None, ge=0, le=1_000_000, description="Venta a empresas; vacío = a convenir")
 
     @model_validator(mode="after")
     def validar(self):

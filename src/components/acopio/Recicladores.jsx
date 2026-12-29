@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { benefitGoals, benefitIds, readyBenefits } from '../../data/acopio'
-import { giveBenefit, registerPerson } from '../../data/acopioApi'
+import { acceptRequest, addDocument, giveBenefit, registerPerson, rejectRequest } from '../../data/acopioApi'
 import { kilos } from '../../data/formato'
 import Icon from '../panel/Icon'
 import { Facts, Field, PhotoField, Progress } from '../panel/Piezas'
+import { Etiqueta } from '../panel/Qr'
 import { Person, Scanner } from './Piezas'
 
 const empty = { name: '', photo: '', doc: '', phone: '', code: '' }
@@ -69,13 +70,72 @@ function Register({ data, form, setForm, onCancel, onSave }) {
   )
 }
 
-function Profile({ person, openScreen, onGive }) {
+// Personas que se registraron solas y pidieron entrar a este centro
+function Requests({ data, run }) {
+  const [cards, setCards] = useState({})
+  return (
+    <section className="com-card">
+      <h2>Quieren entrar a tu centro</h2>
+      <ul className="cen-list">
+        {data.requests.map((r) => {
+          const card = cards[r.id] ?? data.freeCards[0] ?? ''
+          return (
+            <li key={r.id}>
+              <span>
+                <b>{r.nombre}</b>
+                <small>Cédula {r.documento}. Compárala antes de aceptar.</small>
+              </span>
+              <span className="cen-row">
+                {r.carnet ? (
+                  <span>{r.carnet}</span>
+                ) : (
+                  <select
+                    className="ges-select"
+                    aria-label={`Carnet para ${r.nombre}`}
+                    value={card}
+                    onChange={(e) => setCards({ ...cards, [r.id]: e.target.value })}
+                  >
+                    {!data.freeCards.length && <option value="">Sin carnets: créalos en Sacos y QR</option>}
+                    {data.freeCards.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  className="ges-btn"
+                  aria-label={`Aceptar a ${r.nombre}`}
+                  disabled={!r.carnet && !card}
+                  onClick={() => run(() => acceptRequest(r, r.carnet ? '' : card), (p) => `${p.nombre} entró con el carnet ${p.carnet}.`)}
+                >
+                  Aceptar
+                </button>
+                <button
+                  type="button"
+                  className="ges-btn ges-btn--line"
+                  aria-label={`Rechazar a ${r.nombre}`}
+                  onClick={() => run(() => rejectRequest(r), `Rechazaste la solicitud de ${r.nombre}.`)}
+                >
+                  Rechazar
+                </button>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+function Profile({ person, openScreen, onGive, onDocument, onPrint }) {
+  const [doc, setDoc] = useState('')
   return (
     <section className="com-card aco-profile">
       <Person person={person} detail={[person.nick, person.code].filter(Boolean).join(' · ')} />
       <Facts
         items={[
           ['Grupo', person.group || 'Sin grupo'],
+          ['Cuenta propia', person.hasAccount ? 'Sí, ve sus pagos' : 'No tiene'],
           ['Saco', person.bag ? `${person.bag.code}, desde las ${person.bag.since}` : 'No tiene'],
         ]}
       />
@@ -90,6 +150,25 @@ function Profile({ person, openScreen, onGive }) {
       >
         {person.bag ? 'Recibir su saco' : 'Entregarle un saco'}
       </button>
+      <h3>Su carnet</h3>
+      <Etiqueta code={person.code} lines={[['Reciclador', person.name]]} />
+      <button type="button" className="ges-btn ges-btn--line" onClick={onPrint}>
+        <Icon name="print" size={18} /> Imprimir carnet
+      </button>
+      {!person.hasDoc && (
+        <form
+          className="cen-stack"
+          onSubmit={(e) => {
+            e.preventDefault()
+            onDocument(doc)
+          }}
+        >
+          <Field label="Agregar cédula" note="Para que pueda crear su cuenta" digits value={doc} onValue={setDoc} maxLength={10} />
+          <button type="submit" className="ges-btn ges-btn--line" disabled={doc.length < 6}>
+            Guardar cédula
+          </button>
+        </form>
+      )}
       <h3>Beneficios</h3>
       {!Object.keys(benefitGoals).length && <p className="com-help">No hay beneficios activos por ahora.</p>}
       <ul className="ges-progress">
@@ -124,6 +203,12 @@ export default function Recicladores({ data, run, draft, setDraft, openScreen })
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(data.people[0]?.code)
   const person = data.people.find((p) => p.code === selected) ?? data.people[0]
+  const [sheet, setSheet] = useState([])
+
+  useEffect(() => {
+    if (sheet.length) window.print()
+  }, [sheet])
+
   const found = data.people.filter((p) => plain(`${p.name} ${p.nick} ${p.code}`).includes(plain(search.trim())))
 
   const register = async () => {
@@ -135,6 +220,8 @@ export default function Recicladores({ data, run, draft, setDraft, openScreen })
   }
 
   return (
+    <>
+    {data.requests.length > 0 && <Requests data={data} run={run} />}
     <div className="ges-columns">
       <section className="com-card aco-people">
         <div className="aco-bar">
@@ -176,7 +263,10 @@ export default function Recicladores({ data, run, draft, setDraft, openScreen })
         <Register data={data} form={draft} setForm={setDraft} onCancel={() => setDraft(undefined)} onSave={register} />
       ) : person ? (
         <Profile
+          key={person.code}
           person={person}
+          onPrint={() => setSheet([person])}
+          onDocument={(doc) => run(() => addDocument(person, doc), `Cédula de ${person.name} guardada.`)}
           openScreen={openScreen}
           onGive={(name) => run(() => giveBenefit(person, benefitIds[name]), `${name} entregado a ${person.name}.`)}
         />
@@ -186,5 +276,11 @@ export default function Recicladores({ data, run, draft, setDraft, openScreen })
         </section>
       )}
     </div>
+    <div className="ges-sheet ges-sheet--tags" aria-hidden="true">
+      {sheet.map((p) => (
+        <Etiqueta key={p.code} code={p.code} lines={[['Reciclador', p.name], ['Centro', data.center.nombre]]} />
+      ))}
+    </div>
+    </>
   )
 }

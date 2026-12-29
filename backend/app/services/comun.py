@@ -60,3 +60,10 @@ def no_existe(mensaje: str) -> HTTPException:
 
 def invalido(mensaje: str) -> HTTPException:
     return HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, mensaje)
+
+
+def digito_nit(nit: str) -> int:
+    """Dígito de verificación de un NIT de 9 dígitos (algoritmo de la DIAN)."""
+    pesos = (41, 37, 29, 23, 19, 17, 13, 7, 3)
+    resto = sum(int(d) * p for d, p in zip(nit, pesos, strict=True)) % 11
+    return resto if resto < 2 else 11 - resto

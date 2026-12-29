@@ -4,6 +4,7 @@ import io
 import json
 from datetime import date, timedelta
 
+from app.services.comun import hoy
 from tests.conftest import _crear_usuario, _token
 
 API = "/api/v1"
@@ -108,6 +109,10 @@ def test_recorrido_completo(cliente, admin_headers, comunidad_headers):
     assert r.status_code == 201 and r.json()["kg"] == 38, r.text
     lote_id, codigo = r.json()["id"], r.json()["codigo"]
     assert cliente.post(f"{API}/acopio/lotes", headers=aco, json={"material": "PET", "grado": "A"}).status_code == 409
+    r = cliente.post(f"{API}/acopio/lotes/{lote_id}/certificado", headers=aco,
+                     data={"numero": "C-1", "emisor": "Acopio", "fecha": str(hoy())},
+                     files={"archivo": ("c.pdf", b"%PDF-1.4", "application/pdf")})
+    assert r.status_code == 201, r.text
     planta = cliente.get(f"{API}/transformadora/panel", headers=pla).json()
     assert [l["codigo"] for l in planta["lotes"]] == [codigo] and planta["lotes"][0]["origen"]
     r = cliente.post(f"{API}/transformadora/lotes/{lote_id}/reservar", headers=pla)

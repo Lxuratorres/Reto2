@@ -66,7 +66,23 @@ def requiere_rol(*roles: RolUsuario) -> Callable[[Usuario], Usuario]:
 
 Admin = Annotated[Usuario, Depends(requiere_rol(RolUsuario.admin))]
 Comunidad = Annotated[Usuario, Depends(requiere_rol(RolUsuario.comunidad))]
-Acopio = Annotated[Usuario, Depends(requiere_rol(RolUsuario.acopio))]
+# Centro de acopio en cualquier estado: puede ver su validación y subir documentos
+CentroInscrito = Annotated[Usuario, Depends(requiere_rol(RolUsuario.acopio))]
+
+
+def centro_aprobado(usuario: CentroInscrito) -> Usuario:
+    """La operación (recicladores, sacos, pagos, lotes) solo se abre cuando el admin aprueba el centro."""
+    if usuario.organizacion is None or usuario.organizacion.estado_validacion != "aprobado":
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Tu centro todavía no está aprobado. Revisa el estado en Mi centro.",
+            headers={"X-Accion-Requerida": "validacion-centro"},
+        )
+    return usuario
+
+
+Acopio = Annotated[Usuario, Depends(centro_aprobado)]
+RecicladorCuenta = Annotated[Usuario, Depends(requiere_rol(RolUsuario.reciclador))]
 Empresa = Annotated[Usuario, Depends(requiere_rol(RolUsuario.empresa))]
 Transformadora = Annotated[Usuario, Depends(requiere_rol(RolUsuario.transformadora))]
 Alcaldia = Annotated[Usuario, Depends(requiere_rol(RolUsuario.alcaldia))]

@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { materials } from '../../data/admin'
-import { benefitGoals, benefitIds, challengeGoals, findDestination, origins, settle } from '../../data/acopio'
+import { benefitGoals, benefitIds, challengeGoals, findDestination, origins, settle, zones } from '../../data/acopio'
 import { receiveBag } from '../../data/acopioApi'
-import { kilos, pesos } from '../../data/formato'
+import { dateTime, kilos, pesos } from '../../data/formato'
 import Icon from '../panel/Icon'
-import { Choice, Facts, Options, PhotoField, Progress } from '../panel/Piezas'
+import { trackNames } from '../panel/Rastro'
+import { Choice, Facts, Field, Options, PhotoField, Progress } from '../panel/Piezas'
 import { Person, Scanner, Steps } from './Piezas'
 
 const newLine = (type) => ({ id: crypto.randomUUID(), type, kg: '', ok: true })
 
-const empty = { step: 0, bag: '', origin: '', grade: '', lines: [], photo: '', benefits: [] }
+const empty = { step: 0, bag: '', origin: '', grade: '', lines: [], photo: '', benefits: [], place: '' }
 const toNumber = (kg) => Number(String(kg).replace(',', '.')) || 0
 
 function Line({ line, number, onChange, onRemove }) {
@@ -67,7 +68,11 @@ export default function Recibir({ data, run, draft, setDraft }) {
   const set = (change) => setDraft({ ...form, ...change })
 
   const person = data.people.find((p) => p.bag && p.bag.code === form.bag)
-  const zone = person?.bag.zone
+  const going = person?.bag.zone
+  // Dónde se recolectó de verdad: por defecto, el destino con el que salió
+  const zone = form.place || going
+  const isZone = zones.some((z) => z.name === going)
+  const code = data.codes.find((c) => c.codigo === form.bag)
   const weighed = lines.map((l) => ({ ...l, kg: toNumber(l.kg) }))
   const bill = settle({ lines: weighed, grade: grade || 'B' }, zone)
   const group = data.groups.find((g) => g.name === person?.group)
@@ -93,7 +98,11 @@ export default function Recibir({ data, run, draft, setDraft }) {
   const finish = async () => {
     const name = person.name
     const ok = await run(
-      () => receiveBag({ ...form, grade: grade || 'B', lines: weighed }, benefits.map((b) => benefitIds[b])),
+      () =>
+        receiveBag(
+          { ...form, grade: grade || 'B', lines: weighed, zoneId: zone !== going && zones.find((z) => z.name === zone)?.id },
+          benefits.map((b) => benefitIds[b]),
+        ),
       (receipt) =>
         receipt.total_pagado
           ? `Pagaste ${pesos(receipt.total_pagado)} a ${name}.${receipt.retos_cumplidos.length ? ` ¡Su grupo cumplió el reto ${receipt.retos_cumplidos.join(', ')}!` : ''}`
@@ -126,11 +135,42 @@ export default function Recibir({ data, run, draft, setDraft }) {
                 options={data.people.filter((p) => p.bag).map((p) => ({ code: p.bag.code, text: p.name }))}
                 onCode={readBag}
               />
+              {person && (
+                <div className="cen-state">
+                  <b>Comprueba que coincida con la etiqueta</b>
+                  <Facts
+                    items={[
+                      ['Reciclador', `${person.name} (${person.code})`],
+                      ['Iba hacia', going],
+                      code?.desde && ['Salió', dateTime(code.desde)],
+                      code?.ultimo_punto && [
+                        'Último punto',
+                        `${trackNames[code.ultimo_punto.estado]}${code.ultimo_punto.zona ? ` en ${code.ultimo_punto.zona}` : ''}`,
+                      ],
+                    ].filter(Boolean)}
+                  />
+                </div>
+              )}
             </>
           )}
           {step === 1 && (
             <>
               <h2>¿De dónde viene el material?</h2>
+              {isZone && (
+                <Field label="Lugar donde lo recolectó">
+                  <select
+                    value={zone}
+                    onChange={(e) => {
+                      const name = findDestination(e.target.value).origin
+                      set({ place: e.target.value, origin: name, grade: origins.find((o) => o.name === name).grade })
+                    }}
+                  >
+                    {zones.map((z) => (
+                      <option key={z.id}>{z.name}</option>
+                    ))}
+                  </select>
+                </Field>
+              )}
               <div className="aco-two">
                 <Choice
                   legend="Origen del material"
@@ -258,7 +298,7 @@ export default function Recibir({ data, run, draft, setDraft }) {
               </button>
             )}
             <button type="button" className="ges-btn" disabled={!ready} onClick={step === 3 ? finish : next}>
-              {step < 3 ? 'Continuar' : bill.total ? 'Ya pagué' : 'Registrar devolución'}
+              {step === 0 ? 'Coincide, continuar' : step < 3 ? 'Continuar' : bill.total ? 'Ya pagué' : 'Registrar devolución'}
             </button>
           </div>
         </section>
@@ -271,7 +311,8 @@ export default function Recibir({ data, run, draft, setDraft }) {
               <Facts
                 items={[
                   ['Saco', person.bag.code],
-                  ['Salió hacia', zone],
+                  ['Salió hacia', going],
+                  step > 0 && isZone && ['Recolectado en', zone],
                   step > 0 && ['Origen', `${origin}, Grado ${grade}`],
                   step > 1 && ['Aceptado', kilos(bill.kg)],
                 ].filter(Boolean)}

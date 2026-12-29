@@ -6,6 +6,8 @@ import MamonalSection from './components/MamonalSection'
 import RewardsSection from './components/RewardsSection'
 import FooterNote from './components/FooterNote'
 import FullPage from './components/FullPage'
+import Centro from './components/Centro'
+import CentroRegistro from './components/CentroRegistro'
 import Lote from './components/Lote'
 import Acopio from './components/acopio/Acopio'
 import Admin from './components/admin/Admin'
@@ -13,6 +15,7 @@ import Alcaldia from './components/alcaldia/Alcaldia'
 import AuthPage from './components/AuthPage'
 import Comunidad from './components/comunidad/Comunidad'
 import Empresa from './components/empresa/Empresa'
+import Reciclador from './components/reciclador/Reciclador'
 import Transformadora from './components/transformadora/Transformadora'
 import { getSession } from './components/panel/session'
 import { useEffect, useState } from 'react'
@@ -39,7 +42,7 @@ const screens = [
 const authModes = ['login', 'registro']
 
 // Vistas que piden haber pasado por el login. Ejemplos: #comunidad/reportar, #admin/pendientes
-const privatePages = ['comunidad', 'empresa', 'transformadora', 'alcaldia', 'acopio', 'admin']
+const privatePages = ['comunidad', 'empresa', 'transformadora', 'alcaldia', 'acopio', 'admin', 'reciclador']
 
 function readHash() {
   const [page, view] = window.location.hash.slice(1).split('/')
@@ -48,8 +51,9 @@ function readHash() {
     window.history.replaceState(null, '', '#login')
     return { page: 'login' }
   }
-  if (page === 'lote') return { page, view } // historial público del QR de un lote
-  return { page: authModes.includes(page) ? page : 'inicio' }
+  // Sin sesión: historial del QR de un lote, ficha verificable de un centro e inscripción de centros
+  if (['lote', 'centro', 'registro-centro'].includes(page)) return { page, view }
+  return authModes.includes(page) ? { page, view } : { page: 'inicio' }
 }
 
 export default function App() {
@@ -69,7 +73,10 @@ export default function App() {
   if (page === 'acopio') return <Acopio view={view} />
   if (page === 'admin') return <Admin view={view} />
   if (page === 'lote') return <Lote code={view} />
-  if (page !== 'inicio') return <AuthPage key={page} mode={page} />
+  if (page === 'reciclador') return <Reciclador view={view} />
+  if (page === 'centro') return <Centro key={view} code={view} />
+  if (page === 'registro-centro') return <CentroRegistro />
+  if (page !== 'inicio') return <AuthPage key={page} mode={page} view={view} />
 
   return (
     <div className="app">

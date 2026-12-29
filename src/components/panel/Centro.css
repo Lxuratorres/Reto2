@@ -1,0 +1,206 @@
+/* Centros de aprovechamiento, recicladores con cuenta y fichas públicas */
+.cen-tag {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 12px;
+  border: 2px dashed var(--soft);
+  border-radius: 14px;
+  background: var(--white);
+  break-inside: avoid;
+}
+
+.cen-tag svg {
+  flex: none;
+  width: 128px;
+  height: 128px;
+}
+
+.cen-tag figcaption {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.86rem;
+}
+
+.cen-tag b {
+  font-size: 1.05rem;
+}
+
+.cen-tag small,
+.cen-muted {
+  color: #5c6659;
+}
+
+.cen-stack {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cen-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cen-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cen-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5eee0;
+}
+
+.cen-list > li > span:first-child {
+  display: grid;
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cen-list small {
+  color: #5c6659;
+}
+
+.cen-track {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cen-track li {
+  display: grid;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 4px solid var(--green);
+}
+
+.cen-state {
+  padding: 14px 16px;
+  border-left: 5px solid var(--green);
+  border-radius: 12px;
+  background: #eef5eb;
+}
+
+.cen-state--pendiente {
+  border-color: var(--yellow);
+  background: #fdf6dd;
+}
+
+.cen-state--rechazado,
+.cen-state--no {
+  border-color: #b3372b;
+  background: #fbeae8;
+}
+
+.cen-state p {
+  margin: 4px 0 0;
+}
+
+.cen-file {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cen-file input {
+  width: 100%;
+  padding: 9px;
+  border: 1px dashed #9db795;
+  border-radius: 10px;
+  background: var(--white);
+  font: inherit;
+  font-weight: 400;
+}
+
+.cen-file small {
+  color: #5c6659;
+  font-weight: 400;
+}
+
+.cen-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.com.cen-page {
+  display: block;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.cen-page > main {
+  display: grid;
+  gap: 14px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.cen-page .logo img {
+  width: auto;
+  height: 44px;
+}
+
+.cen-page h1 {
+  margin: 4px 0;
+  font-size: 1.6rem;
+}
+
+.cen-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+
+.cen-form > .wide {
+  grid-column: 1 / -1;
+}
+
+.cen-qr svg {
+  display: block;
+  width: 150px;
+}
+
+.cen-hash {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+@media print {
+  .cen-no-print {
+    display: none !important;
+  }
+
+  .cen-page {
+    padding: 0;
+    background: none;
+  }
+
+  .ges-sheet--tags {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .ges-sheet .cen-tag svg {
+    width: 34mm;
+    height: 34mm;
+  }
+}

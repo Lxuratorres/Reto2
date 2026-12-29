@@ -39,12 +39,19 @@ src/
       Beneficios.jsx    # Aporte y premios (#comunidad/beneficios)
     admin/              # Panel del equipo (#admin/resumen), se entra con admin@heroicaverde.com
       Admin.jsx         # Lista de pantallas
-      Resumen.jsx, Pendientes.jsx, Dron.jsx, Zonas.jsx, Codigos.jsx, Precios.jsx
+      Resumen.jsx, Pendientes.jsx, Centros.jsx, Dron.jsx, Zonas.jsx, Codigos.jsx, Precios.jsx
       qr.js             # Generador de códigos QR
+    CentroRegistro.jsx  # Inscripción de un centro con sus documentos (#registro-centro)
+    Centro.jsx          # Ficha pública verificable de un centro (#centro/CAP-0001)
+    Lote.jsx            # Ficha pública verificable de un lote (#lote/HV-24001)
+    reciclador/         # Cuenta propia del reciclador (#reciclador/resumen)
     acopio/             # Panel del centro de acopio (#acopio/inicio)
       Acopio.jsx        # Lista de pantallas
       Entregar.jsx, Recibir.jsx          # Recorridos por pasos
       Inicio.jsx, Recicladores.jsx, Grupos.jsx, Lotes.jsx, Cartelera.jsx
+      Sacos.jsx         # Inventario de QR y recorrido de cada saco
+      Transparencia.jsx # Pagos, kilos y huella de carbono
+      MiCentro.jsx      # Validación y documentos
     empresa/            # Panel de empresa aliada (#empresa/resumen)
       Empresa.jsx       # Lista de pantallas
       Resumen.jsx, Beneficios.jsx, Material.jsx, Retos.jsx

@@ -4,7 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, SmallInteger, func, text
+from sqlalchemy import FetchedValue, ForeignKey, SmallInteger, func, text
 from sqlalchemy.dialects.postgresql import CITEXT
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -61,8 +61,32 @@ class Organizacion(Base):
     direccion: Mapped[str | None]
     zona_id: Mapped[UUID | None] = mapped_column(ForeignKey("zonas.id"))
     activa: Mapped[bool] = mapped_column(server_default="true")
+    codigo: Mapped[str | None] = mapped_column(server_default=FetchedValue())   # CAP-0001, solo centros de acopio
+    estado_validacion: Mapped[str] = mapped_column(server_default="aprobado")
+    motivo_validacion: Mapped[str | None]
+    validado_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id", use_alter=True))
+    validado_en: Mapped[datetime | None]
+    representante: Mapped[str | None]
+    telefono: Mapped[str | None]
+    correo: Mapped[str | None]
+    horario: Mapped[str | None]
+    latitud: Mapped[Decimal | None]
+    longitud: Mapped[Decimal | None]
+    materiales_recibidos: Mapped[str | None]
     creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
     actualizado_en: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class OrganizacionDocumento(Base):
+    __tablename__ = "organizacion_documentos"
+
+    id: Mapped[UUID] = mapped_column(**UUID_PK)
+    organizacion_id: Mapped[UUID] = mapped_column(ForeignKey("organizaciones.id"))
+    tipo: Mapped[str]
+    nombre_archivo: Mapped[str]
+    ruta: Mapped[str]
+    subido_por: Mapped[UUID | None] = mapped_column(ForeignKey("usuarios.id"))
+    creado_en: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Usuario(Base):
@@ -89,4 +113,4 @@ class Usuario(Base):
     actualizado_en: Mapped[datetime] = mapped_column(server_default=func.now())
 
     barrio: Mapped[Barrio | None] = relationship(lazy="joined")
-    organizacion: Mapped[Organizacion | None] = relationship(lazy="joined")
+    organizacion: Mapped[Organizacion | None] = relationship(lazy="joined", foreign_keys=[organizacion_id])

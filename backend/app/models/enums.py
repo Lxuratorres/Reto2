@@ -12,6 +12,7 @@ class RolUsuario(StrEnum):
     empresa = "empresa"
     transformadora = "transformadora"
     alcaldia = "alcaldia"
+    reciclador = "reciclador"
 
 
 class TipoOrganizacion(StrEnum):

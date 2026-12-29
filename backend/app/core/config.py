@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     supabase_url: str | None = None
     supabase_service_key: str | None = None
     supabase_bucket: str = "heroica-verde"
+    # Documentos de los centros y certificados: nunca son públicos, solo salen por la API con permiso
+    supabase_bucket_privado: str = "heroica-verde-privado"
+    storage_dir_privado: str = "uploads_privados"
+    documento_max_mb: int = 10
     foto_max_mb: int = 10
 
     # Carey, la asistente (Gemini). Sin llave responde con un resumen armado con los datos reales.
