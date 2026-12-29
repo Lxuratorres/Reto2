@@ -188,9 +188,10 @@ export default function Hero() {
 
       <div className="hero-texto">
         <h1 id="hero-title">
-          <span className="hero-ciudad">Cartagena</span> <span>transforma.</span> <span>Todos hacemos</span> <span>parte.</span>
+          <span className="hero-ciudad">Cartagena circular:</span>{' '}
+          <span className="hero-promesa">cumplimiento ambiental para hoteles y plástico verificado para la industria.</span>
         </h1>
-        <p>Conectamos personas, recicladores y empresas para convertir residuos en nuevas oportunidades.</p>
+        <p>Conectamos recicladores y centros de aprovechamiento con hoteles, industria y entidades públicas.</p>
         <div className="hero-buttons">
           <a className="hero-button hero-button--start" href="#registro">
             Quiero reciclar

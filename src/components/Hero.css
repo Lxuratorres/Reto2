@@ -106,15 +106,24 @@
 
 .hero h1 span {
   display: block;
-  width: max-content;
 }
 
-/* La ciudad abre el titular y manda sobre lo demás */
+/* «Cartagena circular» abre el titular; la promesa la acompaña más pequeña */
 .hero h1 .hero-ciudad {
+  width: min-content;
   margin-left: -0.04em;
-  font-size: 1.36em;
+  font-size: 1.3em;
   line-height: 0.94;
   letter-spacing: -0.045em;
+}
+
+.hero h1 .hero-promesa {
+  max-width: 17.5em;
+  margin-top: 0.55em;
+  font-size: 0.46em;
+  line-height: 1.16;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
 }
 
 .hero-texto p {
