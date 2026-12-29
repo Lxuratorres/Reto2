@@ -3,6 +3,7 @@ import { startPages } from '../data/cuentas'
 import './Navbar.css'
 
 const links = [
+  { href: '#plasticos', label: 'Plásticos' },
   { href: '#mapa', label: 'Mapa mundial' },
   { href: '#premios', label: 'Beneficios' },
   { href: '#mamonal', label: 'Empresas' },
@@ -11,7 +12,7 @@ const links = [
 ]
 
 // Apartados de fondo claro: ahí la barra usa letras oscuras
-const lightScreens = ['mapa', 'premios']
+const lightScreens = ['inicio', 'actores', 'mapa', 'premios']
 
 export default function Navbar({ current = 'inicio', user = null }) {
   const [open, setOpen] = useState(false)
@@ -39,7 +40,7 @@ export default function Navbar({ current = 'inicio', user = null }) {
         .join(' ')}
     >
       <a className="brand" href="#inicio" onClick={closeMenu}>
-        <img src="/logo-heroica-verde.webp" alt="" width="40" height="40" />
+        <img src="/logo-heroica-verde-120.webp" alt="" width="40" height="40" />
         <span>Heroica Verde</span>
       </a>
 

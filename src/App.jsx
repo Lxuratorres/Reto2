@@ -1,30 +1,38 @@
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import VideoSection from './components/VideoSection'
+import PlasticsSection from './components/PlasticsSection'
+import ActorsSection from './components/ActorsSection'
 import MapSection from './components/MapSection'
 import MamonalSection from './components/MamonalSection'
 import RewardsSection from './components/RewardsSection'
 import FooterNote from './components/FooterNote'
 import FullPage from './components/FullPage'
-import Centro from './components/Centro'
-import CentroRegistro from './components/CentroRegistro'
-import Lote from './components/Lote'
-import Acopio from './components/acopio/Acopio'
-import Admin from './components/admin/Admin'
-import Alcaldia from './components/alcaldia/Alcaldia'
-import AuthPage from './components/AuthPage'
-import Comunidad from './components/comunidad/Comunidad'
-import Empresa from './components/empresa/Empresa'
-import Reciclador from './components/reciclador/Reciclador'
-import Transformadora from './components/transformadora/Transformadora'
 import { getSession } from './components/panel/session'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import AvisoMedicion from './components/AvisoMedicion'
+import { contarVista } from './utils/medicion'
 import './App.css'
+
+// Los paneles se descargan solo cuando alguien entra a ellos
+const Centro = lazy(() => import('./components/Centro'))
+const CentroRegistro = lazy(() => import('./components/CentroRegistro'))
+const Lote = lazy(() => import('./components/Lote'))
+const Acopio = lazy(() => import('./components/acopio/Acopio'))
+const Admin = lazy(() => import('./components/admin/Admin'))
+const Alcaldia = lazy(() => import('./components/alcaldia/Alcaldia'))
+const AuthPage = lazy(() => import('./components/AuthPage'))
+const Comunidad = lazy(() => import('./components/comunidad/Comunidad'))
+const Empresa = lazy(() => import('./components/empresa/Empresa'))
+const Reciclador = lazy(() => import('./components/reciclador/Reciclador'))
+const Transformadora = lazy(() => import('./components/transformadora/Transformadora'))
 
 // Recorrido principal: una pantalla por sección
 const screens = [
   { ids: ['inicio'], content: <Hero /> },
   { ids: ['como-funciona'], content: <VideoSection /> },
+  { ids: ['plasticos'], content: <PlasticsSection /> },
+  { ids: ['actores'], content: <ActorsSection /> },
   { ids: ['mapa'], content: <MapSection /> },
   { ids: ['mamonal'], content: <MamonalSection /> },
   {
@@ -56,16 +64,7 @@ function readHash() {
   return authModes.includes(page) ? { page, view } : { page: 'inicio' }
 }
 
-export default function App() {
-  const [{ page, view }, setRoute] = useState(readHash)
-  const [active, setActive] = useState(0)
-
-  useEffect(() => {
-    const onHash = () => setRoute(readHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
-
+function Pantalla({ page, view }) {
   if (page === 'comunidad') return <Comunidad view={view} />
   if (page === 'empresa') return <Empresa view={view} />
   if (page === 'transformadora') return <Transformadora view={view} />
@@ -76,7 +75,35 @@ export default function App() {
   if (page === 'reciclador') return <Reciclador view={view} />
   if (page === 'centro') return <Centro key={view} code={view} />
   if (page === 'registro-centro') return <CentroRegistro />
-  if (page !== 'inicio') return <AuthPage key={page} mode={page} view={view} />
+  return <AuthPage key={page} mode={page} view={view} />
+}
+
+export default function App() {
+  const [{ page, view }, setRoute] = useState(readHash)
+  const [active, setActive] = useState(0)
+  const seccion = page === 'inicio' ? screens[active].ids[0] : page
+
+  // Solo se cuenta el nombre de la pantalla, nunca códigos ni datos de la persona
+  useEffect(() => {
+    const espera = setTimeout(() => contarVista(seccion), 900)
+    return () => clearTimeout(espera)
+  }, [seccion])
+
+  useEffect(() => {
+    const onHash = () => setRoute(readHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  if (page !== 'inicio')
+    return (
+      <>
+        <Suspense fallback={null}>
+          <Pantalla page={page} view={view} />
+        </Suspense>
+        <AvisoMedicion />
+      </>
+    )
 
   return (
     <div className="app">
@@ -84,6 +111,7 @@ export default function App() {
       <main>
         <FullPage screens={screens} onChange={setActive} />
       </main>
+      <AvisoMedicion />
     </div>
   )
 }

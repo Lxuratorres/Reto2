@@ -1,0 +1,5 @@
+luz.hdr: «Venice Sunset», de Greg Zaal, Poly Haven. Licencia CC0 (dominio público).
+https://polyhaven.com/a/venice_sunset
+
+1.webp a 7.webp: miniaturas propias, hechas con scripts/miniaturas.mjs.
+Los envases, el mar, las murallas y el manglar están modelados por código en este proyecto.

@@ -50,7 +50,14 @@ services:
       # que el navegador no puede abrir.) Si el backend cambia de nombre, se cambia aquí.
       - key: VITE_API_URL
         value: https://heroica-verde-api-grlt.onrender.com
+      # Código de Google Analytics (G-XXXXXXX). Sin él no se mide nada ni sale el aviso.
+      - key: VITE_GA_ID
+        sync: false
     headers:
+      # Estos archivos cambian de nombre en cada versión: el navegador puede guardarlos
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
       - path: /*
         name: X-Frame-Options
         value: DENY

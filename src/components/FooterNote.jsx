@@ -8,7 +8,7 @@ export default function FooterNote() {
         premios: Unsplash. Las demás imágenes son ilustrativas.
       </p>
       <p className="footer-brand">
-        <img src="/logo-heroica-verde.webp" alt="" width="28" height="28" />
+        <img src="/logo-heroica-verde-120.webp" alt="" width="28" height="28" />
         Heroica Verde · Cartagena
       </p>
       <p className="footer-rights">
