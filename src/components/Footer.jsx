@@ -5,7 +5,7 @@ const columns = [
     title: 'Plataforma',
     links: [
       { href: '#mapa', label: 'Mapa de zonas' },
-      { href: '#premios', label: 'Beneficios' },
+      { href: '#premios', label: 'Retos y Reportes' },
       { href: '#mamonal', label: 'Empresas' },
     ],
   },

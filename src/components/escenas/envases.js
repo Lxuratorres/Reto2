@@ -36,9 +36,9 @@ function etiqueta(code, sigla, fondo, tinta) {
     g.fill()
   })
   g.textAlign = 'center'
-  g.font = '700 210px Montserrat, sans-serif'
+  g.font = '700 210px Arial, sans-serif'
   g.fillText(code, 512, 372)
-  g.font = '700 112px Montserrat, sans-serif'
+  g.font = '700 112px Arial, sans-serif'
   g.fillText(sigla, 512, 566)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace

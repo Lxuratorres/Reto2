@@ -96,7 +96,7 @@
 
 .hero h1 {
   margin: 0 0 clamp(14px, 2.8svh, 28px);
-  font-family: var(--font-display);
+  font-family: var(--font-texto);
   font-size: min(5.25vw, 10.2svh);
   font-weight: 600;
   line-height: 0.98;

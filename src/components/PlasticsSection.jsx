@@ -49,7 +49,7 @@ export default function PlasticsSection() {
       if (cielo.current) await pantallaQuieta(cielo.current)
       if (fuera) return
       if (!puede3D()) throw new Error('sin WebGL')
-      await Promise.all([import('./plasticos/Escena'), document.fonts.load('700 100px Montserrat').catch(() => {})])
+      await import('./plasticos/Escena')
       if (!fuera) setAbierta(true)
     }
     abrir().catch((err) => {

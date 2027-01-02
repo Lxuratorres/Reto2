@@ -4,7 +4,6 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import { envases } from '../escenas/envases'
 
 export async function fotografiar(lado = 256) {
-  await document.fonts.load('700 100px Montserrat')
   const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
   gl.toneMapping = THREE.ACESFilmicToneMapping
   gl.setSize(lado, lado)

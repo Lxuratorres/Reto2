@@ -5,7 +5,7 @@
   height: 100dvh;
   padding: 20px 0 20px 20px;
   background: var(--white);
-  font-family: var(--font-hero);
+  font-family: var(--font-texto);
 }
 
 /* ---------- Foto ---------- */
@@ -55,7 +55,7 @@
 
 .auth-slogan {
   margin: 0;
-  font-family: var(--font-poppins);
+  font-family: var(--font-texto);
   font-size: clamp(1.8rem, 3.2vw, 2.9rem);
   font-weight: 600;
   line-height: 1.12;
@@ -430,6 +430,12 @@
 @media (max-width: 560px) {
   .auth-fields {
     grid-template-columns: 1fr;
+  }
+
+  .auth-roles span {
+    padding: 9px 0;
+    font-size: min(0.72rem, 3vw);
+    letter-spacing: -0.01em;
   }
 
   /* 16 px evita que iOS haga zoom al tocar un campo */

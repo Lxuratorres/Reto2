@@ -8,13 +8,8 @@
   --dark: #333331;
   --white: #fff;
   --cream: #fef7e6;
-  --font-sans: 'Outfit', system-ui, sans-serif;
-  --font-display: 'Raleway', system-ui, sans-serif;
+  /* Solo dos letras en todo el sitio: Raleway, y Coconat para el nombre de la marca */
   --font-texto: 'Raleway', system-ui, sans-serif;
-  --font-poppins: 'Poppins', system-ui, sans-serif;
-  --font-hero: 'Plus Jakarta Sans', system-ui, sans-serif;
-  /* Landing: títulos de sección y nombre de la marca */
-  --font-title: 'Montserrat', system-ui, sans-serif;
   --font-coconat: 'Coconat', Georgia, serif;
 }
 
@@ -33,7 +28,8 @@ body {
   padding: 0;
   background: var(--white);
   color: var(--dark);
-  font-family: var(--font-sans);
+  font-family: var(--font-texto);
+  font-variant-numeric: lining-nums;
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -114,7 +110,7 @@ p {
 
 /* Leaflet fixes */
 .leaflet-container {
-  font-family: var(--font-sans);
+  font-family: var(--font-texto);
   background: #e8efe6;
 }
 

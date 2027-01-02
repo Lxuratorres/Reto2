@@ -3,6 +3,7 @@ import Hero from './components/Hero'
 import PlasticsSection from './components/PlasticsSection'
 import ActorsSection from './components/ActorsSection'
 import MapSection from './components/MapSection'
+import HotelSection from './components/HotelSection'
 import MamonalSection from './components/MamonalSection'
 import RewardsSection from './components/RewardsSection'
 import FooterNote from './components/FooterNote'
@@ -33,6 +34,7 @@ const screens = [
   { ids: ['plasticos'], content: <PlasticsSection /> },
   { ids: ['actores'], content: <ActorsSection /> },
   { ids: ['mapa'], content: <MapSection /> },
+  { ids: ['hotel'], content: <HotelSection /> },
   { ids: ['mamonal'], content: <MamonalSection /> },
   {
     ids: ['premios'],

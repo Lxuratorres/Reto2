@@ -303,7 +303,7 @@
 }
 
 /* Portátiles pequeños: el menú completo cabe con la letra un punto más chica */
-@media (max-width: 1180px) {
+@media (max-width: 1260px) {
   .navbar {
     gap: 8px;
     width: calc(100% - 32px);
@@ -320,6 +320,13 @@
 
   .auth .register {
     padding: 0 17px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .navlinks a {
+    padding: 0 6px;
+    font-size: 0.8rem;
   }
 }
 

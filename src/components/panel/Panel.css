@@ -11,7 +11,7 @@
   --deep: #34502e;
   min-height: 100vh;
   background: var(--page);
-  font-family: var(--font-hero);
+  font-family: var(--font-texto);
   color: var(--dark);
 }
 
@@ -313,7 +313,7 @@
 }
 
 .com-kpi strong {
-  font-family: var(--font-poppins);
+  font-family: var(--font-texto);
   font-size: 1.8rem;
   font-weight: 600;
   line-height: 1.15;
@@ -722,7 +722,7 @@
 
 .com-zone-card li strong {
   display: block;
-  font-family: var(--font-poppins);
+  font-family: var(--font-texto);
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.2;

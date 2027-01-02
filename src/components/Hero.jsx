@@ -193,8 +193,8 @@ export default function Hero() {
         </h1>
         <p>Conectamos recicladores y centros de aprovechamiento con hoteles, industria y entidades públicas.</p>
         <div className="hero-buttons">
-          <a className="hero-button hero-button--start" href="#registro">
-            Quiero reciclar
+          <a className="hero-button hero-button--start" href="#hotel">
+            Soy Hotel
           </a>
           <a className="hero-button" href="#registro/reciclador">
             Soy reciclador

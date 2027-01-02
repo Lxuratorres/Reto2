@@ -6,7 +6,6 @@
   --soft: #dcebd4;
   --cream: #f6f8f0;
   --yellow: #f5ce4b;
-  --font-title: var(--font-display);
   min-height: 100vh;
   display: flex;
   flex-direction: column;

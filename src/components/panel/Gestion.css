@@ -255,7 +255,7 @@
 
 .ges-todo strong {
   min-width: 28px;
-  font-family: var(--font-poppins);
+  font-family: var(--font-texto);
   font-size: 1.7rem;
   font-weight: 600;
   line-height: 1;
@@ -310,7 +310,7 @@
 }
 
 .ges-bars p span {
-  font-family: var(--font-poppins);
+  font-family: var(--font-texto);
   font-weight: 600;
 }
 
@@ -588,7 +588,7 @@
 }
 
 .ges-rows strong {
-  font-family: var(--font-poppins);
+  font-family: var(--font-texto);
   font-size: 1.3rem;
   font-weight: 600;
   line-height: 1.3;

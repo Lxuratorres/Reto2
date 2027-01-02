@@ -12,7 +12,7 @@
   width: 100%;
   max-width: 1360px;
   margin: 0 auto;
-  font-family: var(--font-title);
+  font-family: var(--font-texto);
   font-size: clamp(2rem, min(4.2vw, 7.6dvh), 3.8rem);
   font-weight: 600;
   line-height: 1.04;

@@ -3,7 +3,7 @@
   flex-direction: column;
   padding: 98px 4.5% clamp(16px, 3vh, 32px);
   background: var(--white);
-  font-family: var(--font-hero);
+  font-family: var(--font-texto);
 }
 
 .join-head,

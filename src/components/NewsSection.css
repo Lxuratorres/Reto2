@@ -8,7 +8,7 @@
   grid-template-rows: auto 1fr;
   gap: var(--gap);
   padding: 92px 4% var(--gap);
-  font-family: var(--font-hero);
+  font-family: var(--font-texto);
   color: var(--dark);
 }
 
@@ -62,7 +62,7 @@
 }
 
 .news-stats strong {
-  font-family: var(--font-poppins);
+  font-family: var(--font-texto);
   font-size: clamp(1.7rem, 2.5vw, 2.7rem);
   font-weight: 600;
   line-height: 1.1;

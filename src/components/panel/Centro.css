@@ -181,7 +181,7 @@
 
 .cen-hash {
   overflow-wrap: anywhere;
-  font-family: ui-monospace, monospace;
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: 0.75rem;
 }
 

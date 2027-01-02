@@ -86,7 +86,7 @@
 
 .pla h2 {
   margin: 0;
-  font-family: var(--font-title);
+  font-family: var(--font-texto);
   font-size: clamp(2.3rem, min(4.1vw, 9dvh), 4.2rem);
   font-weight: 600;
   line-height: 1;
@@ -190,7 +190,7 @@
 
 .pla-ficha h3 strong {
   display: block;
-  font-family: var(--font-title);
+  font-family: var(--font-texto);
   font-size: clamp(2rem, min(3.4vw, 7dvh), 3.2rem);
   font-weight: 700;
   line-height: 1.05;

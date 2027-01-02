@@ -5,14 +5,14 @@ import './Navbar.css'
 const links = [
   { href: '#plasticos', label: 'Plásticos' },
   { href: '#mapa', label: 'Mapa mundial' },
-  { href: '#premios', label: 'Beneficios' },
+  { href: '#premios', label: 'Retos y Reportes' },
   { href: '#mamonal', label: 'Empresas' },
   { href: '#actores', label: 'Nosotros' },
   { href: '#registro/reciclador', label: 'Únete como reciclador' },
 ]
 
 // Apartados de fondo claro: ahí la barra usa letras oscuras
-const lightScreens = ['inicio', 'actores', 'mapa', 'mamonal', 'premios']
+const lightScreens = ['inicio', 'actores', 'mapa', 'hotel', 'mamonal', 'premios']
 
 export default function Navbar({ current = 'inicio', user = null }) {
   const [open, setOpen] = useState(false)

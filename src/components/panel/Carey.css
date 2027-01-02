@@ -13,7 +13,7 @@
   border-radius: 999px;
   background: var(--white);
   color: var(--dark);
-  font: 600 0.85rem var(--font-sans);
+  font: 600 0.85rem var(--font-texto);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
   cursor: pointer;
 }
@@ -38,7 +38,7 @@
   border-radius: 20px;
   background: var(--white);
   color: var(--dark);
-  font-family: var(--font-sans);
+  font-family: var(--font-texto);
   box-shadow: 0 16px 48px rgb(0 0 0 / 0.28);
 }
 
@@ -116,7 +116,7 @@
 }
 
 .carey-answer h3 {
-  font: 600 1rem var(--font-display);
+  font: 600 1rem var(--font-texto);
 }
 
 .carey-answer ul {
@@ -183,7 +183,7 @@
   border-radius: 999px;
   background: var(--white);
   color: var(--dark);
-  font: 500 0.75rem var(--font-sans);
+  font: 500 0.75rem var(--font-texto);
   cursor: pointer;
 }
 
@@ -199,7 +199,7 @@
   padding: 10px 12px;
   border: 1px solid #b9b9b3;
   border-radius: 12px;
-  font: 400 0.9rem var(--font-sans);
+  font: 400 0.9rem var(--font-texto);
 }
 
 .com .carey form button {
@@ -208,7 +208,7 @@
   border-radius: 12px;
   background: var(--green);
   color: var(--white);
-  font: 600 0.85rem var(--font-sans);
+  font: 600 0.85rem var(--font-texto);
   cursor: pointer;
 }
 
